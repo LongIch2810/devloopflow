@@ -44,6 +44,135 @@ Thử từ thư mục local: `/plugin marketplace add /duong/dan/toi/devloopflow
 
 Codex: manifest ở `.codex-plugin/plugin.json` và `.agents/plugins/marketplace.json` (cùng kiểu superpowers); thêm marketplace từ repo này trong Codex rồi cài `devloopflow`.
 
+## Cách dùng
+
+Ví dụ lệnh bên dưới viết theo Claude Code (`/devloopflow:<skill>`). Trên Codex gọi skill theo cách Codex gọi skill của plugin.
+
+### 1. Một lần cho mỗi dự án: `init`
+
+Mở dự án cần làm việc rồi chạy:
+```
+/devloopflow:init
+```
+Skill khảo sát dự án thật (stack, cấu trúc, module, lệnh test/lint/build, quy ước) rồi tạo:
+- `.devloopflow/devloopflow.md`: context và cấu hình dự án. **Đọc lại file này và sửa nếu có chỗ sai**, vì mọi bước sau dựa vào nó.
+- Bộ khung thư mục `.devloopflow/` (specs, plans, tasks, errors, verify, review).
+- `AGENTS.md` và `CLAUDE.md`, nhưng chỉ khi dự án chưa có. File đã có thì không bị đụng.
+
+Dự án đổi nhiều (thêm module, đổi lệnh test) thì chạy lại `/devloopflow:init`; nó chỉ bổ sung và cập nhật, không ghi đè.
+
+### 2. Làm một task: `run`
+
+```
+/devloopflow:run Thêm chức năng đăng nhập bằng email, khoá tài khoản sau 5 lần sai
+```
+`run` đi qua các bước dưới đây. Cột bên phải là việc **bạn** phải làm. Ở những chỗ ghi "dừng", plugin không tự đi tiếp.
+
+| Bước | Plugin làm gì | Bạn làm gì |
+|---|---|---|
+| 1. Khám phá | Đọc tài liệu và code liên quan, tìm lỗi cũ trong `errors/` | Không cần làm gì |
+| 2. Làm rõ | Hỏi các điểm mơ hồ, mỗi câu kèm đề xuất | Trả lời |
+| 2b. Spec | Viết spec (làm cái gì, vì sao, không làm gì) vào `.devloopflow/specs/<id>.md`; một subagent đọc thử | **Đọc spec, góp ý, rồi nói rõ "duyệt spec"**. Dừng ở đây |
+| 3. Plan | `planner` viết plan chi tiết: sub-task, AC đo được, test cho từng AC | Không cần làm gì |
+| 4. Duyệt plan | Trình plan | **Đọc kỹ plan (đây là lớp review chính), rồi nói rõ "duyệt"**. Khen hay im lặng không tính là duyệt. Dừng ở đây |
+| 6. TDD | `tdd` làm từng sub-task: viết test đỏ trước, rồi mới code | Chỉ can thiệp khi plugin dừng và hỏi |
+| 7. Kiểm tra | Chạy lint, typecheck, test, build | Không cần làm gì |
+| 8. Review | `code-reviewer` đọc độc lập; lỗi High/Medium bị sửa lại bằng TDD, tối đa 5 vòng | Quyết khi plugin dừng ở vòng sửa 3 hoặc hết 5 vòng |
+| 9. Kiểm AC | `ac-verifier` chạy app thật, đối chiếu từng AC với plan, spec và tài liệu dự án | Khi báo FAIL: xem phần "Khi kiểm AC báo FAIL" bên dưới |
+| 10. Đóng task | Hỏi bạn xử lý các lỗi nhẹ còn lại, rồi chuyển task sang `completed` | Với mỗi lỗi nhẹ chọn: **sửa**, **đưa vào backlog**, hoặc **bỏ** |
+
+Việc nhỏ và rõ ràng (đổi một giá trị, sửa một lỗi đã có test tái hiện): nói "bỏ qua spec" ở bước 2b để đi thẳng sang plan. Plugin không tự bỏ qua spec.
+
+### 3. Khi nào plugin dừng và hỏi bạn
+
+Plugin dừng, báo lý do rồi chờ bạn quyết trong các trường hợp:
+- Cần làm rõ yêu cầu, hoặc spec và plan chưa được bạn duyệt.
+- Plan sai hoặc thiếu khi đang code. Bạn đồng ý hướng sửa thì `planner` cập nhật plan, bạn duyệt lại, và bộ đếm vòng sửa bắt đầu lại.
+- Sửa review không xong sau 3 vòng (thường nghĩa là thiết kế sai), hoặc hết 5 vòng mà còn lỗi High/Medium.
+- Cùng một lỗi đã sửa đúng rồi lại xuất hiện lần nữa.
+- Test tái hiện của một lỗi xanh ngay (finding có thể sai, hoặc test chưa đúng).
+- Kiểm AC báo FAIL hoặc "Lệch tài liệu" (plan khác tài liệu dự án; plugin không tự chọn bên nào đúng).
+- Không chạy được test hoặc app.
+
+Khi dừng, task nằm ở `.devloopflow/tasks/active/<id>.md` với `status: blocked`, kèm lý do và đề xuất.
+
+### 4. Tiếp tục task dở
+
+Task có id dạng `YYYYMMDD-<tên-ngắn>`, tên file nằm trong `.devloopflow/tasks/active/`. Tiếp tục bằng:
+```
+/devloopflow:run 20260315-dang-nhap-email
+```
+Plugin đọc file task, xem "Bước hiện tại" và đi tiếp từ chỗ đang dở. Có thể đóng phiên rồi mở lại; mọi trạng thái nằm trong file.
+
+### 5. Khi kiểm AC báo FAIL
+
+Kiểm AC chạy **một lần**. Có FAIL thì plugin dừng; **mọi AC phải PASS mới đóng được task**. Mọi FAIL được lưu trong `.devloopflow/verify/<id>/fails.md`. Bạn có hai cách:
+1. **Tự sửa**, rồi chạy lại riêng việc kiểm AC:
+   ```
+   /devloopflow:verify-ac 20260315-dang-nhap-email lại
+   ```
+   Mặc định nó chỉ chạy lại các mục còn `mở` trong `fails.md`. Muốn bắt lỗi hồi quy thì yêu cầu chạy lại toàn bộ AC.
+2. **Nhờ plugin sửa:**
+   ```
+   /devloopflow:fix-verify 20260315-dang-nhap-email
+   ```
+   Thêm `V1-1 V1-2` để chỉ chọn một số FAIL. Nó giao `tdd` sửa **một lần** (test tái hiện trước), chưa tự kiểm lại; bạn chạy `verify-ac ... lại` sau đó. FAIL thuộc loại "Lệch tài liệu" hoặc "Spec" thì nó không tự sửa mà hỏi bạn.
+
+Xong thì `/devloopflow:run <id>` để đi tiếp sang bước 10.
+
+Nếu bạn bỏ hẳn một AC khỏi plan (đổi ý), sửa plan, duyệt lại và ghi vào Changelog của plan. Lần `verify-ac` sau sẽ đổi FAIL của AC đó sang `huỷ do đổi plan/spec` nên không còn chặn đóng task.
+
+### 6. Lỗi nhẹ để xử lý sau: `fix-backlog`
+
+Lỗi mức Low và Very Low không chặn task. Ở bước 10 bạn chọn đưa vào `.devloopflow/review/backlog.md`. Khi rảnh:
+```
+/devloopflow:fix-backlog          # chọn mục để sửa
+/devloopflow:fix-backlog B-1 B-3  # hoặc nêu id
+```
+Nó giao `tdd` sửa một lần, ghi sổ lỗi, cập nhật trạng thái trong backlog. Bản sửa chưa qua review hay kiểm AC; nếu mục chạm hành vi quan trọng thì chạy lại `verify-ac`.
+
+### 7. Dùng từng skill rời
+
+Không cần chạy cả `run`. Mỗi skill dùng riêng được:
+
+| Lệnh | Dùng khi |
+|---|---|
+| `/devloopflow:explore <mô tả>` | Muốn biết tài liệu và code nào liên quan đến một việc |
+| `/devloopflow:write-spec <mô tả>` | Muốn chốt thiết kế (làm gì, vì sao) trước khi làm |
+| `/devloopflow:write-plan <mô tả>` | Chỉ cần một plan chi tiết, chưa code |
+| `/devloopflow:tdd-task <id sub-task hoặc mô tả + AC>` | Làm một việc cụ thể bằng TDD, hoặc sửa một lỗi (test tái hiện đỏ trước) |
+| `/devloopflow:review-code <id hoặc phạm vi>` | Nhờ review độc lập một đoạn code |
+| `/devloopflow:verify-ac <id hoặc danh sách AC>` | Nghiệm thu bằng chạy thật |
+| `/devloopflow:fix-verify <id>` | Sửa các FAIL của kiểm AC |
+| `/devloopflow:fix-backlog [B-1 ...]` | Xử lý lỗi nhẹ trong backlog |
+| `/devloopflow:record-error <mô tả lỗi đã sửa>` | Ghi một lỗi đã sửa vào `.devloopflow/errors/` để lần sau không lặp |
+
+Dùng rời thì không có plan hay task file, nên bạn truyền mô tả và AC trực tiếp trong lệnh; skill nào thiếu thông tin cần thiết sẽ hỏi lại thay vì đoán.
+
+### 8. File được tạo trong dự án
+
+Mọi thứ nằm trong `.devloopflow/`:
+```
+.devloopflow/
+├── devloopflow.md        # context dự án (do init tạo, bạn có thể sửa)
+├── specs/<id>.md         # spec đã duyệt
+├── plans/                # draft → active → completed
+├── approved/<id>.md      # bản plan đã duyệt, dùng để review và kiểm AC
+├── tasks/                # active/ và completed/, mỗi task một file
+├── errors/               # sổ lỗi đã sửa (INDEX.md + mỗi lỗi một file)
+├── verify/<id>/          # report-<n>.md, fails.md (được commit); evidence/ (bị .gitignore chặn)
+└── review/backlog.md     # lỗi nhẹ để xử lý sau
+```
+Thư mục `evidence/` chứa log và ảnh chụp thô nên không bao giờ lên git. Các file còn lại nên commit để cả nhóm dùng chung.
+
+### 9. Lưu ý quan trọng
+
+- **Plugin không đụng git.** Không tự commit, tạo nhánh hay push; bạn tự làm.
+- **Không bịa.** Quy tắc nghiệp vụ nào không có nguồn thì plugin ghi "CHƯA CÓ NGUỒN" và hỏi bạn, thay vì đoán.
+- **Plan là phần bạn phải đọc kỹ.** Không còn bước audit plan bằng subagent, nên bạn là người kiểm chính ở bước 4.
+- **Docs dự án thắng skill.** Tài liệu dự án mâu thuẫn với quy tắc của plugin thì theo tài liệu dự án.
+- **Codex cần bật subagent** (`multi_agent = true` trong `~/.codex/config.toml`), nếu không các vai trò review và kiểm AC mất tính độc lập.
+
 ## Cấu trúc
 
 ```
