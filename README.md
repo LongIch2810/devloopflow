@@ -10,6 +10,8 @@ Flow đầy đủ: khám phá → làm rõ → **spec (user duyệt spec)** → 
 |---|---|---|
 | `init` | Khảo sát dự án thật, tạo `.devloopflow/devloopflow.md` (và `AGENTS.md`, `CLAUDE.md` nếu chưa có) | Chạy một lần trước bước 1 |
 | `run` | Chạy toàn bộ flow | Điều phối |
+| `status` | Xem task đang ở bước nào, đang chờ gì, và lệnh để làm tiếp (chỉ đọc, không sửa gì) | Chạy rời, bất kỳ lúc nào |
+| `resume` | Xem trạng thái rồi làm tiếp luôn task đang dở từ đúng chỗ dừng | Chạy rời, sau khi dừng giữa chừng |
 | `explore` | Khảo sát tài liệu và code cho một task | 1 |
 | `write-spec` | Viết spec thiết kế (làm cái gì, vì sao) vào `.devloopflow/specs/`, chờ bạn duyệt trước khi viết plan (chuyển thể từ brainstorming của superpowers) | 2b |
 | `write-plan` | Làm rõ yêu cầu và viết plan chi tiết | 2, 3 |
@@ -96,13 +98,27 @@ Plugin dừng, báo lý do rồi chờ bạn quyết trong các trường hợp:
 
 Khi dừng, task nằm ở `.devloopflow/tasks/active/<id>.md` với `status: blocked`, kèm lý do và đề xuất.
 
-### 4. Tiếp tục task dở
+### 4. Xem đang ở đâu (`status`) và tiếp tục task dở (`resume`)
 
-Task có id dạng `YYYYMMDD-<tên-ngắn>`, tên file nằm trong `.devloopflow/tasks/active/`. Tiếp tục bằng:
+Hai lệnh khác nhau:
+- `/devloopflow:status`: **chỉ xem** task đang ở đâu, không làm gì thêm.
+- `/devloopflow:resume`: xem trạng thái **rồi làm tiếp luôn** từ đúng chỗ dừng.
+
+**Chỉ xem:** quay lại sau khi dừng giữa chừng và không nhớ task đang ở bước nào thì chạy:
 ```
-/devloopflow:run 20260315-dang-nhap-email
+/devloopflow:status
 ```
-Plugin đọc file task, xem "Bước hiện tại" và đi tiếp từ chỗ đang dở. Có thể đóng phiên rồi mở lại; mọi trạng thái nằm trong file.
+Không truyền gì thì nó liệt kê mọi task đang dở: id, trạng thái, bước hiện tại, đang chờ gì. Muốn xem chi tiết một task:
+```
+/devloopflow:status 20260315-dang-nhap-email
+```
+Kết quả gồm bước hiện tại, phần đã xong, ai đang chờ làm gì (ví dụ "chờ bạn duyệt spec", "còn 2 FAIL mở"), lý do dừng nếu task bị `blocked`, và lệnh cụ thể để làm tiếp. `status` chỉ đọc, không sửa file nào và không tự tiếp tục task.
+
+**Xem rồi làm tiếp:** task có id dạng `YYYYMMDD-<tên-ngắn>`, tên file nằm trong `.devloopflow/tasks/active/`. Tiếp tục bằng:
+```
+/devloopflow:resume 20260315-dang-nhap-email
+```
+Bỏ trống id thì dùng task đang dở duy nhất, hoặc hỏi bạn chọn nếu có nhiều task. Resume in trạng thái như `status`, rồi đi tiếp từ đúng chỗ dừng theo flow của `run`. Ví dụ: đang chờ duyệt spec thì trình lại spec và chờ bạn nói "duyệt"; đang ở bước TDD thì làm tiếp từ sub-task chưa xong; task bị `blocked` thì trình lý do và hỏi bạn quyết, không tự quyết thay. Cổng duyệt không bao giờ được coi là đã qua chỉ vì bạn chạy `resume`. Có thể đóng phiên rồi mở lại; mọi trạng thái nằm trong file. (`/devloopflow:run <id>` vẫn tiếp tục được task như trước.)
 
 ### 5. Khi kiểm AC báo FAIL
 
@@ -118,7 +134,7 @@ Kiểm AC chạy **một lần**. Có FAIL thì plugin dừng; **mọi AC phải
    ```
    Thêm `V1-1 V1-2` để chỉ chọn một số FAIL. Nó giao `tdd` sửa **một lần** (test tái hiện trước), chưa tự kiểm lại; bạn chạy `verify-ac ... lại` sau đó. FAIL thuộc loại "Lệch tài liệu" hoặc "Spec" thì nó không tự sửa mà hỏi bạn.
 
-Xong thì `/devloopflow:run <id>` để đi tiếp sang bước 10.
+Xong thì `/devloopflow:resume <id>` để đi tiếp sang bước 10.
 
 Nếu bạn bỏ hẳn một AC khỏi plan (đổi ý), sửa plan, duyệt lại và ghi vào Changelog của plan. Lần `verify-ac` sau sẽ đổi FAIL của AC đó sang `huỷ do đổi plan/spec` nên không còn chặn đóng task.
 
@@ -137,6 +153,8 @@ Không cần chạy cả `run`. Mỗi skill dùng riêng được:
 
 | Lệnh | Dùng khi |
 |---|---|
+| `/devloopflow:status [id]` | Chỉ xem task đang ở bước nào và cần làm gì tiếp |
+| `/devloopflow:resume [id]` | Xem rồi làm tiếp luôn task đang dở |
 | `/devloopflow:explore <mô tả>` | Muốn biết tài liệu và code nào liên quan đến một việc |
 | `/devloopflow:write-spec <mô tả>` | Muốn chốt thiết kế (làm gì, vì sao) trước khi làm |
 | `/devloopflow:write-plan <mô tả>` | Chỉ cần một plan chi tiết, chưa code |

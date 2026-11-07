@@ -1,0 +1,48 @@
+---
+name: resume
+description: Tiếp tục task devloopflow đang dở - cho biết task đang ở bước nào (như status) rồi làm tiếp luôn từ đúng chỗ dừng theo flow của run, không bao giờ coi cổng duyệt là đã qua. Dùng khi quay lại sau khi dừng giữa chừng và muốn chạy tiếp; chỉ muốn xem thì dùng status. Resume an interrupted devloopflow task from where it stopped.
+argument-hint: "[id task]  (bỏ trống: dùng task đang dở duy nhất, hoặc hỏi chọn)"
+---
+
+# resume
+
+Input: `$ARGUMENTS`: `<id task>` (dạng `YYYYMMDD-<slug>`) hoặc bỏ trống.
+
+`status` chỉ xem đang ở đâu; `resume` xem rồi làm tiếp luôn. Skill này không có logic riêng của flow: nó dùng `../status/SKILL.md` để biết trạng thái và `../run/SKILL.md` để làm tiếp.
+
+Bước 0: đọc `../conventions/SKILL.md` và `.devloopflow/devloopflow.md` (nếu có), như `run`.
+
+## Các bước
+1. **Chọn task.**
+   - Có id: dùng id đó.
+   - Không có id: liệt kê `.devloopflow/tasks/active/*.md` (bỏ `.gitkeep`). Không có task nào: báo "Không có task đang dở", gợi ý `/devloopflow:run <mô tả>` rồi dừng. Đúng một task: dùng task đó và nói rõ id đã chọn. Nhiều task: hỏi user chọn một, MỘT lượt, rồi dừng chờ.
+   - Id chỉ có trong `.devloopflow/tasks/completed/`: báo "Task đã hoàn thành" và dừng.
+2. **Cho user thấy trạng thái.** Làm đúng quy trình "Có id: chi tiết một task" của `../status/SKILL.md` (chỉ đọc) và in kết quả (bước hiện tại, đã xong, đang chờ gì, số liệu). Không in lệnh "Làm tiếp" vì skill này làm tiếp luôn.
+3. **Đối chiếu file với thực tế.** Task file lệch với file thật (ví dụ spec đã `approved` nhưng task ghi bước 2b; plan đã ở `approved/` nhưng task ghi bước 4): lấy file thật làm chuẩn, báo rõ chỗ lệch, cập nhật "Bước hiện tại" trong task file cho đúng, rồi đi tiếp.
+4. **Quyết định theo tình trạng.**
+
+| Tình trạng | Resume làm gì |
+|---|---|
+| `completed` | Dừng, không làm gì |
+| `blocked` | Đọc mục "Blocked" của task. Nếu lý do đã được giải quyết trong file (ví dụ `fails.md` hết mục `mở` và mọi AC PASS; plan mới đã được duyệt) thì đặt `status: in_progress` và đi tiếp. Nếu chưa giải quyết thì trình lý do + đề xuất + các lựa chọn cho user, hỏi MỘT lượt rồi dừng chờ quyết. KHÔNG tự quyết thay user |
+| Bước 2 (làm rõ) | Hỏi lại các câu còn chưa được trả lời, theo `run` bước 2 |
+| Bước 2b, spec `draft` | Trình lại spec cho user duyệt (theo `run` bước 2b). Dừng chờ "duyệt spec" |
+| Bước 3 | Gọi `planner` tiếp (hoặc đọc plan nháp đã có) theo `run` bước 3 |
+| Bước 4, plan ở `plans/draft/` | Trình lại plan, nhắc user đọc, dừng chờ "duyệt" |
+| Bước 6 | Đọc plan active và task file, tìm sub-task chưa tick, tiếp tục TDD từ sub-task đó (theo `run` bước 6). Không làm lại sub-task đã tick |
+| Bước 7 | Chạy lại toàn bộ lint, typecheck, test, build (theo `run` bước 7) |
+| Bước 8 | Tiếp review theo số vòng trong "Lịch sử review": còn finding High/Medium mở thì quay vòng sửa kế tiếp, tuân thủ cổng dừng ở vòng sửa 3 và giới hạn 5 vòng (theo `run` bước 8) |
+| Bước 9, còn FAIL `mở` | Trình lại từng FAIL còn `mở` (đọc `fails.md`). Hỏi user: tự sửa rồi chạy `verify-ac <id> lại`, hay nhờ `/devloopflow:fix-verify <id>`. Dừng chờ |
+| Bước 9, không còn FAIL `mở`, mọi AC PASS | Sang bước 10 (theo `run`) |
+| Bước 10 | Trình các finding hoãn còn "chờ quyết" cho user chọn sửa / backlog / bỏ, rồi đóng task (theo `run` bước 10) |
+
+5. Từ đây mọi việc theo `../run/SKILL.md`: cập nhật "Bước hiện tại" mỗi lần sang bước mới, giữ cổng duyệt, điều kiện dừng và nguyên tắc bất biến của `run`.
+
+## Cổng duyệt không bao giờ được coi là đã qua
+Spec và plan chỉ được coi là đã duyệt khi file đã ở trạng thái duyệt (spec `status: approved`, plan đã ở `plans/active/` và `approved/`) hoặc user nói rõ "duyệt" trong phiên này. Phiên cũ từng trình mà chưa thấy bằng chứng duyệt trong file thì trình lại và chờ. Im lặng, khen, hay việc user chạy `resume` không phải là duyệt.
+
+## Bất biến
+- Không tự quyết thay user ở bất kỳ điểm dừng nào (xem "Điều kiện dừng" trong `run`).
+- Không làm lại việc đã xong (sub-task đã tick, vòng review đã ghi), không xoá lịch sử trong task file.
+- Mọi quy tắc của `run` giữ nguyên (tdd viết code, subagent context sạch review và kiểm AC, không đụng git).
+- Không bịa trạng thái: không đọc được thì ghi "Không đọc được" và hỏi user.
