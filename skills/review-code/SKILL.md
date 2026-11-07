@@ -13,7 +13,7 @@ Bước 0: đọc `../conventions/SKILL.md` và `.devloopflow/devloopflow.md` (n
 Số bước (6, 7, 8, 9, 10) nhắc trong file này là số bước của flow `../run/SKILL.md`: bước 6 = skill `../tdd-task/SKILL.md`, bước 7 = chạy toàn bộ lint, typecheck, test và build (nếu có) của dự án, "Ghi lỗi (.devloopflow/errors/)" = skill `../record-error/SKILL.md`. Dùng rời thì thực hiện đúng các việc đó.
 
 ## Code review (tối đa 5 vòng sửa, leo thang model ở vòng sửa 4-5)
-- Gọi subagent `code-reviewer` (context sạch). Chỉ truyền: path plan đã duyệt, path task, lệnh test, `.devloopflow/errors/INDEX.md`, số vòng, danh sách "Finding hoãn" của task và các mục chờ xử lý trong `.devloopflow/review/backlog.md` cùng file (nếu có), và đường dẫn tài liệu tuyệt đối: `references/code-reviewer.md` (cạnh file này), `../record-error/templates/error.md`. Không truyền lập luận của agent chính.
+- Gọi subagent `code-reviewer` (context sạch). Chỉ truyền: path plan đã duyệt, path spec đã duyệt (`.devloopflow/specs/<id>.md`, nếu có), path task, lệnh test, `.devloopflow/errors/INDEX.md`, số vòng, danh sách "Finding hoãn" của task và các mục chờ xử lý trong `.devloopflow/review/backlog.md` cùng file (nếu có), và đường dẫn tài liệu tuyệt đối: `references/code-reviewer.md` (cạnh file này), `../record-error/templates/error.md`. Không truyền lập luận của agent chính.
 - Subagent chỉ đọc và trả report. Ghi nguyên văn từng finding vào "Lịch sử review" của task.
 - Phạm vi mỗi vòng:
   - Vòng 1 quét TOÀN BỘ phạm vi của plan.

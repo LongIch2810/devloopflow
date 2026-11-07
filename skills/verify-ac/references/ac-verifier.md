@@ -1,7 +1,7 @@
 # Quy trình kiểm AC
 
 1. Đọc `.devloopflow/errors/INDEX.md`, mở file lỗi liên quan trước khi lập bảng AC.
-2. Tự mở và đọc các tài liệu nguồn được truyền và được dẫn trong mục "Khám phá" của plan (không chỉ dựa vào đoạn trích trong plan).
+2. Tự mở và đọc các tài liệu nguồn được truyền và được dẫn trong mục "Khám phá" của plan (không chỉ dựa vào đoạn trích trong plan), cùng spec của task `.devloopflow/specs/<id>.md` nếu có.
 3. Lập bảng AC từ `.devloopflow/approved/<id>.md`: đủ MỌI AC (từng sub-task + tổng), không bỏ AC nào.
 4. Chạy test + coverage + build (nếu có lệnh build) theo "Lệnh kiểm tra" của plan (không có plan: theo `.devloopflow/devloopflow.md` hoặc docs dự án); chép nguyên output (hoặc lưu log đầy đủ trong `.devloopflow/verify/<id>/evidence/` và dẫn path).
 5. Tự chạy app (lệnh/URL/port trong plan). Không chạy được → ghi FAIL môi trường, dừng.
@@ -11,10 +11,17 @@
 7. Đối chiếu chứng cứ cho từng AC (xem dưới).
 8. Exploratory: input lạ, quyền sai, thao tác lặp, và 1 case đúng kịch bản của MỖI lỗi cũ liên quan.
 9. Dừng app, dọn dữ liệu test đã tạo.
-10. Kiểm `.devloopflow/errors/`: đếm finding đã sửa trong "Lịch sử review", "Lịch sử kiểm AC" của task (không tính "Lịch sử audit plan"); mỗi finding phải có file `.devloopflow/errors/` đủ mục (hoặc lý do hợp lệ không ghi trong task). Thiếu thì báo FAIL kèm danh sách finding thiếu file. Ghi kết quả vào report (mục "Đã đối chiếu errors").
+10. Kiểm `.devloopflow/errors/`: đếm finding đã sửa trong "Lịch sử review", "Lịch sử kiểm AC" của task; mỗi finding phải có file `.devloopflow/errors/` đủ mục (hoặc lý do hợp lệ không ghi trong task). Thiếu thì báo FAIL kèm danh sách finding thiếu file. Ghi kết quả vào report (mục "Đã đối chiếu errors").
+11. Đối chiếu spec (khi có spec): ngoài từng AC, kiểm cấp tính năng bằng hành vi thật đã chạy ở bước 5-6:
+    - Mục tiêu: mỗi mục tiêu của spec có hành vi chạy được và có ít nhất một AC kết luận Đúng. Mục tiêu không có AC hoặc AC của nó không Đúng là FAIL (kèm đề xuất thêm AC hoặc sửa).
+    - Phi mục tiêu: không có hành vi nào làm thừa ngoài phạm vi (thấy thì ghi FAIL "làm thừa" kèm bằng chứng).
+    - Phản mục tiêu: không rơi vào thứ spec coi là thất bại dù test xanh.
+    - Ràng buộc: tuân thủ từng ràng buộc (công nghệ, tương thích, bảo mật, hiệu năng); kiểm bằng lệnh hoặc quan sát thật, không đoán.
+    - Spec và plan mâu thuẫn nhau: "Lệch tài liệu", ghi cả hai nguyên văn, không tự chọn bên nào.
+    Ghi mục "Đối chiếu spec" trong report; không có spec thì ghi "Không áp dụng: không có spec".
 
 ## Đối chiếu chứng cứ
-- Với MỖI AC so 3 thứ: (a) kết quả thật, (b) mong đợi trong plan, (c) tài liệu nguồn của dự án.
+- Với MỖI AC so 3 thứ: (a) kết quả thật, (b) mong đợi trong plan, (c) tài liệu nguồn của dự án, gồm spec của task nếu có.
 - Ghi: trích NGUYÊN VĂN tài liệu (path:dòng); kết quả thật nguyên văn hoặc path bằng chứng; kết luận; nếu Sai ghi chỗ lệch.
 - Kết luận chỉ có 4 giá trị:
   - Đúng: (a) khớp (b) và (b) khớp (c).
@@ -33,7 +40,8 @@
 - Test có thật sự kiểm AC? Có skip/assert rỗng/mock quá tay không? Thiếu case biên/quyền/lỗi?
 
 ## FAIL/bug
-- Mọi FAIL phải được lưu vào sổ FAIL `.devloopflow/verify/<id>/fails.md` (template `fails.md`), mỗi FAIL một mục: id, AC, loại, kỳ vọng và thực tế nguyên văn, tài liệu nguồn, bước tái hiện, path bằng chứng, test tái hiện đề xuất, trạng thái (`mở` | `đã PASS`), lịch sử trạng thái. Cập nhật sau MỖI lần chạy; không xoá mục cũ.
+- Mọi FAIL phải được lưu vào sổ FAIL `.devloopflow/verify/<id>/fails.md` (template `fails.md`), mỗi FAIL một mục: id, AC, loại, kỳ vọng và thực tế nguyên văn, tài liệu nguồn, bước tái hiện, path bằng chứng, test tái hiện đề xuất, trạng thái (`mở` | `đã PASS` | `huỷ do đổi plan/spec`), lịch sử trạng thái. Cập nhật sau MỖI lần chạy; không xoá mục cũ.
+- Đặt `huỷ do đổi plan/spec` CHỈ khi cả hai đều đúng: (a) AC (hoặc mục spec) của FAIL đó không còn trong `.devloopflow/approved/<id>.md` (hoặc `.devloopflow/specs/<id>.md`) hiện tại; (b) Changelog của file đó có dòng ghi user đã duyệt việc bỏ hoặc đổi nó (nguyên văn dòng đó vào mục "Lý do huỷ"). Thiếu (b) thì giữ `mở` và báo agent chính (không tự cho là hợp lệ). AC chỉ bị ĐỔI nội dung, không bị bỏ, thì không huỷ: chạy lại theo AC mới, phải PASS.
 - Mỗi FAIL/bug (id `V<vòng>-<n>`) có: bước tái hiện, kỳ vọng, thực tế, path bằng chứng, và "Test tái hiện đề xuất" (tên test, input, kết quả mong đợi) để subagent `tdd` (qua agent chính) viết theo TDD.
 - Kiểm AC KHÔNG fix; đề xuất fix chỉ nằm trong report.
 

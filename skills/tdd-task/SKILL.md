@@ -20,7 +20,7 @@ Viết code trước test thì xoá code đó và làm lại từ test. Không g
 
 ## Điều kiện
 - Trong flow `run`: plan đã được user duyệt (không code khi chưa duyệt).
-- Dùng rời: cần mô tả việc + danh sách AC đo được (input mẫu → expected) + lệnh test. Thiếu AC thì hỏi user, không bịa. Không có plan/task file thì dùng "Chế độ dùng rời" trong `role.md`.
+- Dùng rời: cần mô tả việc + danh sách AC đo được (input mẫu → expected) + lệnh test. Thiếu AC (và không có finding/lỗi nguyên văn để sửa) thì hỏi user, không bịa. Không có plan/task file thì dùng "Chế độ dùng rời" trong `role.md`.
 
 ## Các bước
 - Agent chính gọi subagent `tdd` cho MỖI sub-task (theo thứ tự `depends_on`). Hợp đồng gọi, đầu vào và đầu ra: `references/tdd.md`. Agent chính không tự viết code production.
@@ -50,4 +50,4 @@ TRƯỚC khi viết test của mỗi sub-task (subagent `tdd` làm):
 ## Tài liệu
 - Đường dẫn tài liệu phải truyền cho subagent (tuyệt đối): `references/tdd.md` và `references/writing-good-tests.md` (cạnh file này).
 - Vai trò và cách giao: `role.md`, `../conventions/references/nen-tang.md`.
-- Fix finding của review/kiểm AC: cũng đi qua skill này, theo các bước 1-7 trong mục "Code review" của `../review-code/SKILL.md`; ghi `.devloopflow/errors/` bằng skill `record-error` sau khi test xanh.
+- Fix finding của review: cũng đi qua skill này, theo các bước 1-7 trong mục "Code review" của `../review-code/SKILL.md`. Fix FAIL của kiểm AC: theo `../fix-verify/SKILL.md` (một lần, không vòng sửa, không review lại); ghi `.devloopflow/errors/` bằng skill `record-error` sau khi test xanh.

@@ -99,7 +99,7 @@ Chỉ khi plan đã ghi rõ sub-task là cấu hình, file sinh tự động, t�
 - Cùng một lỗi (cùng nguyên nhân gốc) xuất hiện lần 2 (lỗi đã được xác nhận sửa đúng rồi xuất hiện lại; finding còn mở sau một vòng sửa là việc của vòng sửa sau, không phải lý do dừng).
 - Không chạy được test/lint/typecheck/build.
 - Cần một quyết định không có trong plan, hoặc sub-task không test được mà plan không ghi ngoại lệ.
-- Test tái hiện của lỗi/finding xanh ngay (không FAIL như mô tả): không sửa code, không kết luận finding sai.
+- Test tái hiện của lỗi/finding xanh ngay (không FAIL như mô tả): không sửa code, không kết luận finding sai. Chỉ dừng việc của finding đó; các finding khác vẫn xử lý nốt, rồi trả MỘT report DỪNG nêu rõ finding nào xanh ngay và finding nào đã sửa.
 - Phát hiện lỗi của code ĐÃ CÓ không thuộc AC đang làm: không tự sửa, ghi vào report cho agent chính.
 
 ## Khi bí
@@ -150,5 +150,5 @@ Nếu DỪNG: lý do + bằng chứng (output nguyên văn) + câu hỏi cho use
 ```
 
 ## Chế độ dùng rời (không có plan hoặc task file)
-- Agent chính phải truyền ít nhất: mô tả việc cần làm, danh sách AC đo được (input mẫu → expected) và lệnh test/lint/typecheck/build (nếu dự án có). Thiếu AC thì trả report DỪNG với câu hỏi cho user, không tự bịa AC.
+- Agent chính phải truyền ít nhất: mô tả việc cần làm, danh sách AC đo được (input mẫu → expected) và lệnh test/lint/typecheck/build (nếu dự án có). Thiếu AC thì trả report DỪNG với câu hỏi cho user, không tự bịa AC. Ngoại lệ: việc là sửa finding/lỗi/mục backlog được truyền nguyên văn (vòng sửa review, `fix-verify`, `fix-backlog`) thì finding đó thay cho AC, test tái hiện của nó là test cần viết; không DỪNG vì thiếu AC.
 - Không có plan/task file: bỏ các bước đọc plan/task; AC lấy từ prompt. Mọi quy tắc còn lại giữ nguyên.

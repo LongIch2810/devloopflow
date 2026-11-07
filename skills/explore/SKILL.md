@@ -22,5 +22,5 @@ Kết quả là danh sách đã kiểm chứng (tài liệu, vị trí code, quy
 2. Agent chính ĐỌC LẠI kết quả của explorer, không tin mù: mở từng path, xác nhận file tồn tại và đoạn trích khớp nguyên văn; path không có thật hoặc trích sai thì loại bỏ và ghi lại. Đọc đầy đủ các tài liệu chính (CLAUDE.md/AGENTS.md/README, kiến trúc, quy tắc code, PRD/spec, plan cũ, code module liên quan, lệnh test/lint/chạy app). Tự dò thêm nếu từ khóa của explorer chưa phủ hết (ví dụ tài liệu quan hệ gián tiếp).
 3. Mỗi fact ghi kèm path nguồn.
 4. Mục "CHƯA TÌM THẤY" của explorer (đã kiểm lại) giữ nguyên để hỏi user (skill `write-plan` bước làm rõ, hoặc hỏi ngay nếu dùng rời).
-5. Đọc `.devloopflow/errors/` theo mục ".devloopflow/errors/ được đọc ở 7 thời điểm" trong `../conventions/SKILL.md` (explorer không thay việc này); giữ danh sách lỗi liên quan (path + quy tắc phòng tránh nguyên văn) để truyền cho planner.
+5. Đọc `.devloopflow/errors/` theo mục ".devloopflow/errors/ được đọc ở 6 thời điểm" trong `../conventions/SKILL.md` (explorer không thay việc này); giữ danh sách lỗi liên quan (path + quy tắc phòng tránh nguyên văn) để truyền cho planner.
 6. Đọc `.devloopflow/review/backlog.md` (nếu có): mục `chờ xử lý` cùng file hoặc module với task thì liệt kê trong kết quả khám phá (id, file:dòng, tóm tắt) để user quyết có gộp vào task không.

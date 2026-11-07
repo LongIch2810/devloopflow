@@ -30,7 +30,7 @@ Số bước nhắc trong file này là số bước của flow `../run/SKILL.md
 - Chỉ qua cổng khi user nói rõ duyệt spec. Im lặng hay khen không phải là duyệt.
 - User góp ý: sửa đúng chỗ đó, thêm dòng vào "Changelog spec" (không xoá dòng cũ), trình lại.
 - Sau khi duyệt: ghi `status: approved` và ngày duyệt. Chưa duyệt spec thì KHÔNG gọi `planner`.
-- Spec đã duyệt không sửa im lặng: đổi phải qua user duyệt lại, ghi changelog. Plan sau đó phải khớp spec; spec đổi thì plan phải cập nhật và audit lại.
+- Spec đã duyệt không sửa im lặng: đổi phải qua user duyệt lại, ghi changelog. Plan sau đó phải khớp spec; spec đổi thì plan phải cập nhật và user duyệt lại.
 
 ## Bất biến
 - Không đoán, không bịa; mọi fact dẫn nguồn, chỗ chưa có nguồn ghi "CHƯA CÓ NGUỒN" và hỏi user.

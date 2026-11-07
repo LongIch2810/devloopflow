@@ -23,7 +23,7 @@ Thiếu thứ nào tạo thứ đó; có rồi thì GIỮ NGUYÊN, không ghi đ
 ├── .gitignore              # chặn verify/*/evidence/ (mẫu ../conventions/templates/devloopflow-gitignore)
 ├── specs/                  # spec thiết kế, mỗi task 1 file (.gitkeep)
 ├── plans/
-│   ├── draft/  active/  completed/  audits/   # mỗi thư mục có .gitkeep
+│   ├── draft/  active/  completed/   # mỗi thư mục có .gitkeep
 ├── approved/               # bản plan đã duyệt (.gitkeep)
 ├── tasks/
 │   ├── active/  completed/                    # mỗi thư mục có .gitkeep

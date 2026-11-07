@@ -25,13 +25,13 @@ Tiêu chuẩn: một agent khác chưa thấy cuộc trò chuyện, chỉ đọc
 
 ## 3. Viết plan (subagent planner)
 - Agent chính gọi `planner` theo `references/planner.md` (hợp đồng gọi: đầu vào phải truyền, đầu ra phải trả, vòng hỏi-đáp). Vai trò và cách giao: `role.md`, `../conventions/references/nen-tang.md`.
-- Đường dẫn tài liệu phải truyền (tuyệt đối): `references/writing-plan.md`, `templates/plan.md` (cạnh file này).
+- Đường dẫn tài liệu phải truyền (tuyệt đối): `references/writing-plan.md`, `templates/plan.md` (cạnh file này). Có spec đã duyệt: truyền thêm path `.devloopflow/specs/<id>.md`.
 - Planner viết `.devloopflow/plans/draft/<id>.md` theo `templates/plan.md` + `references/writing-plan.md`, rồi tự chạy "Kiểm tra sẵn sàng".
 - Planner trả về: path plan, kết quả checklist, "Câu hỏi cho user" (mọi chỗ "CHƯA CÓ NGUỒN"/mơ hồ), giả định cần xác nhận.
 - Còn câu hỏi → agent chính hỏi user (quay lại bước 2), gọi planner lại kèm câu trả lời nguyên văn. Lặp đến khi planner không còn câu hỏi và checklist đạt hết.
-- Agent chính ĐỌC TOÀN BỘ plan, mở kiểm các path nguồn được dẫn (có thật, nội dung khớp), kiểm checklist. Sai/thiếu/bịa → gửi lại planner kèm nhận xét cụ thể. Không trình duyệt plan chưa đạt.
+- Agent chính ĐỌC TOÀN BỘ plan, mở kiểm các path nguồn được dẫn (có thật, nội dung khớp), kiểm checklist. Sai/thiếu/bịa → gửi lại planner kèm nhận xét cụ thể. Có spec đã duyệt: tự kiểm plan khớp spec (mỗi mục tiêu có ≥ 1 AC, không vượt "Phi mục tiêu", không trái "Ràng buộc"). Không trình duyệt plan chưa đạt.
 
 
 ## Kết thúc
-- Dùng rời: báo user path plan + checklist; hỏi có muốn chạy `audit-plan` không. Không tự sang bước code.
-- Trong flow `run`: quay lại `run` (bước 3b).
+- Dùng rời: báo user path plan + checklist, nhắc user tự đọc plan. Không tự sang bước code.
+- Trong flow `run`: quay lại `run` (bước 4, cổng duyệt).

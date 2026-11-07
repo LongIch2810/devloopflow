@@ -14,7 +14,7 @@ Chưa bật thì dùng mục "Nền tảng không bật subagent" trong `nen-tan
 - Dùng `spawn_agent` với ngữ cảnh sạch: `fork_turns: "none"`. Mặc định `"all"` sao chép toàn bộ hội thoại của agent chính vào agent con, làm mất tính độc lập của vai trò "context sạch" và tốn chi phí.
 - Prompt gồm: nội dung của file `role.md` tương ứng (đọc từ đường dẫn tuyệt đối) + đầu vào skill yêu cầu + mục "Đường dẫn tài liệu" với đường dẫn tuyệt đối.
 - Từ Codex 0.145 trở lên, file vai trò đặt trong `~/.codex/agents/` có thể gắn vào agent con qua `agent_type`; chưa thấy công cụ này trong phiên thì dùng cách nạp `role.md` ở trên.
-- Codex không ép quyền chỉ-đọc như frontmatter `tools:` của Claude Code: với `spec-reviewer`, `plan-auditor` và `code-reviewer`, ghi rõ "chỉ đọc, không sửa file" trong prompt và agent chính kiểm `git status`/`git diff --stat` sau khi vai trò trả về (chỉ đọc, không đụng git). Với `ac-verifier`, ghi rõ chỉ được ghi trong `.devloopflow/verify/<id>/`.
+- Codex không ép quyền chỉ-đọc như frontmatter `tools:` của Claude Code: với `spec-reviewer` và `code-reviewer`, ghi rõ "chỉ đọc, không sửa file" trong prompt và agent chính kiểm `git status`/`git diff --stat` sau khi vai trò trả về (chỉ đọc, không đụng git). Với `ac-verifier`, ghi rõ chỉ được ghi trong `.devloopflow/verify/<id>/`.
 
 ## Chọn model và reasoning effort
 - **Mỗi lần `spawn_agent` đặt rõ CẢ `model` LẪN `reasoning_effort`**, theo mục "Chọn model" của `nen-tang.md`. Chỉ đặt `model` là bẫy: effort của agent con tự quay về mặc định của model đó, không theo effort của bạn.
@@ -29,7 +29,7 @@ Chưa bật thì dùng mục "Nền tảng không bật subagent" trong `nen-tan
 
   Reasoning effort của Codex: Light (`low` trong config), Medium, High, Extra High, Max, Ultra (tuỳ model).
 - **Effort mặc định là `high` cho mọi vai trò.** Không để effort tự chọn hoặc tự nâng lên Extra High, Max, Ultra: các mức đó đốt token rất nhanh, nhất là khi nhiều subagent chạy nối nhau. Chỉ dùng mức cao hơn `high` khi user yêu cầu rõ. Hạ xuống `medium` chỉ với việc cơ học của `explorer`. Leo thang vòng sửa 4-5 đổi sang model mạnh hơn, vẫn giữ `high`.
-- **Ánh xạ mức → model Codex (do user chỉ định, dùng bản mới nhất của dòng đó):** mạnh = `sol` (`gpt-6.1-sol`), vừa = `terra` (`gpt-6.1-terra`), nhỏ = `luna` (`gpt-6-luna`). Vai trò mức mạnh (`planner`) dùng `sol`; `spec-reviewer`, `plan-auditor`, `tdd`, `code-reviewer`, `ac-verifier` dùng `terra`; `explorer` dùng `luna`; leo thang vòng sửa 4-5 của `tdd` đi từ `terra` lên `sol`.
+- **Ánh xạ mức → model Codex (do user chỉ định, dùng bản mới nhất của dòng đó):** mạnh = `sol` (`gpt-6.1-sol`), vừa = `terra` (`gpt-6.1-terra`), nhỏ = `luna` (`gpt-6-luna`). Vai trò mức mạnh (`planner`) dùng `sol`; `spec-reviewer`, `tdd`, `code-reviewer`, `ac-verifier` dùng `terra`; `explorer` dùng `luna`; leo thang vòng sửa 4-5 của `tdd` đi từ `terra` lên `sol`.
 - **Vẫn đối chiếu danh sách model được phép của phiên hiện tại trước khi `spawn_agent`:** có phiên chỉ nhận một số preset và báo lỗi cứng với phần còn lại. Nếu `sol`, `terra` hoặc `luna` không có trong danh sách (hoặc có bản mới hơn), chọn model cùng mức trong danh sách đó và báo user đã thay gì. Không chép tên model từ phiên cũ mà không kiểm.
 - Khuyên user đặt model mặc định cho subagent làm lưới chặn cuối trong `~/.codex/config.toml`, để lần giao nào sót vẫn không kế thừa model đắt nhất của phiên:
   ```toml

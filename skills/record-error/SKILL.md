@@ -8,7 +8,7 @@ argument-hint: "<finding hoặc mô tả lỗi đã sửa>"
 
 Input: `$ARGUMENTS`.
 
-Bước 0: đọc `../conventions/SKILL.md` (mục ".devloopflow/errors/ được đọc ở 7 thời điểm" và cách đọc) và `.devloopflow/devloopflow.md` (nếu có). Template: `templates/error.md` (cạnh file này).
+Bước 0: đọc `../conventions/SKILL.md` (mục ".devloopflow/errors/ được đọc ở 6 thời điểm" và cách đọc) và `.devloopflow/devloopflow.md` (nếu có). Template: `templates/error.md` (cạnh file này).
 
 ## Trước khi fix lỗi do reviewer/kiểm AC tìm ra (bước 8, 9 của run)
 - Đọc `.devloopflow/errors/INDEX.md`, kiểm lỗi này đã từng xảy ra chưa.
@@ -18,7 +18,7 @@ Bước 0: đọc `../conventions/SKILL.md` (mục ".devloopflow/errors/ đượ
 ## Ghi lỗi (.devloopflow/errors/)
 - Sau khi fix và test xanh: tạo `.devloopflow/errors/YYYYMMDD-<slug>.md` theo `templates/error.md`, thêm 1 dòng vào `.devloopflow/errors/INDEX.md`.
 - Lỗi đã có file thì cập nhật (occurrences +1, thêm task id), không tạo mới.
-- PHẢI ghi cho MỌI finding đã sửa: finding của code-reviewer và ac-verifier (finding của plan-auditor không ghi), mọi mức đã được sửa (finding Low/Very Low đang hoãn, chưa sửa thì chưa ghi; ghi khi được sửa ở bước 10). Không tự cho một finding là "không phải lỗi" để bỏ qua.
+- PHẢI ghi cho MỌI finding đã sửa: finding của code-reviewer và ac-verifier, mọi mức đã được sửa (finding Low/Very Low đang hoãn, chưa sửa thì chưa ghi; ghi khi được sửa ở bước 10). Không tự cho một finding là "không phải lỗi" để bỏ qua.
 - Chỉ được KHÔNG ghi khi finding chưa xác minh được nguyên nhân gốc (ví dụ test lỗi môi trường chưa chứng minh được nguyên nhân). Khi đó ghi lý do vào task ("Chưa ghi .devloopflow/errors/: <lý do>"), không ghi suy đoán.
 - Ghi đầy đủ mọi mục: triệu chứng (kèm thông báo lỗi/output thật), nguyên nhân gốc, cách fix (path file + tên test tái hiện), quy tắc phòng tránh, dấu hiệu nhận biết khi review. Chỉ ghi điều đã xảy ra và đã xác minh, không suy đoán nguyên nhân.
 

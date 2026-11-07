@@ -25,12 +25,6 @@ completed_at:
 ## Đã đọc errors
 - ST-1: <danh sách file .devloopflow/errors/> (hoặc "Đã đọc INDEX, không có lỗi liên quan")
 
-## Lịch sử audit plan (chỉ thêm, không xoá)
-- Lần <n> (mỗi plan mới hoặc plan cập nhật giữa chừng có đúng 1 lần) — ngày: — kết luận: — report: `.devloopflow/plans/audits/<id>.audit-<n>.md`
-  - Finding (nguyên văn): ...
-  - Planner đã sửa thế nào:
-  - Agent chính xác nhận (đã sửa đúng / chưa):
-
 ## Lịch sử review (chỉ thêm, không xoá)
 - Vòng <n> — ngày: — kết luận:
   - R<n>-<k> → finding (nguyên văn): ...

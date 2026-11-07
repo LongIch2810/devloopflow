@@ -81,6 +81,7 @@
 - tasks: .devloopflow/tasks/
 - bằng chứng kiểm AC: .devloopflow/verify/
 - errors: .devloopflow/errors/
+- review (backlog lỗi nhẹ): .devloopflow/review/
 
 ## 12. Tài liệu nguồn của dự án
 - <path> — <dùng cho việc gì>

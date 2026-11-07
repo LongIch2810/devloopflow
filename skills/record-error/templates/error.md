@@ -1,7 +1,7 @@
 ---
 id: YYYYMMDD-<slug>
 tags: [<module>, <lop>, <loai-viec>]
-found_by: code-reviewer | ac-verifier
+found_by: code-reviewer | ac-verifier | user
 severity: High | Medium | Low | Very Low
 occurrences: 1
 tasks: [<task-id>]

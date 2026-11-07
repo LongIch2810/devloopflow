@@ -9,7 +9,7 @@
 |---|---|---|---|---|---|---|
 | B-1 | Low | <task id> | <path>:<dòng> | <một dòng> | <YYYY-MM-DD> | chờ xử lý |
 
-- Trạng thái: `chờ xử lý` | `đã sửa` | `bỏ` (finding sai)
+- Trạng thái: `chờ xử lý` | `đã sửa` | `bỏ` (finding sai, hoặc không còn áp dụng vì code đã đổi; ghi lý do trong lịch sử)
 
 ## Chi tiết
 

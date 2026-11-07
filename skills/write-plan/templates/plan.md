@@ -82,6 +82,7 @@ approved_at:
 - Lint: `...`
 - Typecheck: `...`
 - Test: `...`
+- Build: `...` (dự án không có lệnh build thì ghi "Không có lệnh build" kèm lý do)
 - Coverage: `...`
 - Chạy app: `...` — URL/port: ...
 

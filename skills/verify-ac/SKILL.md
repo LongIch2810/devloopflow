@@ -13,7 +13,7 @@ Bước 0: đọc `../conventions/SKILL.md` và `.devloopflow/devloopflow.md` (n
 Số bước (6, 7, 8, 9, 10) nhắc trong file này là số bước của flow `../run/SKILL.md`: bước 6 = skill `../tdd-task/SKILL.md`, bước 7 = chạy toàn bộ lint, typecheck, test và build (nếu có) của dự án, "Ghi lỗi (.devloopflow/errors/)" = skill `../record-error/SKILL.md`. Dùng rời thì thực hiện đúng các việc đó.
 
 ## Kiểm AC (chạy một lần; FAIL thì dừng, user sửa rồi gọi verify-ac chạy lại riêng)
-- Gọi subagent `ac-verifier`, truyền thêm danh sách path tài liệu nguồn của dự án liên quan (lấy từ mục "Khám phá" của plan). verify-ac đối chiếu chứng cứ với plan VÀ với các tài liệu đó (xem "Đối chiếu chứng cứ").
+- Gọi subagent `ac-verifier`, truyền thêm danh sách path tài liệu nguồn của dự án liên quan (lấy từ mục "Khám phá" của plan) và path spec đã duyệt `.devloopflow/specs/<id>.md` (nếu có). verify-ac đối chiếu chứng cứ với plan VÀ với các tài liệu đó (xem "Đối chiếu chứng cứ").
 - Subagent chỉ chạy kiểm tra, ghi bằng chứng và trả report.
 - Kiểm AC báo "Lệch tài liệu" (plan khác tài liệu dự án) → dừng và báo user, không tự fix, không tự chọn bên nào.
 - Có FAIL (không phải Lệch tài liệu) → agent chính DỪNG: không tự sửa, không tự chạy lại verify-ac; trình user từng FAIL, task `blocked`. User tự sửa (hoặc dùng `/devloopflow:fix-verify <id>`, tức nhờ agent chính giao MỘT lần `tdd` theo quy trình bước 8) rồi gọi verify-ac chạy lại riêng. Mọi AC phải PASS mới đóng được task. Không có vòng sửa, không review sau verify-ac. Mọi FAIL được lưu vào `.devloopflow/verify/<id>/fails.md` (sổ FAIL do `ac-verifier` tạo và cập nhật) để làm việc sau, kể cả khi đóng phiên.
@@ -24,7 +24,7 @@ Số bước (6, 7, 8, 9, 10) nhắc trong file này là số bước của flow
 - Dẫn path report vào "Lịch sử kiểm AC" của task.
 
 ## Đối chiếu chứng cứ (kiểm AC)
-- Với MỖI AC, kiểm AC kết luận "Đúng / Sai" bằng cách so 3 thứ: (a) kết quả thật vừa thu được (output lệnh, response curl, screenshot, log test), (b) kết quả mong đợi trong plan, (c) tài liệu nguồn của dự án mà quy tắc đó xuất phát (spec/PRD/API spec/quy tắc/schema/code hiện có).
+- Với MỖI AC, kiểm AC kết luận "Đúng / Sai" bằng cách so 3 thứ: (a) kết quả thật vừa thu được (output lệnh, response curl, screenshot, log test), (b) kết quả mong đợi trong plan, (c) tài liệu nguồn của dự án mà quy tắc đó xuất phát (spec của task `.devloopflow/specs/<id>.md`, PRD, API spec, quy tắc, schema, code hiện có). Ngoài từng AC còn đối chiếu cấp tính năng với spec: mục tiêu có AC Đúng, không làm thừa phi mục tiêu, không rơi vào phản mục tiêu, tuân thủ ràng buộc (mục "Đối chiếu spec" trong report).
 - Mỗi AC trong báo cáo ghi: trích NGUYÊN VĂN từ tài liệu (kèm path:dòng); kết quả thật nguyên văn (hoặc path file bằng chứng); kết luận; nếu Sai ghi chỗ lệch cụ thể.
 - Kiểm AC tự mở và đọc tài liệu nguồn, không chỉ dựa vào đoạn trích trong plan.
 - Chỉ kết luận Đúng khi (a) khớp (b) và (b) khớp (c). Khớp plan nhưng lệch tài liệu → "Lệch tài liệu": ghi cả hai nguyên văn, đánh FAIL, không tự quyết bên nào đúng.

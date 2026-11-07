@@ -1,13 +1,13 @@
 ---
 name: run
-description: Chạy TOÀN BỘ quy trình phát triển có cổng duyệt plan - khám phá, làm rõ, plan, audit plan, duyệt, TDD theo sub-task, review, kiểm AC, đóng task, ghi .devloopflow/errors/ - bằng cách điều phối các skill devloopflow và subagent. Dùng cho tính năng hoặc thay đổi lớn trong mọi dự án. Run the full dev workflow (explore, plan, audit, approval gate, TDD, review, AC verification).
+description: Chạy TOÀN BỘ quy trình phát triển có cổng duyệt plan - khám phá, làm rõ, spec, plan, duyệt, TDD theo sub-task, review, kiểm AC, đóng task, ghi .devloopflow/errors/ - bằng cách điều phối các skill devloopflow và subagent. Dùng cho tính năng hoặc thay đổi lớn trong mọi dự án. Run the full dev workflow (explore, spec, plan, approval gate, TDD, review, AC verification).
 argument-hint: "<mô tả task> | <id task đang dở trong .devloopflow/tasks/active/>"
 ---
 
 # /devloopflow:run <task>
 
 Input: `$ARGUMENTS`.
-- Trùng id (dạng `YYYYMMDD-<slug>`) đã có trong `.devloopflow/tasks/active/` → đọc `.devloopflow/tasks/active/<id>.md`, xem `status` và "Bước hiện tại", tiếp tục từ bước đang dở (task `planning` nghĩa là plan chưa được duyệt, chưa được code; task `blocked` ở bước 9 thì đọc `.devloopflow/verify/<id>/fails.md` và trình lại các FAIL còn `mở`).
+- Trùng id (dạng `YYYYMMDD-<slug>`) đã có trong `.devloopflow/tasks/active/` → đọc `.devloopflow/tasks/active/<id>.md`, xem `status` và "Bước hiện tại", tiếp tục từ bước đang dở (task `planning` nghĩa là plan chưa được duyệt, chưa được code; task `blocked` ở bước 9 thì đọc `.devloopflow/verify/<id>/fails.md` và trình lại các FAIL còn `mở`; nếu `fails.md` không còn mục `mở` (mục `huỷ do đổi plan/spec` không tính) và mọi AC PASS thì đặt `status: in_progress`, "Bước hiện tại": 10; task `blocked` vì dừng ở bước 6 (plan sai) thì sau khi plan mới được user duyệt đặt `in_progress` và tiếp tục bước 6).
 - Ngược lại là mô tả task mới → `<id>` = `YYYYMMDD-<slug-ngan>`.
 
 
@@ -19,7 +19,6 @@ Skill này chỉ điều phối; mỗi bước giao việc cho một skill có t
 | 1 | `../explore/SKILL.md` | Khám phá |
 | 2b | `../write-spec/SKILL.md` | Viết spec, cổng duyệt spec (việc nhỏ, rõ: user có thể bỏ qua) |
 | 2-3 | `../write-plan/SKILL.md` | Làm rõ, viết plan |
-| 3b | `../audit-plan/SKILL.md` | Audit plan 1 vòng |
 | 6 | `../tdd-task/SKILL.md` | TDD từng sub-task (code mới) |
 | 8 | `../review-code/SKILL.md` | Code review, tối đa 5 vòng sửa (vòng 4-5 leo thang model) |
 | 9 | `../verify-ac/SKILL.md` | Kiểm AC chạy một lần; FAIL thì dừng, user sửa rồi gọi verify-ac chạy lại riêng |
@@ -32,11 +31,12 @@ Quyền và logic xuyên bước (cổng duyệt, task file, số vòng, điều
 Tất cả nằm trong `.devloopflow/` ở gốc dự án (chi tiết: `../conventions/SKILL.md`).
 - `.devloopflow/specs/<id>.md`: spec thiết kế (làm cái gì, vì sao), `status: draft` rồi `approved`; sau khi duyệt chỉ đổi khi user duyệt lại (ghi changelog).
 - `.devloopflow/plans/draft/`, `.devloopflow/plans/active/`, `.devloopflow/plans/completed/`: plan nháp / đã duyệt đang làm / đã xong.
-- `.devloopflow/plans/audits/<id>.audit-<n>.md`: report audit plan, `<n>` = lần audit thứ n của task (agent chính lưu, không di chuyển, không ghi đè lần trước).
-- `.devloopflow/approved/<id>.md`: bản plan ĐÃ DUYỆT, không sửa. Review và kiểm AC đối chiếu vào đây. Chỉ đổi khi user duyệt thay đổi plan (ghi changelog).
+- `.devloopflow/approved/<id>.md`: bản plan ĐÃ DUYỆT, không sửa. Review và kiểm AC đối chiếu vào đây. Chỉ đổi khi user duyệt thay đổi plan (ghi changelog); ngoại lệ duy nhất: khi đóng task (bước 10) chỉ thêm `status: completed` + link evidence.
 - `.devloopflow/tasks/active/`, `.devloopflow/tasks/completed/`: mỗi task lớn 1 file `<id>.md`, tạo ngay sau bước 1 (`status: planning`).
-- `.devloopflow/verify/<id>/`: `report-<n>.md` và `fails.md` (tóm tắt, được commit; `fails.md` là sổ FAIL còn mở / đã PASS để làm việc sau) và thư mục `evidence/` (bằng chứng thô: log, screenshot, script; bị `.devloopflow/.gitignore` chặn, không lên git).
+- `.devloopflow/verify/<id>/`: `report-<n>.md` và `fails.md` (tóm tắt, được commit; `fails.md` là sổ FAIL còn mở / đã PASS / huỷ do đổi plan/spec để làm việc sau) và thư mục `evidence/` (bằng chứng thô: log, screenshot, script; bị `.devloopflow/.gitignore` chặn, không lên git).
 - `.devloopflow/errors/`: mỗi lỗi 1 file + `.devloopflow/errors/INDEX.md` (1 dòng/lỗi: `[tag] tóm tắt → file`).
+- `.devloopflow/review/backlog.md`: sổ lỗi nhẹ (Low, Very Low) user chọn xử lý sau; được commit (chi tiết: `../conventions/SKILL.md`).
+- `.devloopflow/.gitignore`: chặn `verify/*/evidence/`; được commit.
 
 ## Quy tắc ghi chép
 Áp dụng cho plan, task, error, verify-report và mọi file ghi ra: xem `../conventions/SKILL.md`. Bắt buộc đọc trước khi bắt đầu.
@@ -55,11 +55,10 @@ Tiêu chuẩn: một agent khác chưa thấy cuộc trò chuyện, chỉ đọc
 - `planner` (subagent, model mạnh nhất): viết/cập nhật plan; chỉ ghi `.devloopflow/plans/draft/<id>.md`. Hợp đồng gọi: `../write-plan/references/planner.md`.
 - `tdd` (subagent, model vừa, effort cao): làm TDD từng sub-task và fix finding review/kiểm AC ở bước 6; ghi code và test của dự án; không hỏi được user (gặp tình huống cần quyết thì trả report DỪNG). Hợp đồng gọi: `../tdd-task/references/tdd.md`. Vòng sửa 4-5: `tdd` mới trên model mạnh hơn (xem `../conventions/SKILL.md` mục "Vòng sửa và leo thang model").
 - `spec-reviewer` (subagent context sạch, model vừa, chỉ đọc): đọc thử spec ở bước 2b như người xây chưa thấy cuộc trò chuyện.
-- `plan-auditor` (subagent context sạch): audit plan ở bước 3b; chỉ đọc, agent chính lưu report.
 - `code-reviewer`, `ac-verifier` (subagent context sạch): xem các bước 8, 9.
 
-## .devloopflow/errors/ được đọc ở 7 thời điểm
-Danh sách 7 thời điểm và cách đọc: `../conventions/SKILL.md`.
+## .devloopflow/errors/ được đọc ở 6 thời điểm
+Danh sách 6 thời điểm và cách đọc: `../conventions/SKILL.md`.
 
 ## Flow
 
@@ -69,7 +68,7 @@ Danh sách 7 thời điểm và cách đọc: `../conventions/SKILL.md`.
 - Mỗi fact ghi kèm path nguồn.
 - Mục "CHƯA TÌM THẤY" của explorer (đã kiểm lại) đưa thẳng vào câu hỏi ở bước 2.
 - Đọc `.devloopflow/errors/` theo quy trình trên (explorer không thay việc này); giữ danh sách lỗi liên quan (path + quy tắc phòng tránh nguyên văn) để truyền cho planner.
-- Tạo `.devloopflow/tasks/active/<id>.md` theo `templates/task.md` (cạnh file này) với `status: planning`, "Bước hiện tại": 2. Từ đây mọi lịch sử (audit plan, review, AC verification) và điểm dừng `blocked` đều ghi vào file này; mỗi lần sang bước mới cập nhật "Bước hiện tại".
+- Tạo `.devloopflow/tasks/active/<id>.md` theo `templates/task.md` (cạnh file này) với `status: planning`, "Bước hiện tại": 2; trường `spec:` điền path spec khi spec được duyệt ở bước 2b (hoặc ghi "Bỏ qua spec: <lý do user nêu>"). Từ đây mọi lịch sử (review, AC verification) và điểm dừng `blocked` đều ghi vào file này; mỗi lần sang bước mới cập nhật "Bước hiện tại".
 
 ### 2. Làm rõ (agent chính)
 - Liệt kê điểm mơ hồ hoặc chưa có tài liệu kiểm chứng; hỏi user 1 lượt, đánh số, mỗi câu kèm đề xuất + lý do.
@@ -88,22 +87,11 @@ Danh sách 7 thời điểm và cách đọc: `../conventions/SKILL.md`.
 - Agent chính gọi `planner` theo `../write-plan/references/planner.md`. Planner viết `.devloopflow/plans/draft/<id>.md` theo `../write-plan/templates/plan.md` + `../write-plan/references/writing-plan.md`, rồi tự chạy "Kiểm tra sẵn sàng".
 - Planner trả về: path plan, kết quả checklist, "Câu hỏi cho user" (mọi chỗ "CHƯA CÓ NGUỒN"/mơ hồ), giả định cần xác nhận.
 - Còn câu hỏi → agent chính hỏi user (quay lại bước 2), gọi planner lại kèm câu trả lời nguyên văn. Lặp đến khi planner không còn câu hỏi và checklist đạt hết.
-- Agent chính ĐỌC TOÀN BỘ plan, mở kiểm các path nguồn được dẫn (có thật, nội dung khớp), kiểm checklist. Sai/thiếu/bịa → gửi lại planner kèm nhận xét cụ thể. Không trình duyệt plan chưa đạt.
-
-### 3b. Audit plan (subagent plan-auditor, đúng 1 vòng; cơ chế: skill `audit-plan`)
-- Sau khi planner trả plan và agent chính đã kiểm sơ bộ, gọi `plan-auditor` (context sạch) MỘT lần. Chỉ truyền: path `.devloopflow/plans/draft/<id>.md`, mô tả task NGUYÊN VĂN của user, toàn bộ câu hỏi và câu trả lời nguyên văn của user, path spec đã duyệt (nếu có; yêu cầu kiểm thêm plan khớp spec: mục tiêu có AC, không vượt phạm vi, không trái ràng buộc), `.devloopflow/errors/INDEX.md`. KHÔNG truyền lập luận của agent chính hay planner.
-- Plan-auditor không có Write: agent chính lưu report nguyên văn do plan-auditor trả về vào `.devloopflow/plans/audits/<id>.audit-<n>.md` (lần đầu `n=1`; plan đổi giữa chừng ở bước 6 rồi audit lại thì `n` tăng thêm 1) (theo `../audit-plan/templates/plan-audit-report.md`).
-- Kết luận PASS → sang bước 4.
-- Có finding → agent chính gửi finding nguyên văn cho `planner` sửa (chỉ sửa đúng chỗ liên quan, thêm Changelog). KHÔNG audit lại bằng subagent: agent chính tự đối chiếu từng finding với plan đã sửa và ghi trạng thái từng finding (đã sửa đúng / chưa) vào "Lịch sử audit plan" của task.
-- Còn finding chưa sửa đúng → dừng và báo user, không trình duyệt plan chưa đạt.
-- Finding của plan-auditor KHÔNG ghi vào `.devloopflow/errors/` (lỗi trong plan chưa phải lỗi code đã xảy ra). Đọc `.devloopflow/errors/INDEX.md` trước khi sửa; cùng một finding lặp lại lần 2 sau khi planner sửa → dừng và báo user.
-- Dẫn path report vào "Lịch sử audit plan" của task.
-- Mỗi plan mới hoặc plan cập nhật giữa chừng (bước 6) có đúng 1 lần audit (3b) trước khi trình duyệt.
-- User sửa tay hoặc góp ý (bước 4) rồi planner cập nhật: không audit lại; agent chính đọc lại toàn bộ plan sau khi sửa.
+- Agent chính ĐỌC TOÀN BỘ plan, mở kiểm các path nguồn được dẫn (có thật, nội dung khớp), kiểm checklist. Sai/thiếu/bịa → gửi lại planner kèm nhận xét cụ thể. Có spec đã duyệt: tự kiểm plan khớp spec (mỗi mục tiêu của spec có ≥ 1 AC, plan không vượt "Phi mục tiêu", không trái "Ràng buộc"); lệch thì gửi lại planner. Không trình duyệt plan chưa đạt. Không có bước audit bằng subagent: plan do user tự review ở bước 4.
 
 ### 4. CỔNG DUYỆT
-- Chỉ trình user khi plan-auditor kết luận PASS, hoặc mọi finding đã được planner sửa và agent chính xác nhận đã sửa đúng.
-- Báo user path plan + path file audit report (`.devloopflow/plans/audits/<id>.audit-<n>.md`) + tóm tắt ngắn trong phiên rồi DỪNG chờ.
+- Chỉ trình user khi agent chính đã đọc toàn bộ plan và plan đạt checklist của planner (bước 3). Plan do user tự review, không có audit bằng subagent.
+- Báo user path plan + tóm tắt ngắn trong phiên (có spec thì nêu mỗi mục tiêu của spec ứng với AC nào), nhắc user đọc plan, rồi DỪNG chờ.
 - User sửa thẳng file draft → agent chính đọc lại file rồi trình lại.
 - User góp ý bằng lời → agent chính gọi planner lại kèm góp ý nguyên văn + path plan hiện tại, rồi đọc lại toàn bộ plan trước khi trình lại.
 - Chỉ qua cổng khi user nói rõ duyệt/approve. Im lặng hay khen không phải là duyệt.
@@ -125,13 +113,13 @@ TRƯỚC khi viết test của mỗi sub-task (subagent `tdd` làm):
 - Test của sub-task phải phủ các quy tắc phòng tránh liên quan.
 
 Sau mỗi sub-task: agent chính đọc report của `tdd` (phải có output Red và Green nguyên văn cho từng AC; thiếu Red của AC nào thì gửi lại `tdd`) và TỰ chạy lại test của sub-task cùng toàn bộ test dự án (không chỉ tin report); đạt thì tick plan active và cập nhật task file. Report trạng thái DỪNG (plan sai/thiếu, phải sửa test cũ, lỗi lặp lần 2, không chạy được test, cần quyết định ngoài plan) → agent chính dừng và báo user, không tự quyết thay `tdd`.
-Thấy plan sai/thiếu → DỪNG, đề xuất sửa cho user. User đồng ý hướng sửa → gọi `planner` viết bản cập nhật (kèm changelog) vào `.devloopflow/plans/draft/<id>.md`, audit 1 lần (3b), rồi trình duyệt như bước 4; sau khi duyệt mới copy sang `.devloopflow/plans/active/` và `.devloopflow/approved/`.
+Thấy plan sai/thiếu → DỪNG, đề xuất sửa cho user. User đồng ý hướng sửa → gọi `planner` viết bản cập nhật (kèm changelog) vào `.devloopflow/plans/draft/<id>.md`, rồi trình duyệt như bước 4; sau khi duyệt mới copy sang `.devloopflow/plans/active/` và `.devloopflow/approved/`. Plan mới được duyệt thì bộ đếm vòng sửa của review đếm lại từ vòng 1 (review lại toàn bộ phạm vi theo plan mới).
 
 ### 7. Kiểm tra toàn bộ
 - Chạy mọi lệnh kiểm tra trong plan (lint, typecheck, test, và build nếu dự án có lệnh build: lấy từ plan hoặc `.devloopflow/devloopflow.md`; dự án không có lệnh build thì ghi "Không có lệnh build" vào task). Chép nguyên output từng lệnh. Lint sạch không thay được build. Đỏ thì fix trước khi sang bước sau.
 
 ### 8. Code review (tối đa 5 vòng sửa, leo thang model ở vòng sửa 4-5; cơ chế: skill `review-code`)
-- Gọi subagent `code-reviewer` (context sạch). Chỉ truyền: path plan đã duyệt, path task, lệnh test, `.devloopflow/errors/INDEX.md`, số vòng, danh sách "Finding hoãn" của task và các mục chờ xử lý trong `.devloopflow/review/backlog.md` cùng file (nếu có). Không truyền lập luận của agent chính.
+- Gọi subagent `code-reviewer` (context sạch). Chỉ truyền: path plan đã duyệt, path spec đã duyệt (`.devloopflow/specs/<id>.md`, nếu có), path task, lệnh test, `.devloopflow/errors/INDEX.md`, số vòng, danh sách "Finding hoãn" của task và các mục chờ xử lý trong `.devloopflow/review/backlog.md` cùng file (nếu có). Không truyền lập luận của agent chính.
 - Subagent chỉ đọc và trả report. Ghi nguyên văn từng finding vào "Lịch sử review" của task.
 - Phạm vi mỗi vòng:
   - Vòng 1 quét TOÀN BỘ phạm vi của plan.
@@ -150,16 +138,16 @@ Thấy plan sai/thiếu → DỪNG, đề xuất sửa cho user. User đồng ý
 
 ### 9. Kiểm AC (chạy một lần; FAIL thì dừng, user sửa rồi gọi verify-ac chạy lại riêng; cơ chế: skill `verify-ac`)
 - Trước khi gọi: đảm bảo `.devloopflow/.gitignore` có dòng `verify/*/evidence/` (chưa có thì tạo từ `../conventions/templates/devloopflow-gitignore`).
-- Gọi subagent `ac-verifier`, truyền thêm danh sách path tài liệu nguồn của dự án liên quan (lấy từ mục "Khám phá" của plan). verify-ac đối chiếu chứng cứ với plan VÀ với các tài liệu đó (xem "Đối chiếu chứng cứ").
+- Gọi subagent `ac-verifier`, truyền thêm danh sách path tài liệu nguồn của dự án liên quan (lấy từ mục "Khám phá" của plan) và path spec đã duyệt `.devloopflow/specs/<id>.md` (nếu có). verify-ac đối chiếu chứng cứ với plan VÀ với các tài liệu đó (xem "Đối chiếu chứng cứ").
 - Subagent chỉ chạy kiểm tra, ghi bằng chứng và trả report.
 - Kiểm AC báo "Lệch tài liệu" (plan khác tài liệu dự án) → dừng và báo user, không tự fix, không tự chọn bên nào.
 - Có FAIL (không phải Lệch tài liệu) → agent chính DỪNG: KHÔNG tự sửa, KHÔNG tự chạy lại verify-ac. Trình user từng FAIL (id `V1-<k>`, nguyên văn, path bằng chứng, "Test tái hiện đề xuất"); task `status: blocked`, ghi lý do vào task và dẫn path `.devloopflow/verify/<id>/fails.md` (sổ FAIL do `ac-verifier` lưu; mọi FAIL còn mở nằm ở đó). User tự đọc và sửa (dùng `/devloopflow:fix-verify <id>` để sửa các FAIL còn `mở` trong `fails.md`, hoặc `/devloopflow:tdd-task` với FAIL nguyên văn rồi `/devloopflow:record-error`), sau đó gọi verify-ac chạy lại riêng bằng `/devloopflow:verify-ac` (chạy lại verify-ac: mặc định các mục trạng thái `mở` trong `fails.md`). Tiếp tục task: `/devloopflow:run <id>`.
-- FAIL không được bỏ qua hay chấp nhận: mọi AC phải PASS (theo kết quả của lần kiểm AC gần nhất của từng AC) và `.devloopflow/verify/<id>/fails.md` không còn mục `mở` mới sang bước 10. Muốn đổi AC/plan thì qua quy trình duyệt ở bước 4. Nếu user cho rằng kiểm AC sai: user yêu cầu verify-ac chạy lại kèm chỉ dẫn, hoặc đổi plan/AC qua quy trình duyệt; AC vẫn phải PASS có bằng chứng.
+- FAIL không được bỏ qua hay chấp nhận: mọi AC phải PASS (theo kết quả của lần kiểm AC gần nhất của từng AC) và `.devloopflow/verify/<id>/fails.md` không còn mục `mở` mới sang bước 10 (mục `huỷ do đổi plan/spec` không tính là `mở`). Muốn đổi AC/plan thì qua quy trình duyệt ở bước 4; AC bị bỏ khỏi plan đã duyệt lại thì FAIL của nó thành `huỷ do đổi plan/spec` khi `verify-ac` chạy lại (cần dòng Changelog ghi user duyệt), không phải do agent chính tự đóng. Nếu user cho rằng kiểm AC sai: user yêu cầu verify-ac chạy lại kèm chỉ dẫn, hoặc đổi plan/AC qua quy trình duyệt; AC vẫn phải PASS có bằng chứng.
 - User yêu cầu agent chính sửa FAIL (thay vì tự sửa): dùng skill `fix-verify` (`../fix-verify/SKILL.md`), tức giao MỘT lần `tdd` theo quy trình bước 8 (test tái hiện gắn `[V1-k]`, bước 7 gồm build, ghi `.devloopflow/errors/` và liệt kê path trong "Lịch sử kiểm AC"), rồi vẫn DỪNG chờ user gọi verify-ac chạy lại. Không có vòng sửa, không leo thang model, không review sau verify-ac. Report `tdd` trạng thái DỪNG (ví dụ test tái hiện xanh ngay) → dừng và báo user như bước 8.
 - Dẫn path report vào "Lịch sử kiểm AC" của task.
 
 ## Đối chiếu chứng cứ (kiểm AC)
-- Với MỖI AC, kiểm AC kết luận "Đúng / Sai" bằng cách so 3 thứ: (a) kết quả thật vừa thu được (output lệnh, response curl, screenshot, log test), (b) kết quả mong đợi trong plan, (c) tài liệu nguồn của dự án mà quy tắc đó xuất phát (spec/PRD/API spec/quy tắc/schema/code hiện có).
+- Với MỖI AC, kiểm AC kết luận "Đúng / Sai" bằng cách so 3 thứ: (a) kết quả thật vừa thu được (output lệnh, response curl, screenshot, log test), (b) kết quả mong đợi trong plan, (c) tài liệu nguồn của dự án mà quy tắc đó xuất phát (spec của task `.devloopflow/specs/<id>.md`, PRD, API spec, quy tắc, schema, code hiện có). Ngoài từng AC còn đối chiếu cấp tính năng với spec (mục "Đối chiếu spec" trong report): mục tiêu có AC Đúng, không làm thừa phi mục tiêu, không rơi vào phản mục tiêu, tuân thủ ràng buộc.
 - Mỗi AC trong báo cáo ghi: trích NGUYÊN VĂN từ tài liệu (kèm path:dòng); kết quả thật nguyên văn (hoặc path file bằng chứng); kết luận; nếu Sai ghi chỗ lệch cụ thể.
 - Kiểm AC tự mở và đọc tài liệu nguồn, không chỉ dựa vào đoạn trích trong plan.
 - Chỉ kết luận Đúng khi (a) khớp (b) và (b) khớp (c). Khớp plan nhưng lệch tài liệu → "Lệch tài liệu": ghi cả hai nguyên văn, đánh FAIL, không tự quyết bên nào đúng.
@@ -170,9 +158,9 @@ Thấy plan sai/thiếu → DỪNG, đề xuất sửa cho user. User đồng ý
 **Trước khi đóng, quyết "Finding hoãn (Low, Very Low)" của task:**
 - Có mục "chờ quyết": trình user toàn bộ (id, nguyên văn, file:dòng, vòng review) kèm đề xuất sửa/backlog cho từng mục, rồi DỪNG chờ. Mỗi mục user chọn: **sửa**, **đưa vào backlog** (xử lý sau bằng `/devloopflow:fix-backlog`; ghi "đã đưa vào backlog B-<n>" + ngày vào task), hoặc **bỏ** (finding sai; ghi lý do + ngày).
 - Mục đưa vào backlog: agent chính thêm mục vào `.devloopflow/review/backlog.md` (tạo từ `../conventions/templates/backlog.md` nếu chưa có), id `B-<n>` tăng dần toàn dự án, gồm: id finding gốc, mức, task nguồn, file:dòng, nguyên văn, đề xuất sửa và test tái hiện đề xuất của reviewer, ngày; trạng thái `chờ xử lý`. Chỉ thêm, không xoá mục cũ.
-- Mục chọn sửa: giao MỘT lần `tdd` với cả danh sách (không giao từng mục), theo quy trình bước 8 (test tái hiện, bước 7, ghi `.devloopflow/errors/`), rồi MỘT lần `code-reviewer` kiểm lại đúng các mục đó và file đã đổi. Còn finding High/Medium sau lần kiểm này thì dừng, liệt kê cho user, không mở vòng sửa mới.
+- Mục chọn sửa: giao MỘT lần `tdd` với cả danh sách (không giao từng mục), theo quy trình bước 8 (test tái hiện, bước 7, ghi `.devloopflow/errors/`), rồi MỘT lần `code-reviewer` kiểm lại đúng các mục đó và file đã đổi. Còn finding High/Medium sau lần kiểm này thì dừng, liệt kê cho user, không mở vòng sửa mới. Low/Very Low mới của lần kiểm này không mở vòng sửa hay review thêm: trình user chọn đưa vào backlog hoặc bỏ; chọn sửa thì chỉ giao `tdd` một lần rồi tự chạy lại bước 7, không review lại, ghi vào task.
 - Sau lần sửa này kiểm AC không chạy lại; báo user rõ để user quyết có cần chạy lại verify-ac không.
-Điều kiện: test xanh, review cuối sạch (không còn finding High/Medium), mọi AC PASS có bằng chứng (theo kết quả của lần kiểm AC gần nhất của từng AC) và `.devloopflow/verify/<id>/fails.md` không còn mục `mở`, mục "Finding hoãn" của task không còn mục "chờ quyết", `.devloopflow/errors/` đã ghi đủ cho mọi finding đã sửa (kiểm AC đã kiểm, xem `../verify-ac/references/ac-verifier.md`).
+Điều kiện: test xanh, review cuối sạch (không còn finding High/Medium), mọi AC PASS có bằng chứng (theo kết quả của lần kiểm AC gần nhất của từng AC) và `.devloopflow/verify/<id>/fails.md` không còn mục `mở` (mục `huỷ do đổi plan/spec` không tính), mục "Finding hoãn" của task không còn mục "chờ quyết", `.devloopflow/errors/` đã ghi đủ cho mọi finding đã sửa (kiểm AC đã kiểm, xem `../verify-ac/references/ac-verifier.md`).
 - `.devloopflow/plans/active` → `.devloopflow/plans/completed`; `.devloopflow/tasks/active` → `.devloopflow/tasks/completed`, `status: completed`.
 - `.devloopflow/approved/<id>.md`: chỉ thêm `status: completed` + link evidence.
 - Báo user ngắn gọn.
@@ -181,10 +169,9 @@ Thấy plan sai/thiếu → DỪNG, đề xuất sửa cho user. User đồng ý
 Xem `../record-error/SKILL.md` (đọc INDEX, kiểm lỗi đã từng xảy ra, quy tắc ghi lỗi, chốt chặn). Bước 8, 9 và 10 dựa vào đó.
 
 ## Điều kiện dừng và báo cáo ngay trong phiên
-- Sau 1 vòng audit plan và lần sửa của planner mà còn finding chưa sửa đúng.
 - Hết 5 vòng sửa của review mà còn lỗi: không tự sửa, liệt kê cho user và chờ quyết (xem bước 8).
 - Cùng 1 lỗi (cùng nguyên nhân gốc) xuất hiện lần 2 (đã được xác nhận sửa đúng rồi xuất hiện lại; finding chưa sửa đúng thì đi tiếp vòng sửa sau).
-- Dừng ở vòng sửa 3 (cổng thiết kế): sau vòng sửa 3 vẫn còn finding High/Medium chưa sửa đúng (xem `../conventions/SKILL.md`): không sang vòng sửa 4, trình user quyết tiếp tục hay đổi hướng.
+- Dừng ở vòng sửa 3 (cổng thiết kế): sau vòng sửa 3 vẫn còn finding High/Medium (cũ chưa sửa đúng, hoặc mới phát sinh ở lần quét lại) (xem `../conventions/SKILL.md`): không sang vòng sửa 4, trình user quyết tiếp tục hay đổi hướng.
 - Plan phải thay đổi.
 - Plan lệch spec đã duyệt mà không sửa được trong plan (cần đổi spec): dừng, user duyệt lại spec.
 - Kiểm AC báo "Lệch tài liệu".
@@ -196,8 +183,8 @@ Khi dừng: giữ task ở `.devloopflow/tasks/active/`, `status: blocked`, ghi 
 
 ## Nguyên tắc bất biến
 - Không viết code production trước khi plan được duyệt. Không đoán; không có tài liệu kiểm chứng thì hỏi.
-- Plan do `planner` viết; code và test do `tdd` viết; audit plan, review và kiểm AC do subagent context sạch; agent chính không tự viết code và không tự review code.
-- Chỉ subagent `tdd` được sửa code và test của dự án (theo lệnh của agent chính); các subagent khác KHÔNG sửa code dự án: planner chỉ ghi `.devloopflow/plans/draft/<id>.md`; plan-auditor và code-reviewer chỉ đọc (plan-auditor không có Write, agent chính lưu report nguyên văn); ac-verifier chỉ ghi trong `.devloopflow/verify/<id>/`.
+- Plan do `planner` viết; code và test do `tdd` viết; review và kiểm AC do subagent context sạch (plan do user tự review); agent chính không tự viết code và không tự review code.
+- Chỉ subagent `tdd` được sửa code và test của dự án (theo lệnh của agent chính); các subagent khác KHÔNG sửa code dự án: planner chỉ ghi `.devloopflow/plans/draft/<id>.md`; spec-reviewer và code-reviewer chỉ đọc; ac-verifier chỉ ghi trong `.devloopflow/verify/<id>/`.
 - code-reviewer và ac-verifier KHÔNG sửa code dự án, KHÔNG sửa test. Mọi fix do subagent `tdd` làm theo TDD (test tái hiện FAIL trước, fix sau).
 - Không sửa, xoá hay skip test để cho pass.
 - Docs của dự án mâu thuẫn skill này thì theo docs dự án.

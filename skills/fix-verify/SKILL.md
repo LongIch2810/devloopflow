@@ -13,7 +13,7 @@ Bước 0: đọc `../conventions/SKILL.md` (quy tắc ghi chép, "Không tuyên
 ## Điều kiện
 - Có sổ FAIL `.devloopflow/verify/<id>/fails.md` do `ac-verifier` tạo (xem `../verify-ac/templates/fails.md`). Chưa có thì dừng: chạy `/devloopflow:verify-ac` trước.
 - Có ít nhất một mục trạng thái `mở`. Không có thì báo user "không còn FAIL mở" và dừng.
-- Skill này chỉ SỬA FAIL; việc xác nhận PASS là của `verify-ac` (chỉ `ac-verifier` được đổi trạng thái sang `đã PASS`, kèm bằng chứng chạy lại).
+- Skill này chỉ SỬA FAIL; việc xác nhận PASS là của `verify-ac` (chỉ `ac-verifier` được đổi trạng thái sang `đã PASS`, kèm bằng chứng chạy lại, hoặc sang `huỷ do đổi plan/spec` khi AC đã bị bỏ trong bản duyệt mới).
 
 ## Phân loại FAIL (cột "Loại" trong `fails.md`)
 | Loại | Xử lý |
@@ -23,6 +23,7 @@ Bước 0: đọc `../conventions/SKILL.md` (quy tắc ghi chép, "Không tuyên
 | **Lệch tài liệu** (plan khác tài liệu dự án) | KHÔNG sửa. Báo user quyết: đổi plan hay đổi tài liệu (qua quy trình duyệt ở bước 4 của `run`), vì không ai được tự chọn bên nào đúng |
 | **Không có chứng cứ** | KHÔNG sửa code. Cần chạy lại `verify-ac` để có bằng chứng; báo user |
 | **Môi trường** (không chạy được app) | KHÔNG tự sửa. Báo user nguyên nhân từ bằng chứng; sửa môi trường là việc của user |
+| **Spec** (mục tiêu của spec không có AC, làm thừa ngoài phi mục tiêu, ràng buộc không đạt) | KHÔNG tự sửa bằng `tdd`. Báo user quyết: thêm hoặc đổi AC/spec qua quy trình duyệt (plan hoặc spec đổi thì duyệt lại, ghi Changelog), hoặc bỏ phần làm thừa (user chọn bỏ thì giao `tdd` một lần như loại "Sai") |
 
 ## Các bước
 1. **Đọc**: `fails.md` (các mục `mở` được chọn), plan đã duyệt `.devloopflow/approved/<id>.md`, task file, `.devloopflow/errors/INDEX.md`. Mở file chi tiết của các lỗi cũ liên quan (module, lớp, loại việc trùng).
@@ -48,6 +49,6 @@ Một lần sửa, một lần kiểm của agent chính, rồi dừng. Không c
 ## Bất biến
 - Không bịa; mọi fact lấy từ `fails.md`, plan, bằng chứng, output lệnh đã chạy thật.
 - Không đổi plan, AC, `.devloopflow/approved/`; muốn đổi thì qua quy trình duyệt ở bước 4 của `run`.
-- Không đổi trạng thái FAIL sang `đã PASS`; không xoá mục trong `fails.md`.
+- Không đổi trạng thái FAIL sang `đã PASS` hay `huỷ do đổi plan/spec`; không xoá mục trong `fails.md`.
 - Không đụng git (không branch, commit, push).
 - Chỉ subagent `tdd` được sửa code và test của dự án.

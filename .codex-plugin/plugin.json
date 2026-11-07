@@ -1,7 +1,7 @@
 {
   "name": "devloopflow",
   "version": "0.1.0",
-  "description": "Quy trình phát triển phần mềm có cổng duyệt plan: các skill rời (explore, write-plan, audit-plan, tdd-task, review-code, verify-ac, fix-verify, fix-backlog, record-error) và lệnh run chạy cả chuỗi; planner, auditor, TDD, reviewer, kiểm AC là subagent; lỗi đã sửa ghi vào .devloopflow/errors/ để không lặp",
+  "description": "Quy trình phát triển phần mềm có cổng duyệt plan: các skill rời (init, explore, write-spec, write-plan, tdd-task, review-code, verify-ac, fix-verify, fix-backlog, record-error) và lệnh run chạy cả chuỗi; spec-reviewer, planner, TDD, reviewer, kiểm AC là subagent; lỗi đã sửa ghi vào .devloopflow/errors/ để không lặp",
   "author": {
     "name": "Ich Trac Huy Long",
     "url": "https://github.com/LongIch2810"
@@ -22,7 +22,7 @@
   "interface": {
     "displayName": "DevLoopFlow",
     "shortDescription": "Plan có cổng duyệt, TDD, review và kiểm AC bằng subagent",
-    "longDescription": "Quy trình phát triển phần mềm: khám phá, làm rõ, plan, audit plan, cổng duyệt, TDD theo sub-task, code review, kiểm AC có bằng chứng và sổ lỗi .devloopflow/errors/. Dùng từng skill rời hoặc chạy cả chuỗi bằng skill run.",
+    "longDescription": "Quy trình phát triển phần mềm: khám phá, làm rõ, spec, plan, cổng duyệt, TDD theo sub-task, code review, kiểm AC có bằng chứng và sổ lỗi .devloopflow/errors/. Dùng từng skill rời hoặc chạy cả chuỗi bằng skill run.",
     "developerName": "Ich Trac Huy Long",
     "category": "Developer Tools",
     "capabilities": [
@@ -32,7 +32,7 @@
     ],
     "defaultPrompt": [
       "Chạy devloopflow run cho task này.",
-      "Viết plan chi tiết cho tính năng này rồi audit."
+      "Viết plan chi tiết cho tính năng này."
     ],
     "websiteURL": "https://github.com/LongIch2810/devloopflow"
   }
