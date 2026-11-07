@@ -5,7 +5,7 @@ Claude Code là nền tảng tham chiếu: skill dùng từ vựng của nó. Qu
 ## Giao việc
 - Dùng Agent tool với `subagent_type` là `devloopflow:<vai trò>` (ví dụ `devloopflow:planner`, `devloopflow:ac-verifier`). Các file `agents/*.md` của plugin là bản sao của `role.md` kèm frontmatter (`tools`, `model`, `effort`), tạo bằng `scripts/sync-agents.sh`.
 - Prompt giao việc gồm: đầu vào mà skill yêu cầu + mục "Đường dẫn tài liệu" với đường dẫn tuyệt đối.
-- Quyền công cụ của vai trò nằm ở frontmatter: `plan-auditor` và `code-reviewer` không có Write/Edit; `planner` chỉ Write plan nháp; `ac-verifier` chỉ Write trong `.devloopflow/verify/<id>/`.
+- Quyền công cụ của vai trò nằm ở frontmatter: `spec-reviewer`, `plan-auditor` và `code-reviewer` không có Write/Edit; `planner` chỉ Write plan nháp; `ac-verifier` chỉ Write trong `.devloopflow/verify/<id>/`.
 
 ## Chọn model và effort
 - **Luôn truyền tham số `model` của Agent tool khi giao việc.** Không truyền thì dùng `model` trong frontmatter của vai trò; frontmatter chỉ là mặc định dự phòng.

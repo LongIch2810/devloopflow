@@ -21,6 +21,7 @@ Thiếu thứ nào tạo thứ đó; có rồi thì GIỮ NGUYÊN, không ghi đ
 .devloopflow/
 ├── devloopflow.md          # context + cấu hình dự án (bước 6; mẫu ../conventions/templates/devloopflow.md)
 ├── .gitignore              # chặn verify/*/evidence/ (mẫu ../conventions/templates/devloopflow-gitignore)
+├── specs/                  # spec thiết kế, mỗi task 1 file (.gitkeep)
 ├── plans/
 │   ├── draft/  active/  completed/  audits/   # mỗi thư mục có .gitkeep
 ├── approved/               # bản plan đã duyệt (.gitkeep)

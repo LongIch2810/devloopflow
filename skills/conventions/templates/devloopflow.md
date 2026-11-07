@@ -75,6 +75,7 @@
 - File kiểm AC được commit / bị chặn bởi .gitignore (mặc định `.devloopflow/.gitignore` chặn `verify/*/evidence/`; ghi ở đây nếu dự án khác):
 
 ## 11. Thư mục làm việc devloopflow (mặc định đều nằm trong `.devloopflow/`; chỉ ghi đè khi dự án cần)
+- specs: .devloopflow/specs/
 - plans: .devloopflow/plans/
 - plan đã duyệt: .devloopflow/approved/
 - tasks: .devloopflow/tasks/

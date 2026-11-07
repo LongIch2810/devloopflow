@@ -7,6 +7,7 @@
 
 ## Đầu vào agent chính phải truyền (trong prompt, đầy đủ, không rút gọn)
 - Mô tả task nguyên văn của user; `<id>`.
+- Path spec đã duyệt (`.devloopflow/specs/<id>.md`) nếu có: plan phải khớp spec, mỗi mục tiêu của spec ánh xạ ≥ 1 AC, không vượt "Phi mục tiêu", không trái "Ràng buộc". Spec không đủ rõ để làm AC thì hỏi lại ở "Câu hỏi cho user", không tự sửa spec.
 - Danh sách fact đã khám phá kèm path nguồn.
 - Danh sách lỗi liên quan: path + quy tắc phòng tránh nguyên văn.
 - Toàn bộ câu hỏi và câu trả lời nguyên văn của user.

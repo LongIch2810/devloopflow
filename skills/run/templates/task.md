@@ -1,5 +1,6 @@
 ---
 id: YYYYMMDD-<slug>
+spec: .devloopflow/specs/<id>.md   # bỏ trống kèm "Bỏ qua spec: <lý do>" nếu user bỏ qua
 plan: .devloopflow/approved/<id>.md
 status: planning   # planning | in_progress | blocked | completed
 owner:

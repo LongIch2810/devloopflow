@@ -9,6 +9,7 @@ Skill viết bằng từ vựng của Claude Code ("giao subagent", "Skill"); `c
 | Vai trò | Skill sở hữu | File prompt (dùng chung) | Mức model mặc định |
 |---|---|---|---|
 | explorer | explore | `explore/role.md` | nhỏ (tìm kiếm cơ học, chỉ đọc) |
+| spec-reviewer | write-spec | `write-spec/role.md` | vừa, chỉ đọc |
 | planner | write-plan | `write-plan/role.md` | mạnh (thiết kế) |
 | plan-auditor | audit-plan | `audit-plan/role.md` | vừa, chỉ đọc |
 | tdd | tdd-task | `tdd-task/role.md` | vừa |
@@ -28,7 +29,7 @@ Chi tiết cách ghi từng tên: `claude-code.md` và `codex.md`.
 
 - **LUÔN ghi rõ model khi giao subagent** (trên Codex ghi cả `reasoning_effort`). Bỏ trống thì subagent kế thừa model của phiên, thường là model đắt nhất, làm mất tác dụng toàn bộ mục này.
 - **Việc cơ học** (tìm kiếm, khám phá, spec rõ ràng, 1-2 file): mức nhỏ hoặc vừa. `explorer` mặc định nhỏ.
-- **Việc cần phối hợp nhiều file, gỡ lỗi, đánh giá**: mức vừa (`tdd`, `plan-auditor`, `ac-verifier`).
+- **Việc cần phối hợp nhiều file, gỡ lỗi, đánh giá**: mức vừa (`tdd`, `spec-reviewer`, `plan-auditor`, `ac-verifier`).
 - **Việc thiết kế và kiến trúc**: mức mạnh (`planner`).
 - **Code review**: chọn theo kích thước, độ phức tạp và rủi ro của diff. Diff nhỏ, cơ học: vừa. Diff lớn hoặc rủi ro cao (bảo mật, đổi dữ liệu hoặc API, đồng thời): mạnh.
 - **Vòng sửa 4-5** (xem `../SKILL.md` mục "Vòng sửa và leo thang model"): model cao hơn ít nhất một bậc so với người sửa đang bị kẹt.

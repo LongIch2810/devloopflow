@@ -5,7 +5,7 @@ description: Nền tảng dùng chung của plugin devloopflow - quy tắc ghi c
 
 # conventions
 
-Skill nền tảng: các skill `explore`, `write-plan`, `audit-plan`, `tdd-task`, `review-code`, `verify-ac`, `fix-verify`, `fix-backlog`, `record-error`, `run` đều bắt đầu bằng việc đọc file này. Skill này không tự chạy việc gì. Số bước (1, 2, 3, 3b, 6, 7, 8, 9, 10) nhắc trong các skill là số bước của flow trong `../run/SKILL.md`.
+Skill nền tảng: các skill `explore`, `write-spec`, `write-plan`, `audit-plan`, `tdd-task`, `review-code`, `verify-ac`, `fix-verify`, `fix-backlog`, `record-error`, `run` đều bắt đầu bằng việc đọc file này. Skill này không tự chạy việc gì. Số bước (1, 2, 2b, 3, 3b, 6, 7, 8, 9, 10) nhắc trong các skill là số bước của flow trong `../run/SKILL.md`.
 
 ## Cấu hình và context dự án: `.devloopflow/devloopflow.md`
 - Nằm trong `.devloopflow/`; do `/devloopflow:init` tạo bằng cách khảo sát dự án thật. Có thì đọc đầu tiên và truyền path tuyệt đối cho subagent; mẫu: `templates/devloopflow.md` (cạnh file này).
@@ -15,6 +15,7 @@ Skill nền tảng: các skill `explore`, `write-plan`, `audit-plan`, `tdd-task`
 
 ## Thư mục làm việc mặc định (tự tạo nếu thiếu; `.devloopflow/devloopflow.md` có thể đổi đường dẫn)
 Mọi thư mục và file do plugin sinh ra nằm trong `.devloopflow/` ở gốc dự án; `/devloopflow:init` tạo sẵn đủ bộ khung (xem `../init/SKILL.md` mục "Bộ khung"), skill khác vẫn tự tạo thư mục nào còn thiếu. Plugin KHÔNG tạo `plans/`, `tasks/`, `errors/`, `verify/`, `review/` hay `docs/plans/` ở gốc, và không ghi gì vào `docs/` của dự án. Ngoài `.devloopflow/` chỉ có: `AGENTS.md`, `CLAUDE.md` (do `init`, chỉ khi dự án chưa có), và code/test của dự án (chỉ subagent `tdd` được sửa).
+- `.devloopflow/specs/<id>.md`: spec thiết kế (làm cái gì, vì sao) do `write-spec` viết, mẫu `write-spec/templates/spec.md`; được commit; sau khi user duyệt chỉ đổi khi user duyệt lại (ghi changelog).
 - `.devloopflow/plans/draft/`, `.devloopflow/plans/active/`, `.devloopflow/plans/completed/`: plan nháp / đã duyệt đang làm / đã xong.
 - `.devloopflow/plans/audits/<id>.audit-<n>.md`: report audit plan, `<n>` = lần audit thứ n của task (agent chính lưu, không di chuyển, không ghi đè lần trước).
 - `.devloopflow/approved/<id>.md`: bản plan ĐÃ DUYỆT, không sửa. Review và kiểm AC đối chiếu vào đây. Chỉ đổi khi user duyệt thay đổi plan (ghi changelog).
@@ -23,7 +24,7 @@ Mọi thư mục và file do plugin sinh ra nằm trong `.devloopflow/` ở gố
 - `.devloopflow/review/`: thư mục riêng của review-code (như `verify/` của verify-ac), lưu lâu dài các thứ reviewer để lại. Hiện có `backlog.md`: sổ lỗi nhẹ (Low, Very Low) user đã chọn xử lý sau, mẫu `templates/backlog.md`; được commit; chỉ thêm, không xoá. `init` tạo sẵn (chưa có mục nào).
 - `.devloopflow/.gitignore`: chặn `verify/*/evidence/` (bằng chứng thô, nặng hoặc nhạy cảm) không cho đưa lên git, còn report và `fails.md` vẫn được commit (mẫu `templates/devloopflow-gitignore`). `init` tạo sẵn; skill nào gặp thiếu thì tạo, đã có thì giữ, chỉ thêm dòng `verify/*/evidence/` nếu thiếu. File `.gitignore` này được commit.
 - `.devloopflow/errors/`: mỗi lỗi 1 file + `.devloopflow/errors/INDEX.md` (1 dòng/lỗi: `[tag] tóm tắt → file`).
-- Template nằm trong từng skill: `run/templates/task.md`, `write-plan/templates/plan.md`, `audit-plan/templates/plan-audit-report.md`, `verify-ac/templates/verify-report.md`, `record-error/templates/error.md`.
+- Template nằm trong từng skill: `run/templates/task.md`, `write-spec/templates/spec.md`, `write-plan/templates/plan.md`, `audit-plan/templates/plan-audit-report.md`, `verify-ac/templates/verify-report.md`, `record-error/templates/error.md`.
 
 ## Quy tắc ghi chép (áp dụng cho plan, task, error, verify-report và mọi file skill ghi ra)
 - Ghi ĐẦY ĐỦ: không tóm tắt, không rút gọn, không cắt bớt, không bỏ mục nào của template. Mục không áp dụng: giữ tiêu đề, ghi "Không có" kèm lý do ngắn.

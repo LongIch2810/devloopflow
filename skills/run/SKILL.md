@@ -17,6 +17,7 @@ Skill này chỉ điều phối; mỗi bước giao việc cho một skill có t
 | Bước | Skill | Việc |
 |---|---|---|
 | 1 | `../explore/SKILL.md` | Khám phá |
+| 2b | `../write-spec/SKILL.md` | Viết spec, cổng duyệt spec (việc nhỏ, rõ: user có thể bỏ qua) |
 | 2-3 | `../write-plan/SKILL.md` | Làm rõ, viết plan |
 | 3b | `../audit-plan/SKILL.md` | Audit plan 1 vòng |
 | 6 | `../tdd-task/SKILL.md` | TDD từng sub-task (code mới) |
@@ -29,6 +30,7 @@ Quyền và logic xuyên bước (cổng duyệt, task file, số vòng, điều
 
 ## Thư mục làm việc (tự tạo nếu thiếu; mặc định, `.devloopflow/devloopflow.md` có thể đổi)
 Tất cả nằm trong `.devloopflow/` ở gốc dự án (chi tiết: `../conventions/SKILL.md`).
+- `.devloopflow/specs/<id>.md`: spec thiết kế (làm cái gì, vì sao), `status: draft` rồi `approved`; sau khi duyệt chỉ đổi khi user duyệt lại (ghi changelog).
 - `.devloopflow/plans/draft/`, `.devloopflow/plans/active/`, `.devloopflow/plans/completed/`: plan nháp / đã duyệt đang làm / đã xong.
 - `.devloopflow/plans/audits/<id>.audit-<n>.md`: report audit plan, `<n>` = lần audit thứ n của task (agent chính lưu, không di chuyển, không ghi đè lần trước).
 - `.devloopflow/approved/<id>.md`: bản plan ĐÃ DUYỆT, không sửa. Review và kiểm AC đối chiếu vào đây. Chỉ đổi khi user duyệt thay đổi plan (ghi changelog).
@@ -52,6 +54,7 @@ Tiêu chuẩn: một agent khác chưa thấy cuộc trò chuyện, chỉ đọc
 - `explorer` (subagent, model nhỏ, chỉ đọc): tìm tài liệu và vị trí code liên quan đến task ở bước 1; không kết luận, không sửa. Agent chính đọc lại và kiểm mọi path nó trả về.
 - `planner` (subagent, model mạnh nhất): viết/cập nhật plan; chỉ ghi `.devloopflow/plans/draft/<id>.md`. Hợp đồng gọi: `../write-plan/references/planner.md`.
 - `tdd` (subagent, model vừa, effort cao): làm TDD từng sub-task và fix finding review/kiểm AC ở bước 6; ghi code và test của dự án; không hỏi được user (gặp tình huống cần quyết thì trả report DỪNG). Hợp đồng gọi: `../tdd-task/references/tdd.md`. Vòng sửa 4-5: `tdd` mới trên model mạnh hơn (xem `../conventions/SKILL.md` mục "Vòng sửa và leo thang model").
+- `spec-reviewer` (subagent context sạch, model vừa, chỉ đọc): đọc thử spec ở bước 2b như người xây chưa thấy cuộc trò chuyện.
 - `plan-auditor` (subagent context sạch): audit plan ở bước 3b; chỉ đọc, agent chính lưu report.
 - `code-reviewer`, `ac-verifier` (subagent context sạch): xem các bước 8, 9.
 
@@ -73,14 +76,22 @@ Danh sách 7 thời điểm và cách đọc: `../conventions/SKILL.md`.
 - Không hỏi điều docs đã trả lời. Lặp đến khi hết mơ hồ.
 - Giữ câu hỏi và câu trả lời nguyên văn của user để truyền cho planner.
 
+### 2b. Viết spec và cổng duyệt spec (agent chính; cơ chế: skill `write-spec`)
+- Agent chính viết `.devloopflow/specs/<id>.md` theo `../write-spec/templates/spec.md` từ kết quả bước 1-2 và hội thoại với user; "Câu hỏi mở" phải rỗng.
+- Giao subagent `spec-reviewer` (context sạch, chỉ đọc) đọc thử spec MỘT lần theo `../write-spec/SKILL.md`; câu hỏi "của user" gom hỏi một lượt, cập nhật spec, không gọi lại.
+- Trình user path spec + tóm tắt + "Quyết định của agent" rồi DỪNG. Chỉ qua cổng khi user nói rõ duyệt spec; góp ý thì sửa, ghi changelog, trình lại.
+- Việc nhỏ, rõ: nếu user nói bỏ qua spec thì sang bước 3, ghi "Bỏ qua spec: <lý do>" vào task; agent chính không tự bỏ qua.
+- Chưa duyệt spec thì KHÔNG gọi `planner`. Cập nhật task: "Bước hiện tại": 2b khi đang chờ duyệt spec.
+
 ### 3. Viết plan (subagent planner; cơ chế: skill `write-plan`)
+- Truyền cho `planner` thêm path spec đã duyệt; plan phải khớp spec (không thêm ngoài phạm vi, không trái ràng buộc, mỗi mục tiêu của spec ánh xạ ≥ 1 AC). Plan lệch spec thì sửa plan, hoặc đề xuất đổi spec để user duyệt lại.
 - Agent chính gọi `planner` theo `../write-plan/references/planner.md`. Planner viết `.devloopflow/plans/draft/<id>.md` theo `../write-plan/templates/plan.md` + `../write-plan/references/writing-plan.md`, rồi tự chạy "Kiểm tra sẵn sàng".
 - Planner trả về: path plan, kết quả checklist, "Câu hỏi cho user" (mọi chỗ "CHƯA CÓ NGUỒN"/mơ hồ), giả định cần xác nhận.
 - Còn câu hỏi → agent chính hỏi user (quay lại bước 2), gọi planner lại kèm câu trả lời nguyên văn. Lặp đến khi planner không còn câu hỏi và checklist đạt hết.
 - Agent chính ĐỌC TOÀN BỘ plan, mở kiểm các path nguồn được dẫn (có thật, nội dung khớp), kiểm checklist. Sai/thiếu/bịa → gửi lại planner kèm nhận xét cụ thể. Không trình duyệt plan chưa đạt.
 
 ### 3b. Audit plan (subagent plan-auditor, đúng 1 vòng; cơ chế: skill `audit-plan`)
-- Sau khi planner trả plan và agent chính đã kiểm sơ bộ, gọi `plan-auditor` (context sạch) MỘT lần. Chỉ truyền: path `.devloopflow/plans/draft/<id>.md`, mô tả task NGUYÊN VĂN của user, toàn bộ câu hỏi và câu trả lời nguyên văn của user, `.devloopflow/errors/INDEX.md`. KHÔNG truyền lập luận của agent chính hay planner.
+- Sau khi planner trả plan và agent chính đã kiểm sơ bộ, gọi `plan-auditor` (context sạch) MỘT lần. Chỉ truyền: path `.devloopflow/plans/draft/<id>.md`, mô tả task NGUYÊN VĂN của user, toàn bộ câu hỏi và câu trả lời nguyên văn của user, path spec đã duyệt (nếu có; yêu cầu kiểm thêm plan khớp spec: mục tiêu có AC, không vượt phạm vi, không trái ràng buộc), `.devloopflow/errors/INDEX.md`. KHÔNG truyền lập luận của agent chính hay planner.
 - Plan-auditor không có Write: agent chính lưu report nguyên văn do plan-auditor trả về vào `.devloopflow/plans/audits/<id>.audit-<n>.md` (lần đầu `n=1`; plan đổi giữa chừng ở bước 6 rồi audit lại thì `n` tăng thêm 1) (theo `../audit-plan/templates/plan-audit-report.md`).
 - Kết luận PASS → sang bước 4.
 - Có finding → agent chính gửi finding nguyên văn cho `planner` sửa (chỉ sửa đúng chỗ liên quan, thêm Changelog). KHÔNG audit lại bằng subagent: agent chính tự đối chiếu từng finding với plan đã sửa và ghi trạng thái từng finding (đã sửa đúng / chưa) vào "Lịch sử audit plan" của task.
@@ -175,6 +186,7 @@ Xem `../record-error/SKILL.md` (đọc INDEX, kiểm lỗi đã từng xảy ra,
 - Cùng 1 lỗi (cùng nguyên nhân gốc) xuất hiện lần 2 (đã được xác nhận sửa đúng rồi xuất hiện lại; finding chưa sửa đúng thì đi tiếp vòng sửa sau).
 - Dừng ở vòng sửa 3 (cổng thiết kế): sau vòng sửa 3 vẫn còn finding High/Medium chưa sửa đúng (xem `../conventions/SKILL.md`): không sang vòng sửa 4, trình user quyết tiếp tục hay đổi hướng.
 - Plan phải thay đổi.
+- Plan lệch spec đã duyệt mà không sửa được trong plan (cần đổi spec): dừng, user duyệt lại spec.
 - Kiểm AC báo "Lệch tài liệu".
 - Kiểm AC báo FAIL: dừng, task `blocked`, trình user (không tự sửa, không tự chạy lại verify-ac); mọi AC phải PASS mới đóng.
 - Không chạy được test/app.
