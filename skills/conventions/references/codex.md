@@ -3,7 +3,7 @@
 Chuyển thể từ `codex-tools.md` của superpowers (obra/superpowers, MIT). Quy tắc chung và bảng vai trò: `nen-tang.md`. **Tin danh sách công cụ thật của phiên Codex hơn mọi bảng ở đây khi chúng mâu thuẫn**: tên công cụ phụ thuộc phiên bản multi-agent của model preset đang chạy.
 
 ## Bật subagent
-Thêm vào `~/.codex/config.toml`:
+Codex hiện bật multi-agent theo mặc định. Nếu phiên không có `spawn_agent`, kiểm tra cấu hình và bật trong `~/.codex/config.toml`:
 ```toml
 [features]
 multi_agent = true
@@ -17,7 +17,7 @@ Chưa bật thì dùng mục "Nền tảng không bật subagent" trong `nen-tan
 - Codex không ép quyền chỉ-đọc như frontmatter `tools:` của Claude Code: với `spec-reviewer` và `code-reviewer`, ghi rõ "chỉ đọc, không sửa file" trong prompt và agent chính kiểm `git status`/`git diff --stat` sau khi vai trò trả về (chỉ đọc, không đụng git). Với `ac-verifier`, ghi rõ chỉ được ghi trong `.devloopflow/verify/<id>/`.
 
 ## Chọn model và reasoning effort
-- **Mỗi lần `spawn_agent` đặt rõ CẢ `model` LẪN `reasoning_effort`**, theo mục "Chọn model" của `nen-tang.md`. Chỉ đặt `model` là bẫy: effort của agent con tự quay về mặc định của model đó, không theo effort của bạn.
+- **Mỗi lần `spawn_agent` đặt rõ CẢ `model` LẪN `reasoning_effort`**, dùng Model ID đầy đủ theo mục "Chọn model" của `nen-tang.md`. Chỉ đặt `model` là bẫy: effort của agent con tự quay về mặc định của model đó, không theo effort của bạn.
 - **Model Codex mới nhất (theo trang models của Codex, kiểm lúc viết; số phiên bản đổi nhanh, luôn đối chiếu lại):**
 
   | Tên | Model ID | Ghi chú |
@@ -29,15 +29,15 @@ Chưa bật thì dùng mục "Nền tảng không bật subagent" trong `nen-tan
 
   Reasoning effort của Codex: Light (`low` trong config), Medium, High, Extra High, Max, Ultra (tuỳ model).
 - **Effort mặc định là `high` cho mọi vai trò.** Không để effort tự chọn hoặc tự nâng lên Extra High, Max, Ultra: các mức đó đốt token rất nhanh, nhất là khi nhiều subagent chạy nối nhau. Chỉ dùng mức cao hơn `high` khi user yêu cầu rõ. Hạ xuống `medium` chỉ với việc cơ học của `explorer`. Leo thang vòng sửa 4-5 đổi sang model mạnh hơn, vẫn giữ `high`.
-- **Ánh xạ mức → model Codex (do user chỉ định, dùng bản mới nhất của dòng đó):** mạnh = `sol` (`gpt-6.1-sol`), vừa = `terra` (`gpt-6.1-terra`), nhỏ = `luna` (`gpt-6-luna`). Vai trò mức mạnh (`planner`) dùng `sol`; `spec-reviewer`, `tdd`, `code-reviewer`, `ac-verifier` dùng `terra`; `explorer` dùng `luna`; leo thang vòng sửa 4-5 của `tdd` đi từ `terra` lên `sol`.
-- **Vẫn đối chiếu danh sách model được phép của phiên hiện tại trước khi `spawn_agent`:** có phiên chỉ nhận một số preset và báo lỗi cứng với phần còn lại. Nếu `sol`, `terra` hoặc `luna` không có trong danh sách (hoặc có bản mới hơn), chọn model cùng mức trong danh sách đó và báo user đã thay gì. Không chép tên model từ phiên cũ mà không kiểm.
+- **Ánh xạ mức → Model ID Codex (do user chỉ định, dùng bản mới nhất của dòng đó):** mạnh = `gpt-6.1-sol`, vừa = `gpt-6.1-terra`, nhỏ = `gpt-6-luna`. Vai trò mức mạnh (`planner`) dùng `gpt-6.1-sol`; `spec-reviewer`, `tdd`, `code-reviewer`, `ac-verifier` dùng `gpt-6.1-terra`; `explorer` dùng `gpt-6-luna`; leo thang vòng sửa 4-5 của `tdd` từ `gpt-6.1-terra` lên `gpt-6.1-sol`.
+- **Vẫn đối chiếu danh sách model được phép của phiên hiện tại trước khi `spawn_agent`:** có phiên chỉ nhận một số preset và báo lỗi cứng với phần còn lại. Nếu Model ID dự định không có trong danh sách (hoặc có bản mới hơn), chọn model cùng mức trong danh sách đó và báo user đã thay gì. Không chép tên model từ phiên cũ mà không kiểm.
 - Khuyên user đặt model mặc định cho subagent làm lưới chặn cuối trong `~/.codex/config.toml`, để lần giao nào sót vẫn không kế thừa model đắt nhất của phiên:
   ```toml
   [agents]
-  default_subagent_model = "terra"
+  default_subagent_model = "gpt-6.1-terra"
   default_subagent_reasoning_effort = "high"
   ```
-- **Vòng sửa 4-5 (leo thang):** `spawn_agent` mới cho `tdd` với model mạnh hơn một bậc (`terra` lên `sol`) và effort tương ứng.
+- **Vòng sửa 4-5 (leo thang):** `spawn_agent` mới cho `tdd` với model mạnh hơn một bậc (`gpt-6.1-terra` lên `gpt-6.1-sol`) và effort tương ứng.
 
 ## Vòng sửa 1-3 và vòng đời
 - Sửa tiếp bằng chính agent đang sửa: gửi finding còn mở bằng `followup_task`; công cụ này tự nạp lại agent bị hệ thống thu hồi. Không giao người sửa mới chỉ vì cho rằng agent đã giao không nhắn tiếp được.

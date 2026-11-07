@@ -29,7 +29,7 @@ Gọi trên Claude Code: `/devloopflow:run <mô tả task>`, `/devloopflow:write
 
 `explorer`, `spec-reviewer`, `planner`, `tdd`, `code-reviewer`, `ac-verifier`. Prompt của từng vai trò nằm ở `skills/<skill>/role.md` (nguồn duy nhất, dùng được trên mọi nền tảng). Claude Code dùng thêm bản sao trong `agents/` (có tools, model, effort). Sửa `role.md` xong chạy `scripts/sync-agents.sh`.
 
-Plugin chỉ hỗ trợ Claude Code và Codex. Cách giao subagent và chọn model: `skills/conventions/references/nen-tang.md` (chung), `claude-code.md`, `codex.md`. Codex cần `multi_agent = true` trong `~/.codex/config.toml`.
+Plugin chỉ hỗ trợ Claude Code và Codex. Cách giao subagent và chọn model: `skills/conventions/references/nen-tang.md` (chung), `claude-code.md`, `codex.md`. Codex hiện bật multi-agent theo mặc định; nếu không có `spawn_agent`, kiểm tra `~/.codex/config.toml` và bật `multi_agent = true`.
 
 ## Cấu hình theo dự án
 
@@ -189,7 +189,7 @@ Thư mục `evidence/` chứa log và ảnh chụp thô nên không bao giờ l�
 - **Không bịa.** Quy tắc nghiệp vụ nào không có nguồn thì plugin ghi "CHƯA CÓ NGUỒN" và hỏi bạn, thay vì đoán.
 - **Plan là phần bạn phải đọc kỹ.** Không còn bước audit plan bằng subagent, nên bạn là người kiểm chính ở bước 4.
 - **Docs dự án thắng skill.** Tài liệu dự án mâu thuẫn với quy tắc của plugin thì theo tài liệu dự án.
-- **Codex cần bật subagent** (`multi_agent = true` trong `~/.codex/config.toml`), nếu không các vai trò review và kiểm AC mất tính độc lập.
+- **Codex cần có công cụ subagent** (`spawn_agent`); nếu công cụ này không có, kiểm tra `~/.codex/config.toml` và bật `multi_agent = true`, nếu không các vai trò review và kiểm AC mất tính độc lập.
 
 ## Cấu trúc
 
