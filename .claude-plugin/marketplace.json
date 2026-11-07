@@ -1,0 +1,18 @@
+{
+  "name": "devloopflow-dev",
+  "description": "Marketplace phát triển cho plugin devloopflow",
+  "owner": {
+    "name": "Ich Trac Huy Long"
+  },
+  "plugins": [
+    {
+      "name": "devloopflow",
+      "description": "Quy trình phát triển phần mềm có cổng duyệt plan: các skill rời (explore, write-plan, audit-plan, tdd-task, review-code, verify-ac, fix-verify, fix-backlog, record-error) và lệnh run chạy cả chuỗi; planner, auditor, TDD, reviewer, kiểm AC là subagent; lỗi đã sửa ghi vào .devloopflow/errors/ để không lặp",
+      "version": "0.1.0",
+      "source": "./",
+      "author": {
+        "name": "Ich Trac Huy Long"
+      }
+    }
+  ]
+}

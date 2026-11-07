@@ -1,0 +1,36 @@
+# Hợp đồng gọi planner
+
+## Khi nào gọi
+- Viết plan lần đầu (bước 3).
+- Cập nhật theo góp ý của user ở cổng duyệt (bước 4).
+- Cập nhật plan khi phải đổi giữa chừng, sau khi user đồng ý hướng sửa (bước 6).
+
+## Đầu vào agent chính phải truyền (trong prompt, đầy đủ, không rút gọn)
+- Mô tả task nguyên văn của user; `<id>`.
+- Danh sách fact đã khám phá kèm path nguồn.
+- Danh sách lỗi liên quan: path + quy tắc phòng tránh nguyên văn.
+- Toàn bộ câu hỏi và câu trả lời nguyên văn của user.
+- Lệnh test/lint/chạy app đã tìm được.
+- Khi cập nhật: góp ý của user nguyên văn + path plan hiện tại.
+
+## Đầu ra planner phải trả
+- Path plan (`.devloopflow/plans/draft/<id>.md`).
+- Kết quả "Kiểm tra sẵn sàng": từng dòng đạt/không đạt + lý do.
+- "Câu hỏi cho user": đánh số, mỗi câu kèm đề xuất + lý do (mọi chỗ CHƯA CÓ NGUỒN/mơ hồ).
+- Giả định cần user xác nhận.
+
+## Vòng lặp hỏi-đáp
+1. Planner trả câu hỏi.
+2. Agent chính hỏi user.
+3. Agent chính gọi planner lại kèm câu trả lời nguyên văn.
+4. Lặp đến khi không còn câu hỏi và checklist đạt hết.
+
+## Agent chính phải kiểm sau khi nhận plan
+- Đọc TOÀN BỘ plan.
+- Mở kiểm các path nguồn được dẫn: có thật, nội dung khớp trích dẫn.
+- Kiểm checklist; mục nào đạt giả (không đúng thực tế) thì gửi lại planner kèm nhận xét cụ thể.
+- Không trình duyệt plan chưa đạt.
+
+## Phạm vi ghi file của planner
+- Chỉ ghi `.devloopflow/plans/draft/<id>.md`. Không sửa code, test, docs, config, `.devloopflow/approved/`, `.devloopflow/plans/active/`.
+- Cập nhật theo góp ý: chỉ sửa đúng phần liên quan, giữ nguyên phần còn lại, thêm dòng vào "Changelog plan" (không xoá dòng cũ).

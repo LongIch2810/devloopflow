@@ -1,0 +1,20 @@
+{
+  "name": "devloopflow-dev",
+  "interface": {
+    "displayName": "DevLoopFlow Dev"
+  },
+  "plugins": [
+    {
+      "name": "devloopflow",
+      "source": {
+        "source": "url",
+        "url": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

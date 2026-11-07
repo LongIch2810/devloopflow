@@ -1,0 +1,55 @@
+---
+name: init
+description: Khởi tạo devloopflow cho MỘT dự án cụ thể - khảo sát thật dự án (stack, cấu trúc, module, kiến trúc, lệnh, test, dữ liệu/API, quy ước) rồi tạo .devloopflow/devloopflow.md, và tạo AGENTS.md, CLAUDE.md nếu dự án chưa có. Chạy một lần sau khi cài plugin, chạy lại khi dự án đổi lớn. Initialize devloopflow by surveying the project.
+argument-hint: "[update] (mặc định: tạo mới; có .devloopflow/devloopflow.md rồi thì tự chuyển sang cập nhật)"
+---
+
+# /devloopflow:init
+
+Input: `$ARGUMENTS`.
+
+Bước 0: đọc `../conventions/SKILL.md` (quy tắc ghi chép: không bịa, mọi fact có path nguồn, ghi đầy đủ). Danh sách việc phải khảo sát: `references/khao-sat.md`. Template: `../conventions/templates/devloopflow.md` (cho `.devloopflow/devloopflow.md`), `templates/agents-md.md` (cho AGENTS.md/CLAUDE.md).
+
+## Kết quả
+1. `.devloopflow/devloopflow.md`: context thật của dự án + cấu hình cho các skill devloopflow.
+2. `AGENTS.md`: tạo CHỈ KHI chưa có. `CLAUDE.md`: tạo CHỈ KHI chưa có. File đã có thì chỉ đọc làm nguồn, KHÔNG sửa, KHÔNG ghi đè.
+3. Bộ khung `.devloopflow/` đầy đủ (xem mục "Bộ khung `.devloopflow/`" bên dưới): thư mục, `.gitignore`, `errors/INDEX.md`, `review/backlog.md`. Thiếu thứ nào tạo thứ đó; có rồi thì giữ nguyên.
+
+## Bộ khung `.devloopflow/` (init tạo đủ ngay từ đầu)
+Thiếu thứ nào tạo thứ đó; có rồi thì GIỮ NGUYÊN, không ghi đè, không xoá. Thư mục rỗng đặt file `.gitkeep` để git theo dõi được. Chạy lại init (cập nhật) chỉ bổ sung thứ còn thiếu.
+```
+.devloopflow/
+├── devloopflow.md          # context + cấu hình dự án (bước 6; mẫu ../conventions/templates/devloopflow.md)
+├── .gitignore              # chặn verify/*/evidence/ (mẫu ../conventions/templates/devloopflow-gitignore)
+├── plans/
+│   ├── draft/  active/  completed/  audits/   # mỗi thư mục có .gitkeep
+├── approved/               # bản plan đã duyệt (.gitkeep)
+├── tasks/
+│   ├── active/  completed/                    # mỗi thư mục có .gitkeep
+├── errors/
+│   └── INDEX.md            # mẫu ../record-error/templates/INDEX.md
+├── verify/                 # .gitkeep; evidence/ bên trong do ac-verifier tạo, bị .gitignore chặn
+└── review/
+    └── backlog.md          # mẫu ../conventions/templates/backlog.md (bảng rỗng)
+```
+- Tên thư mục lấy theo bộ khung trên; nếu `devloopflow.md` (mục "Thư mục làm việc devloopflow") ghi đường dẫn khác thì tạo theo đường dẫn đó.
+- Các file `.gitkeep` rỗng; `INDEX.md` và `backlog.md` chỉ có tiêu đề và hướng dẫn, chưa có mục nào.
+
+## Các bước
+1. **Kiểm file đã có**: `.devloopflow/devloopflow.md`, `AGENTS.md`, `CLAUDE.md`, `README*`, `CONTRIBUTING*`. `.devloopflow/devloopflow.md` có rồi thì chế độ cập nhật: đọc hết, giữ mục user viết hoặc đã xác nhận, chỉ sửa mục lệch với dự án, ghi vào "Lịch sử cập nhật". Nếu có `.devloopflow.md` ở gốc dự án (file cũ của bản plugin trước): chuyển nội dung sang `.devloopflow/devloopflow.md`, rồi báo user tự xoá file cũ (skill không tự xoá).
+2. **Khảo sát thật** theo `references/khao-sat.md`: đọc manifest, entry point, router/controller, model/schema, config, test, CI, docker, tài liệu. Dự án nhỏ thì tự làm. Dự án lớn hoặc monorepo thì giao nhiều subagent `explorer` chạy song song, mỗi agent một mảng (stack và build / cấu trúc và module / dữ liệu và API / test và CI / tài liệu và quy ước); input mỗi agent là câu hỏi khảo sát của mảng đó, cách giao: `../conventions/references/nen-tang.md`.
+3. **Đọc lại kiểm chứng**: kết quả subagent chỉ là gợi ý. Agent chính mở từng path, xác nhận file tồn tại và nội dung khớp; loại thứ không kiểm chứng được. Kiến trúc và vai trò module chỉ ghi khi đã đọc code hoặc tài liệu chứng minh.
+4. **Lệnh**: lấy nguyên văn từ manifest, Makefile, README, CI. Chạy thử CHỈ lệnh an toàn (xem phiên bản, `--help`, danh sách test, typecheck, lint). Không chạy lệnh ghi DB, deploy, xoá dữ liệu, gọi dịch vụ ngoài có phí. Lệnh chưa chạy thì ghi "chưa chạy thử"; lệnh đã chạy thì chép output thật.
+5. **Hỏi user MỘT LƯỢT** cho mọi mục `CHƯA CÓ NGUỒN` (mục đích dự án nếu không có README, cách chạy app/kiểm AC, môi trường, quy ước ngầm chưa viết ra). Câu trả lời ghi kèm "(user trả lời, <ngày>)". Không điền cho đủ.
+6. **Ghi `.devloopflow/devloopflow.md`** theo template, đủ mọi mục (mục không áp dụng: giữ tiêu đề, ghi "Không có" kèm lý do). Tạo đủ bộ khung `.devloopflow/` (xem mục "Bộ khung `.devloopflow/`").
+7. **Tạo `AGENTS.md` / `CLAUDE.md` nếu thiếu**, theo `templates/agents-md.md`:
+   - Chưa có AGENTS.md: tạo, nội dung ngắn lấy từ kết quả khảo sát (dự án làm gì, stack, lệnh, cấu trúc chính, quy tắc), trỏ về `.devloopflow/devloopflow.md` cho chi tiết.
+   - Chưa có CLAUDE.md: tạo, gồm dòng `@AGENTS.md` (nếu AGENTS.md vừa tạo hoặc đã có) kèm ghi chú dành riêng cho Claude Code nếu có nguồn.
+   - Đã có cả hai: không tạo gì; nếu thấy chỗ lệch với code thì liệt kê cho user, không tự sửa.
+8. **Báo user** trong phiên: file nào đã tạo, file nào bỏ qua vì đã có, mục còn `CHƯA CÓ NGUỒN`, lệnh chưa chạy thử, chỗ AGENTS.md/CLAUDE.md đang có mà lệch với code.
+
+## Bất biến
+- Không bịa; không đoán stack hay kiến trúc từ tên thư mục hay tên dự án; mọi fact có path (kèm dòng nếu có).
+- Không ghi secret/token/giá trị biến môi trường vào file; chỉ ghi TÊN biến từ `.env.example`.
+- Không đụng git (không commit, không sửa `.gitignore` ở gốc dự án; chỉ tạo hoặc bổ sung `.devloopflow/.gitignore`); không sửa code dự án; chỉ ghi các file nêu ở "Kết quả".
+- Không ghi đè file đã có của user (AGENTS.md, CLAUDE.md); `.devloopflow/devloopflow.md` có rồi thì chỉ cập nhật theo bước 1.

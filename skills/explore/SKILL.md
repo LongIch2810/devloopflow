@@ -1,0 +1,26 @@
+---
+name: explore
+description: Khám phá tài liệu và code liên quan đến một task trước khi lên plan - giao subagent explorer (chỉ đọc, rẻ), agent chính đọc lại kiểm chứng từng path. Dùng rời khi chỉ cần khảo sát repo; cũng là bước 1 của /devloopflow:run. Explore a codebase and docs for a task.
+argument-hint: "<mô tả task>"
+---
+
+# explore
+
+Input: `$ARGUMENTS` (mô tả task nguyên văn của user).
+
+Bước 0: đọc `../conventions/SKILL.md` và `.devloopflow/devloopflow.md` (nếu có).
+
+## Dùng rời
+Kết quả là danh sách đã kiểm chứng (tài liệu, vị trí code, quy tắc, CHƯA TÌM THẤY, lỗi cũ liên quan) trả cho user trong phiên. Không tạo task file, không viết plan.
+
+## Trong flow `run`
+Đây là bước 1; `run` tạo `.devloopflow/tasks/active/<id>.md` sau khi skill này xong.
+
+## Các bước
+1. Gọi subagent `explorer` (haiku, chỉ đọc). Truyền: mô tả task NGUYÊN VĂN của user, cấu trúc thư mục gốc của dự án và của các thư mục tài liệu và mã nguồn chính (agent chính tự dò bằng cách liệt kê thư mục, không giả định tên thư mục), path các file hướng dẫn dự án nếu có (`CLAUDE.md`, `AGENTS.md`, `README`...). Không truyền lập luận của agent chính. Explorer trả: từ khóa đã tìm, tài liệu liên quan (path:dòng + trích nguyên văn), vị trí code liên quan (path:dòng + ký hiệu), quy tắc bắt buộc của dự án, mục "CHƯA TÌM THẤY".
+   - Vai trò, prompt và cách giao: `role.md` (cạnh file này) và `../conventions/references/nen-tang.md`. Không cần đường dẫn tài liệu cho vai trò này.
+2. Agent chính ĐỌC LẠI kết quả của explorer, không tin mù: mở từng path, xác nhận file tồn tại và đoạn trích khớp nguyên văn; path không có thật hoặc trích sai thì loại bỏ và ghi lại. Đọc đầy đủ các tài liệu chính (CLAUDE.md/AGENTS.md/README, kiến trúc, quy tắc code, PRD/spec, plan cũ, code module liên quan, lệnh test/lint/chạy app). Tự dò thêm nếu từ khóa của explorer chưa phủ hết (ví dụ tài liệu quan hệ gián tiếp).
+3. Mỗi fact ghi kèm path nguồn.
+4. Mục "CHƯA TÌM THẤY" của explorer (đã kiểm lại) giữ nguyên để hỏi user (skill `write-plan` bước làm rõ, hoặc hỏi ngay nếu dùng rời).
+5. Đọc `.devloopflow/errors/` theo mục ".devloopflow/errors/ được đọc ở 7 thời điểm" trong `../conventions/SKILL.md` (explorer không thay việc này); giữ danh sách lỗi liên quan (path + quy tắc phòng tránh nguyên văn) để truyền cho planner.
+6. Đọc `.devloopflow/review/backlog.md` (nếu có): mục `chờ xử lý` cùng file hoặc module với task thì liệt kê trong kết quả khám phá (id, file:dòng, tóm tắt) để user quyết có gộp vào task không.

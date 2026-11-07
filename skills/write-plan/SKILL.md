@@ -1,0 +1,37 @@
+---
+name: write-plan
+description: Làm rõ yêu cầu với user rồi giao subagent planner viết plan chi tiết (AC đo được, ma trận AC-test, sub-task cho TDD) vào .devloopflow/plans/draft/<id>.md, không bịa, mọi fact có nguồn. Dùng rời để chỉ lấy plan; cũng là bước 2-3 của /devloopflow:run. Write a detailed implementation plan.
+argument-hint: "<mô tả task | id>"
+---
+
+# write-plan
+
+Input: `$ARGUMENTS`.
+
+Bước 0: đọc `../conventions/SKILL.md` và `.devloopflow/devloopflow.md` (nếu có). Chưa có kết quả khám phá thì chạy skill `explore` trước.
+
+## Chất lượng plan
+Tiêu chuẩn: một agent khác chưa thấy cuộc trò chuyện, chỉ đọc plan + docs dự án, phải làm đúng mà không cần hỏi lại. Plan là ngoại lệ của "bullet ngắn": rõ ràng, chi tiết, đầy đủ, nhưng vẫn bullet/bảng, không văn xuôi lan man. Chi tiết + ví dụ tốt/xấu + checklist: `references/writing-plan.md` (cạnh file này).
+- Cụ thể tuyệt đối: path file, tên hàm/class/biến, kiểu dữ liệu, giá trị mẫu. Cấm: "xử lý phù hợp", "tối ưu", "v.v.", "tương tự", "tuỳ chọn", "nếu cần", TBD, TODO.
+- Mọi quy tắc nghiệp vụ, field, endpoint, bảng đều dẫn nguồn; không có thì "CHƯA CÓ NGUỒN" và hỏi user.
+- Mỗi sub-task độc lập kiểm thử được, đủ chi tiết cho 1 lượt TDD; quá lớn thì tách.
+- AC đo bằng giá trị cụ thể (input mẫu → output/status/message). Mỗi AC ánh xạ ≥ 1 test có tên; mỗi test có input + expected. Có ma trận AC ↔ test.
+- Có "Thiết kế tổng thể", "Ngoài phạm vi", "Giả định" (user đã xác nhận hoặc có nguồn), `depends_on` theo thứ tự phụ thuộc.
+
+## 2. Làm rõ (agent chính)
+- Liệt kê điểm mơ hồ hoặc chưa có tài liệu kiểm chứng; hỏi user 1 lượt, đánh số, mỗi câu kèm đề xuất + lý do.
+- Không hỏi điều docs đã trả lời. Lặp đến khi hết mơ hồ.
+- Giữ câu hỏi và câu trả lời nguyên văn của user để truyền cho planner.
+
+## 3. Viết plan (subagent planner)
+- Agent chính gọi `planner` theo `references/planner.md` (hợp đồng gọi: đầu vào phải truyền, đầu ra phải trả, vòng hỏi-đáp). Vai trò và cách giao: `role.md`, `../conventions/references/nen-tang.md`.
+- Đường dẫn tài liệu phải truyền (tuyệt đối): `references/writing-plan.md`, `templates/plan.md` (cạnh file này).
+- Planner viết `.devloopflow/plans/draft/<id>.md` theo `templates/plan.md` + `references/writing-plan.md`, rồi tự chạy "Kiểm tra sẵn sàng".
+- Planner trả về: path plan, kết quả checklist, "Câu hỏi cho user" (mọi chỗ "CHƯA CÓ NGUỒN"/mơ hồ), giả định cần xác nhận.
+- Còn câu hỏi → agent chính hỏi user (quay lại bước 2), gọi planner lại kèm câu trả lời nguyên văn. Lặp đến khi planner không còn câu hỏi và checklist đạt hết.
+- Agent chính ĐỌC TOÀN BỘ plan, mở kiểm các path nguồn được dẫn (có thật, nội dung khớp), kiểm checklist. Sai/thiếu/bịa → gửi lại planner kèm nhận xét cụ thể. Không trình duyệt plan chưa đạt.
+
+
+## Kết thúc
+- Dùng rời: báo user path plan + checklist; hỏi có muốn chạy `audit-plan` không. Không tự sang bước code.
+- Trong flow `run`: quay lại `run` (bước 3b).
