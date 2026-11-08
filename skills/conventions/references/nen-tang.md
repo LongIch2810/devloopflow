@@ -26,14 +26,14 @@ Dùng model yếu nhất đủ sức làm vai trò đó, để tiết kiệm chi
 
 Chi tiết cách ghi từng tên: `claude-code.md` và `codex.md`.
 
-- **LUÔN ghi rõ model khi giao subagent** (trên Codex ghi cả `reasoning_effort`). Bỏ trống: trên Claude Code dùng `model` trong frontmatter của vai trò (mặc định dự phòng); trên Codex subagent kế thừa model của phiên, thường là model đắt nhất. Cả hai đều làm mất tác dụng của việc chọn model theo vai trò, nên vẫn phải ghi rõ.
+- **LUÔN ghi rõ model khi giao subagent** (trên Codex ghi cả `reasoning_effort`). Bỏ trống thì subagent kế thừa model của phiên, thường là model đắt nhất, làm mất tác dụng của việc chọn model theo vai trò, nên phải ghi rõ.
 - **Việc cơ học** (tìm kiếm, khám phá, spec rõ ràng, 1-2 file): mức nhỏ hoặc vừa. `explorer` mặc định nhỏ.
 - **Việc cần phối hợp nhiều file, gỡ lỗi, đánh giá**: mức vừa (`tdd`, `spec-reviewer`, `ac-verifier`).
 - **Việc thiết kế và kiến trúc**: mức mạnh (`planner`).
 - **Code review**: chọn theo kích thước, độ phức tạp và rủi ro của diff. Diff nhỏ, cơ học: vừa. Diff lớn hoặc rủi ro cao (bảo mật, đổi dữ liệu hoặc API, đồng thời): mạnh.
 - **Vòng sửa 4-5** (xem `../SKILL.md` mục "Vòng sửa và leo thang model"): model cao hơn ít nhất một bậc so với người sửa đang bị kẹt.
 - **Số lượt tốn kém hơn giá token.** Model nhỏ nhất thường mất gấp 2-3 lần số lượt với việc nhiều bước nên tổng chi phí lại cao hơn. Lấy mức **vừa làm mức sàn** cho reviewer và cho `tdd` (plan của plugin mô tả bằng lời và AC, không có sẵn code đầy đủ để chép).
-- File frontmatter `agents/*.md` (Claude Code) chỉ là mặc định dự phòng cho mức trên; quy tắc ghi rõ model khi giao vẫn bắt buộc.
+- Dòng `model:` và `effort:` trong frontmatter của `role.md` chỉ ghi mức tham khảo; không có gì tự áp dụng chúng (plugin không có thư mục `agents/`), nên mỗi lần giao vẫn phải ghi rõ model.
 
 ## Nền tảng không bật subagent
 Áp dụng khi Codex chưa bật `multi_agent` (hoặc nền tảng không giao subagent được):

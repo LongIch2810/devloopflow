@@ -12,9 +12,9 @@ Chưa bật thì dùng mục "Nền tảng không bật subagent" trong `nen-tan
 
 ## Giao việc
 - Dùng `spawn_agent` với ngữ cảnh sạch: `fork_turns: "none"`. Mặc định `"all"` sao chép toàn bộ hội thoại của agent chính vào agent con, làm mất tính độc lập của vai trò "context sạch" và tốn chi phí.
-- Prompt gồm: nội dung của file `role.md` tương ứng (đọc từ đường dẫn tuyệt đối) + đầu vào skill yêu cầu + mục "Đường dẫn tài liệu" với đường dẫn tuyệt đối.
+- Prompt gồm: nội dung của file `role.md` tương ứng (đọc từ đường dẫn tuyệt đối; bỏ phần frontmatter ở đầu file) + đầu vào skill yêu cầu + mục "Đường dẫn tài liệu" với đường dẫn tuyệt đối.
 - Từ Codex 0.145 trở lên, file vai trò đặt trong `~/.codex/agents/` có thể gắn vào agent con qua `agent_type`; chưa thấy công cụ này trong phiên thì dùng cách nạp `role.md` ở trên.
-- Codex không ép quyền chỉ-đọc như frontmatter `tools:` của Claude Code: với `spec-reviewer` và `code-reviewer`, ghi rõ "chỉ đọc, không sửa file" trong prompt và agent chính kiểm `git status`/`git diff --stat` sau khi vai trò trả về (chỉ đọc, không đụng git). Với `ac-verifier`, ghi rõ chỉ được ghi trong `.devloopflow/verify/<id>/`.
+- Quyền chỉ-đọc không được ép bằng công cụ (giống Claude Code, xem `claude-code.md`): với `spec-reviewer` và `code-reviewer`, ghi rõ "chỉ đọc, không sửa file" trong prompt và agent chính kiểm `git status`/`git diff --stat` sau khi vai trò trả về (chỉ đọc, không đụng git). Với `ac-verifier`, ghi rõ chỉ được ghi trong `.devloopflow/verify/<id>/`.
 
 ## Chọn model và reasoning effort
 - **Mỗi lần `spawn_agent` đặt rõ CẢ `model` LẪN `reasoning_effort`**, dùng Model ID đầy đủ theo ánh xạ vai trò bên dưới. Chỉ đặt `model` là bẫy: effort của agent con tự quay về mặc định của model đó, không theo effort của bạn.

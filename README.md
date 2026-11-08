@@ -31,7 +31,7 @@ Gọi trên Claude Code: `/devloopflow:run <mô tả task>`, `/devloopflow:write
 
 ## Subagent
 
-`explorer`, `spec-reviewer`, `planner`, `tdd`, `code-reviewer`, `ac-verifier`. Prompt của từng vai trò nằm ở `skills/<skill>/role.md` (nguồn duy nhất, dùng được trên mọi nền tảng). Claude Code dùng thêm bản sao trong `agents/` (có tools, model, effort). Sửa `role.md` xong chạy `scripts/sync-agents.sh`.
+`explorer`, `spec-reviewer`, `planner`, `tdd`, `code-reviewer`, `ac-verifier`. Prompt của từng vai trò nằm ở `skills/<skill>/role.md` (nguồn duy nhất, dùng được trên mọi nền tảng). Cả Claude Code và Codex giao việc bằng cách nạp nội dung `role.md` vào prompt của subagent; plugin không có thư mục `agents/`.
 
 Plugin chỉ hỗ trợ Claude Code và Codex. Cách giao subagent và chọn model: `skills/conventions/references/nen-tang.md` (chung), `claude-code.md`, `codex.md`. Codex hiện bật multi-agent theo mặc định; nếu không có `spawn_agent`, kiểm tra `~/.codex/config.toml` và bật `multi_agent = true`.
 
@@ -209,8 +209,6 @@ Thư mục `evidence/` chứa log và ảnh chụp thô nên không bao giờ l�
 ```
 devloopflow/
 ├── .claude-plugin/   .codex-plugin/   .agents/plugins/
-├── agents/           # bản sao role.md cho Claude Code
-├── scripts/sync-agents.sh
 └── skills/<skill>/SKILL.md [+ role.md] [+ references/] [+ templates/]
 ```
 

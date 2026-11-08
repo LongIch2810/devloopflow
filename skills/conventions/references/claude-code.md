@@ -3,16 +3,17 @@
 Claude Code là nền tảng tham chiếu: skill dùng từ vựng của nó. Quy tắc chung và bảng vai trò: `nen-tang.md`.
 
 ## Giao việc
-- Dùng Agent tool với `subagent_type` là `devloopflow:<vai trò>` (ví dụ `devloopflow:planner`, `devloopflow:ac-verifier`). Các file `agents/*.md` của plugin là bản sao của `role.md` kèm frontmatter (`tools`, `model`, `effort`), tạo bằng `scripts/sync-agents.sh`.
-- Prompt giao việc gồm: đầu vào mà skill yêu cầu + mục "Đường dẫn tài liệu" với đường dẫn tuyệt đối.
-- Quyền công cụ của vai trò nằm ở frontmatter: `spec-reviewer` và `code-reviewer` không có Write/Edit; `planner` chỉ Write plan nháp; `ac-verifier` chỉ Write trong `.devloopflow/verify/<id>/`. Frontmatter chỉ giới hạn được công cụ, không giới hạn được đường dẫn: các giới hạn "chỉ ghi file X" và "không sửa code" của `planner`, `code-reviewer` (có Bash) và `ac-verifier` là quy ước trong prompt; agent chính kiểm `git status`/`git diff --stat` sau khi vai trò trả về (chỉ đọc, không đụng git).
+- Dùng Agent tool với `subagent_type: "general-purpose"` cho mọi vai trò. Plugin không có thư mục `agents/`: vai trò được nạp bằng prompt, giống Codex (`codex.md`) và cách superpowers làm.
+- Prompt giao việc gồm: nội dung file `role.md` của vai trò (đọc từ đường dẫn tuyệt đối; bỏ phần frontmatter giữa hai dòng `---` ở đầu file) + đầu vào mà skill yêu cầu + mục "Đường dẫn tài liệu" với đường dẫn tuyệt đối.
+- Quyền công cụ KHÔNG được ép theo vai trò: subagent `general-purpose` có đủ công cụ. Các giới hạn "chỉ đọc", "chỉ ghi file X", "không sửa code" của `spec-reviewer`, `code-reviewer`, `planner`, `ac-verifier` là quy ước trong prompt (đã nằm sẵn trong `role.md`). Agent chính kiểm `git status`/`git diff --stat` sau khi vai trò trả về (chỉ đọc, không đụng git); thấy file ngoài phạm vi được phép bị đổi thì báo user ngay, không bỏ qua.
 
 ## Chọn model và effort
-- **Luôn truyền tham số `model` của Agent tool khi giao việc.** Không truyền thì dùng `model` trong frontmatter của vai trò; frontmatter chỉ là mặc định dự phòng.
-- Mức model → bí danh Claude: nhỏ = `haiku`, vừa = `sonnet`, mạnh = `opus`. Agent tool nhận bí danh (không nhận ID đầy đủ), và bí danh trỏ tới bản mới nhất của dòng đó (hiện là Haiku 5.5, Sonnet 5.5, Opus 5.5), nên không cần sửa tài liệu mỗi lần ra bản mới. Mặc định hiện tại của frontmatter: `explorer` haiku, `planner` opus, các vai trò còn lại sonnet, `effort: high`.
+- **Luôn truyền tham số `model` của Agent tool khi giao việc.** Không truyền thì subagent kế thừa model của phiên (thường là model đắt nhất).
+- Mức model → bí danh Claude: nhỏ = `haiku`, vừa = `sonnet`, mạnh = `opus`. Agent tool nhận bí danh (không nhận ID đầy đủ), và bí danh trỏ tới bản mới nhất của dòng đó (hiện là Haiku 5.5, Sonnet 5.5, Opus 5.5), nên không cần sửa tài liệu mỗi lần ra bản mới. Mức mặc định theo vai trò: bảng trong `nen-tang.md` (`explorer` nhỏ, `planner` mạnh, các vai trò còn lại vừa). Dòng `model:` và `effort:` trong frontmatter của `role.md` chỉ ghi mức tham khảo, không có gì tự áp dụng chúng.
 - Agent tool còn có bí danh `fable` (Fable 5.1). Plugin không dùng trừ khi user chỉ định.
-- Review diff lớn hoặc rủi ro cao: truyền `model: opus` cho `code-reviewer` dù frontmatter là sonnet (xem "Chọn model" trong `nen-tang.md`).
-- **Vòng sửa 4-5 (leo thang):** giao `devloopflow:tdd` MỚI với tham số `model` cao hơn một bậc (sonnet lên `opus`).
+- Plugin không đặt `effort` theo vai trò: tham số `effort` của Agent tool chỉ đặt khi user yêu cầu rõ; mặc định để subagent dùng effort mặc định.
+- Review diff lớn hoặc rủi ro cao: truyền `model: opus` cho `code-reviewer` thay vì `sonnet` mặc định (xem "Chọn model" trong `nen-tang.md`).
+- **Vòng sửa 4-5 (leo thang):** giao một subagent `tdd` MỚI (nạp `role.md` của `tdd`) với tham số `model` cao hơn một bậc (`sonnet` lên `opus`).
 - **Vòng sửa 1-3:** gửi tiếp cho chính subagent đang sửa bằng `SendMessage` (kèm finding còn mở nguyên văn) để nó giữ ngữ cảnh; không có thì giao `tdd` mới kèm path task file.
 
 ## Hỏi user
