@@ -1,6 +1,6 @@
 # Quy trình kiểm AC
 
-1. Đọc `.devloopflow/errors/INDEX.md`, mở file lỗi liên quan trước khi lập bảng AC.
+1. Đọc `.devloopflow/errors/INDEX.md`, mở file lỗi liên quan trước khi lập bảng AC. Đọc `.devloopflow/MEMORY.md` nếu được truyền: mỗi mục "Hay quên" liên quan thêm 1 case exploratory đúng điều hay quên đó.
 2. Tự mở và đọc các tài liệu nguồn được truyền và được dẫn trong mục "Khám phá" của plan (không chỉ dựa vào đoạn trích trong plan), cùng spec của task `.devloopflow/specs/<id>.md` nếu có.
 3. Lập bảng AC từ `.devloopflow/approved/<id>.md`: đủ MỌI AC (từng sub-task + tổng), không bỏ AC nào.
 4. Chạy test + coverage + build (nếu có lệnh build) theo "Lệnh kiểm tra" của plan (không có plan: theo `.devloopflow/devloopflow.md` hoặc docs dự án); chép nguyên output (hoặc lưu log đầy đủ trong `.devloopflow/verify/<id>/evidence/` và dẫn path).

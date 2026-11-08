@@ -22,7 +22,7 @@ Bước 0: đọc `../conventions/SKILL.md` (quy tắc ghi chép, "Không tuyên
    - Finding không còn áp dụng (đã được sửa hoặc xoá bởi thay đổi khác): đổi trạng thái `bỏ`, lý do "không còn áp dụng" kèm `file:dòng` đã đọc làm bằng chứng; ghi lịch sử; báo user.
    - Không chắc: hỏi user, không tự quyết.
 3. **Giao MỘT lần subagent `tdd`** cho TẤT CẢ mục còn áp dụng (không giao từng mục):
-   - Truyền nguyên văn, không rút gọn, không kèm lập luận của agent chính: từng mục (id `B-<n>`, id finding gốc, mức, `file:dòng`, finding, căn cứ và đề xuất sửa, test tái hiện đề xuất), lệnh test/lint/typecheck/build (gồm lệnh chạy TOÀN BỘ test), path các file `errors/` liên quan + `INDEX.md`. Chưa có plan: phạm vi chỉ là finding, không sửa gì ngoài đó.
+   - Truyền nguyên văn, không rút gọn, không kèm lập luận của agent chính: từng mục (id `B-<n>`, id finding gốc, mức, `file:dòng`, finding, căn cứ và đề xuất sửa, test tái hiện đề xuất), lệnh test/lint/typecheck/build (gồm lệnh chạy TOÀN BỘ test), path các file `errors/` liên quan + `INDEX.md`, path `.devloopflow/MEMORY.md` (nếu có). Chưa có plan: phạm vi chỉ là finding, không sửa gì ngoài đó.
    - Đường dẫn tài liệu truyền cho `tdd` (tuyệt đối): `../tdd-task/references/tdd.md`, `../tdd-task/references/writing-good-tests.md`. Vai trò và cách giao: `../tdd-task/role.md`, `../conventions/references/nen-tang.md`.
    - `tdd` sửa theo chu trình sửa lỗi của TDD:
      - Finding có đổi hành vi (edge case nhỏ, xử lý lỗi, validate...): mỗi mục một test tái hiện gắn id (`[B-1]`), chạy thấy FAIL đúng lý do, rồi sửa tối thiểu, rồi chạy TOÀN BỘ test.

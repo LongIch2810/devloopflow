@@ -1,6 +1,6 @@
 # Danh sách khảo sát khi init
 
-Mọi mục đọc từ file thật, ghi path. Thiếu thì `CHƯA CÓ NGUỒN`. Bỏ qua thư mục sinh ra hoặc phụ thuộc (`node_modules`, `vendor`, `dist`, `build`, `target`, `.venv`, `__pycache__`, `.next`, `bin`, `obj`).
+Mọi mục đọc từ file thật, ghi path. Phân chỗ ghi: mục 1 đến 4 và 6 là thông tin chung, chỉ dùng để tạo `AGENTS.md`/`CLAUDE.md` khi dự án chưa có (không chép vào `devloopflow.md`). Mục 5, 7, 8, 9 là phần riêng cho quy trình, ghi vào `.devloopflow/devloopflow.md`. Thiếu thì `CHƯA CÓ NGUỒN`. Bỏ qua thư mục sinh ra hoặc phụ thuộc (`node_modules`, `vendor`, `dist`, `build`, `target`, `.venv`, `__pycache__`, `.next`, `bin`, `obj`).
 
 ## 1. Nhận diện loại dự án
 - Một ứng dụng, thư viện, CLI, plugin, hay monorepo (workspaces: `pnpm-workspace.yaml`, `turbo.json`, `nx.json`, `lerna.json`, `package.json#workspaces`, `go.work`, `Cargo.toml [workspace]`)? Monorepo thì lập bảng từng package: path, ngôn ngữ, vai trò, lệnh riêng.
@@ -47,3 +47,10 @@ Mọi mục đọc từ file thật, ghi path. Thiếu thì `CHƯA CÓ NGUỒN`.
 
 ## 8. Cho kiểm AC
 - Cách chạy app, URL, tài khoản/dữ liệu test (chỉ nếu tài liệu ghi), cách kiểm API (curl, file `.http`, Postman, test e2e), cách kiểm UI (Playwright/Cypress/thủ công), cách dọn dữ liệu test.
+- Lệnh tuyệt đối không được chạy khi kiểm (deploy, ghi DB production, gọi dịch vụ ngoài có phí, xoá dữ liệu thật): lấy từ tài liệu, không có thì để vào câu hỏi cho user.
+
+## 9. Cho review và bản đồ tài liệu
+- Module nhạy cảm (auth, thanh toán, dữ liệu người dùng, quyền): path và vì sao (từ code hoặc tài liệu).
+- Quy tắc migration và đổi dữ liệu/API đã có trong tài liệu (thứ tự, đường lùi); nơi khai báo hợp đồng dữ liệu và API; format lỗi chung.
+- Known gaps, TODO/FIXME lớn (để reviewer không báo lại như lỗi mới).
+- Bản đồ tài liệu nguồn: mỗi tài liệu chuẩn cho loại quy tắc nào (nghiệp vụ, API, quyền, test, vận hành) và thứ tự ưu tiên khi mâu thuẫn; thứ tự không có trong tài liệu thì hỏi user, không tự chọn.

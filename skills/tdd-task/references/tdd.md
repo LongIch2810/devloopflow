@@ -4,7 +4,7 @@ Kỷ luật chuyển thể từ `test-driven-development` của superpowers (obr
 
 ## Hợp đồng gọi subagent `tdd`
 - Khi gọi: mỗi sub-task ở bước 6, và mỗi lần fix finding review/kiểm AC ở bước 8, 9 (và lỗi user báo khi dùng rời).
-- Agent chính truyền (đầy đủ, không rút gọn): path plan, id sub-task (hoặc finding nguyên văn kèm id), path task file, lệnh test/lint/typecheck/build (nếu dự án có) (gồm lệnh chạy TOÀN BỘ test dự án), path các file `.devloopflow/errors/` liên quan, `.devloopflow/errors/INDEX.md`, mục "Đường dẫn tài liệu" (path tuyệt đối của `tdd.md` và `writing-good-tests.md`). Không truyền lập luận của agent chính.
+- Agent chính truyền (đầy đủ, không rút gọn): path plan, path `.devloopflow/MEMORY.md` (nếu có), id sub-task (hoặc finding nguyên văn kèm id), path task file, lệnh test/lint/typecheck/build (nếu dự án có) (gồm lệnh chạy TOÀN BỘ test dự án), path các file `.devloopflow/errors/` liên quan, `.devloopflow/errors/INDEX.md`, mục "Đường dẫn tài liệu" (path tuyệt đối của `tdd.md` và `writing-good-tests.md`). Không truyền lập luận của agent chính.
 - Vòng sửa 1-3: `tdd` thường (gửi tiếp cho cùng subagent nếu nền tảng cho phép). Vòng sửa 4-5: `tdd` MỚI trên model mạnh hơn ít nhất một bậc, kèm path task file có lịch sử các vòng sửa trước và câu "đã có <N> vòng sửa trước mà finding còn mở; bạn nhận việc này" (xem `../../conventions/SKILL.md` mục "Vòng sửa và leo thang model").
 - `tdd` trả report theo format trong mục "Output trả về" của `../role.md` (trạng thái XONG hoặc DỪNG, file đã đổi, output Red/Green nguyên văn cho từng AC, test đỏ của cả dự án, kiểm đột biến).
 - Agent chính kiểm: mở file đã đổi, tự chạy lại test của sub-task và toàn bộ test dự án, đối chiếu report với plan, đọc test theo `writing-good-tests.md`. `tdd` không sửa plan, task file, `.devloopflow/approved/`, `.devloopflow/errors/`, không đụng git.
@@ -18,7 +18,7 @@ KHÔNG CÓ CODE PRODUCTION NẾU CHƯA CÓ MỘT TEST ĐỎ TRƯỚC
 
 ## Trước khi bắt đầu sub-task
 - Đọc lại mục "Lỗi cũ liên quan" của sub-task, mở lại các file `.devloopflow/errors/` được dẫn.
-- Đụng module/lớp mới: đọc lại `.devloopflow/errors/INDEX.md`, mở thêm file liên quan.
+- Đụng module/lớp mới: đọc lại `.devloopflow/errors/INDEX.md`, mở thêm file liên quan; đọc cả mục liên quan trong `.devloopflow/MEMORY.md` nếu có.
 - Ghi "Đã đọc errors: ..." vào task file.
 
 ## Vòng lặp cho mỗi AC

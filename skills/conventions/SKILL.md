@@ -5,16 +5,16 @@ description: Nền tảng dùng chung của plugin devloopflow - quy tắc ghi c
 
 # conventions
 
-Skill nền tảng: các skill `explore`, `write-spec`, `write-plan`, `tdd-task`, `review-code`, `verify-ac`, `fix-verify`, `fix-backlog`, `record-error`, `run` đều bắt đầu bằng việc đọc file này. Skill này không tự chạy việc gì. Số bước (1, 2, 2b, 3, 6, 7, 8, 9, 10) nhắc trong các skill là số bước của flow trong `../run/SKILL.md`.
+Skill nền tảng: các skill `explore`, `write-spec`, `write-plan`, `tdd-task`, `review-code`, `verify-ac`, `fix-verify`, `fix-backlog`, `record-error`, `sync-docs`, `reflect`, `remember`, `run` đều bắt đầu bằng việc đọc file này. Skill này không tự chạy việc gì. Số bước (1, 2, 2b, 3, 6, 7, 8, 9, 10) nhắc trong các skill là số bước của flow trong `../run/SKILL.md`.
 
 ## Cấu hình và context dự án: `.devloopflow/devloopflow.md`
 - Nằm trong `.devloopflow/`; do `/devloopflow:init` tạo bằng cách khảo sát dự án thật. Có thì đọc đầu tiên và truyền path tuyệt đối cho subagent; mẫu: `templates/devloopflow.md` (cạnh file này).
-- Chứa: tổng quan dự án, stack, cấu trúc và module, lệnh test/lint/typecheck/build/coverage/chạy app, dữ liệu/API, quy ước, cách kiểm AC, thư mục làm việc khác mặc định, danh sách tài liệu nguồn.
+- Chứa cấu hình RIÊNG cho quy trình: lệnh đầy đủ (test toàn bộ, coverage, build, chạy app), cách kiểm AC thật (kèm lệnh tuyệt đối không chạy), cách viết test của dự án, chỗ rủi ro và quy tắc review riêng, bản đồ tài liệu nguồn (tài liệu nào chuẩn cho quy tắc nào, thứ tự ưu tiên khi mâu thuẫn), thư mục làm việc khác mặc định. KHÔNG chép lại giới thiệu chung (dự án làm gì, stack, cấu trúc, module): phần đó ở `AGENTS.md`/`CLAUDE.md`, `devloopflow.md` chỉ trỏ tới.
 - Không có file: gợi ý user chạy `/devloopflow:init`; trong lúc chưa có thì dùng mặc định bên dưới và lệnh tìm được trong CLAUDE.md/AGENTS.md/README/package.json/Makefile (ghi path nguồn, không đoán).
 - Mâu thuẫn: code thực tế > `.devloopflow/devloopflow.md`; CLAUDE.md/AGENTS.md > `.devloopflow/devloopflow.md`; docs của dự án mâu thuẫn skill này thì theo docs dự án. File lệch code thì báo user chạy lại `/devloopflow:init`.
 
 ## Thư mục làm việc mặc định (tự tạo nếu thiếu; `.devloopflow/devloopflow.md` có thể đổi đường dẫn)
-Mọi thư mục và file do plugin sinh ra nằm trong `.devloopflow/` ở gốc dự án; `/devloopflow:init` tạo sẵn đủ bộ khung (xem `../init/SKILL.md` mục "Bộ khung"), skill khác vẫn tự tạo thư mục nào còn thiếu. Plugin KHÔNG tạo `plans/`, `tasks/`, `errors/`, `verify/`, `review/` hay `docs/plans/` ở gốc, và không ghi gì vào `docs/` của dự án. Ngoài `.devloopflow/` chỉ có: `AGENTS.md`, `CLAUDE.md` (do `init`, chỉ khi dự án chưa có), và code/test của dự án (chỉ subagent `tdd` được sửa).
+Mọi thư mục và file do plugin sinh ra nằm trong `.devloopflow/` ở gốc dự án; `/devloopflow:init` tạo sẵn đủ bộ khung (xem `../init/SKILL.md` mục "Bộ khung"), skill khác vẫn tự tạo thư mục nào còn thiếu. Plugin KHÔNG tạo `plans/`, `tasks/`, `errors/`, `verify/`, `review/` hay `docs/plans/` ở gốc, và không tự ý ghi vào `docs/` của dự án (ngoại lệ duy nhất: skill `sync-docs` sửa tài liệu liên quan sau khi task xong, chỉ từng chỗ user đã duyệt). Ngoài `.devloopflow/` chỉ có: `AGENTS.md`, `CLAUDE.md` (do `init`, chỉ khi dự án chưa có), tài liệu do `sync-docs` sửa theo duyệt của user, và code/test của dự án (chỉ subagent `tdd` được sửa).
 - `.devloopflow/specs/<id>.md`: spec thiết kế (làm cái gì, vì sao) do `write-spec` viết, mẫu `write-spec/templates/spec.md`; được commit; sau khi user duyệt chỉ đổi khi user duyệt lại (ghi changelog).
 - `.devloopflow/plans/draft/`, `.devloopflow/plans/active/`, `.devloopflow/plans/completed/`: plan nháp / đã duyệt đang làm / đã xong.
 - `.devloopflow/approved/<id>.md`: bản plan ĐÃ DUYỆT, không sửa. Review và kiểm AC đối chiếu vào đây. Chỉ đổi khi user duyệt thay đổi plan (ghi changelog); ngoại lệ duy nhất: khi đóng task (bước 10) chỉ thêm `status: completed` + link evidence.
@@ -23,7 +23,8 @@ Mọi thư mục và file do plugin sinh ra nằm trong `.devloopflow/` ở gố
 - `.devloopflow/review/`: thư mục riêng của review-code (như `verify/` của verify-ac), lưu lâu dài các thứ reviewer để lại. Hiện có `backlog.md`: sổ lỗi nhẹ (Low, Very Low) user đã chọn xử lý sau, mẫu `templates/backlog.md`; được commit; chỉ thêm, không xoá. `init` tạo sẵn (chưa có mục nào).
 - `.devloopflow/.gitignore`: chặn `verify/*/evidence/` (bằng chứng thô, nặng hoặc nhạy cảm) không cho đưa lên git, còn report và `fails.md` vẫn được commit (mẫu `templates/devloopflow-gitignore`). `init` tạo sẵn; skill nào gặp thiếu thì tạo, đã có thì giữ, chỉ thêm dòng `verify/*/evidence/` nếu thiếu. File `.gitignore` này được commit.
 - `.devloopflow/errors/`: mỗi lỗi 1 file + `.devloopflow/errors/INDEX.md` (1 dòng/lỗi: `[tag] tóm tắt → file`).
-- Template nằm trong từng skill: `run/templates/task.md`, `write-spec/templates/spec.md`, `write-plan/templates/plan.md`, `verify-ac/templates/verify-report.md`, `record-error/templates/error.md`.
+- `.devloopflow/MEMORY.md`: bộ nhớ kinh nghiệm của dự án do `reflect` ghi, mẫu `templates/MEMORY.md`; được commit; `init` tạo sẵn (xem mục "MEMORY.md" bên dưới).
+- Template nằm trong từng skill: `run/templates/task.md`, `write-spec/templates/spec.md`, `write-plan/templates/plan.md`, `conventions/templates/MEMORY.md`, `verify-ac/templates/verify-report.md`, `record-error/templates/error.md`.
 
 ## Quy tắc ghi chép (áp dụng cho plan, task, error, verify-report và mọi file skill ghi ra)
 - Ghi ĐẦY ĐỦ: không tóm tắt, không rút gọn, không cắt bớt, không bỏ mục nào của template. Mục không áp dụng: giữ tiêu đề, ghi "Không có" kèm lý do ngắn.
@@ -55,6 +56,13 @@ Mọi thư mục và file do plugin sinh ra nằm trong `.devloopflow/` ở gố
 
 Cách đọc: đọc `.devloopflow/errors/INDEX.md` → chọn mọi lỗi trùng tag module, lớp (controller/service/repo/UI...) hoặc loại việc (auth, validation, db, test...) → mở và đọc ĐẦY ĐỦ file chi tiết (nguyên nhân gốc, cách fix, quy tắc phòng tránh), không chỉ dòng INDEX. Không chắc liên quan thì vẫn mở đọc.
 
+## .devloopflow/MEMORY.md (bộ nhớ của dự án)
+- Do skill `reflect` ghi sau mỗi task xong (bước 10c của `run`) và skill `remember` ghi nhanh một điều user dặn (không cần task); mẫu `templates/MEMORY.md` (cạnh file này); `init` tạo sẵn (chỉ tiêu đề và hướng dẫn). Được commit; không secret.
+- Cấu trúc cho agent đọc: bảng "Chỉ mục" (một dòng mỗi mục: Id, Loại, Tag, Khi nào áp dụng, Quy tắc một câu mệnh lệnh, Số lần, Trạng thái) để quét trước, và khối "Chi tiết" `### M-<n>` (loại, tag, khi nào áp dụng, quy tắc, vì sao, bằng chứng, số lần, ngày, trạng thái) mở khi cần; hai chỗ phải khớp nhau. 4 loại: `Hay quên` (điều hay bỏ sót, lần sau kiểm gì), `Đã học được` (sự thật về dự án, có nguồn), `Ý của user` (cách user muốn, trích nguyên văn), `Quy trình` (chỗ làm chậm hoặc sai). Mẫu có mục "Cách đọc (dành cho agent)" ngay trong file.
+- Được đọc ở: agent chính (bước 0 của `run`; khi viết spec dùng mục "Ý của user" và "Đã học được" liên quan task), `planner` (để plan phủ điều hay quên và đúng ý user), `tdd` (để test phủ điều hay quên), `code-reviewer` (nhóm "Hay quên" là danh sách kiểm thêm; vi phạm thì ghi finding và dẫn id `M-<n>`). Còn lại: `spec-reviewer` (kiểm spec không trái ý user đã ghi), `ac-verifier` (mỗi mục "Hay quên" liên quan thành một case kiểm thêm), `explore` (đưa mục liên quan vào kết quả khám phá), `fix-verify` và `fix-backlog` (truyền cho `tdd`). Agent chính chọn mục liên quan theo `[tag]` và truyền path file; vai trò tự mở đọc mục liên quan.
+- Khác `.devloopflow/errors/`: `errors/` ghi nguyên nhân gốc của MỖI lỗi đã sửa; `MEMORY.md` ghi bài học rộng hơn. Lỗi đã có file `errors/` thì `MEMORY.md` dẫn link, không chép lại.
+- Mâu thuẫn: tài liệu dự án và code thắng `MEMORY.md` (có thể đã cũ); lời user trong phiên hiện tại thắng mục "Ý của user" cũ. Mục `hết hiệu lực` không áp dụng nhưng không xoá.
+
 ## Không tuyên bố khi chưa kiểm chứng (mọi agent, chuyển thể từ `verification-before-completion` của superpowers, MIT)
 ```
 KHÔNG NÓI "XONG / PASS / ĐÃ SỬA / BUILD OK" NẾU CHƯA CHẠY LỆNH KIỂM NGAY TRONG LƯỢT ĐÓ
@@ -80,4 +88,4 @@ KHÔNG NÓI "XONG / PASS / ĐÃ SỬA / BUILD OK" NẾU CHƯA CHẠY LỆNH KI�
 - Chỉ subagent `tdd` được sửa code và test của dự án; planner chỉ ghi `.devloopflow/plans/draft/<id>.md`; spec-reviewer và code-reviewer chỉ đọc; ac-verifier chỉ ghi trong `.devloopflow/verify/<id>/`.
 
 ## Giao subagent theo nền tảng
-Plugin chỉ hỗ trợ Claude Code và Codex. Xem `references/nen-tang.md` (chung), `references/claude-code.md`, `references/codex.md`. Mọi lần giao subagent đều phải truyền ĐƯỜNG DẪN TUYỆT ĐỐI của các file tài liệu mà vai trò đó cần (mục "Đường dẫn tài liệu" trong prompt), vì subagent không tự biết skill nằm ở đâu. Đường dẫn tuyệt đối tính từ thư mục chứa `SKILL.md` của skill đang chạy. Luôn ghi rõ model khi giao (trên Codex ghi cả `reasoning_effort`): bỏ trống thì Claude Code dùng `model` trong frontmatter của vai trò, còn Codex kế thừa model đắt nhất của phiên; cách chọn ở `references/nen-tang.md` mục "Chọn model".
+Plugin chỉ hỗ trợ Claude Code và Codex. Xem `references/nen-tang.md` (chung), `references/claude-code.md`, `references/codex.md`. Mọi lần giao subagent đều phải truyền ĐƯỜNG DẪN TUYỆT ĐỐI của các file tài liệu mà vai trò đó cần (mục "Đường dẫn tài liệu" trong prompt), vì subagent không tự biết skill nằm ở đâu. Đường dẫn tuyệt đối tính từ thư mục chứa `SKILL.md` của skill đang chạy. Luôn ghi rõ model khi giao (trên Codex ghi cả `reasoning_effort`): bỏ trống thì Claude Code dùng `model` trong frontmatter của vai trò, còn Codex kế thừa model đắt nhất của phiên; cách chọn ở `references/nen-tang.md` mục "Chọn model". Truyền thêm path `.devloopflow/MEMORY.md` (nếu có) cho `spec-reviewer`, `planner`, `tdd`, `code-reviewer`, `ac-verifier`.

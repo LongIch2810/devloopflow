@@ -45,6 +45,14 @@ completed_at:
 ## Finding hoãn (Low, Very Low) — quyết ở bước 10 (chỉ thêm, không xoá)
 - R<n>-<k> [Low|Very Low] <file>:<dòng> — finding (nguyên văn): ... — vòng review: <n> — trạng thái: chờ quyết | đã sửa (`.devloopflow/errors/<file>`) | đã đưa vào backlog B-<n> (<ngày>) | bỏ vì finding sai theo user (<ngày>, lý do)
 
+## Cập nhật tài liệu (sync-docs, bước 10b; chỉ thêm, không xoá)
+- D-<n> <path tài liệu>:<dòng> — đã sửa (path:dòng sau khi sửa) | user từ chối | bỏ qua — <ngày>
+- (hoặc) Không có tài liệu cần cập nhật
+
+## Kinh nghiệm đã ghi (reflect, bước 10c; chỉ thêm, không xoá)
+- M-<n> (thêm | cập nhật) [<nhóm>] <một dòng> — <ngày>
+- (hoặc) Không có bài học mới: <lý do>
+
 ## Blocked
 - Lý do: Không có
 - Lỗi còn lại: Không có

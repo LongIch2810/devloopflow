@@ -15,11 +15,11 @@ Số bước nhắc trong file này là số bước của flow `../run/SKILL.md
 - Việc nhỏ, rõ (đổi một giá trị, sửa một lỗi có test tái hiện): user nói bỏ qua spec thì sang thẳng plan; ghi "Bỏ qua spec: <lý do user nêu>" vào task.
 
 ## Cách làm
-1. Đầu vào: mô tả task nguyên văn, fact đã khám phá kèm path nguồn (bước 1), câu hỏi và trả lời ở bước 2.
+1. Đầu vào: mô tả task nguyên văn, fact đã khám phá kèm path nguồn (bước 1), câu hỏi và trả lời ở bước 2. Đọc `.devloopflow/MEMORY.md` (nếu có): mục "Ý của user" và "Đã học được" liên quan task, để spec đúng ý user đã ghi; dẫn id `M-<n>` khi áp dụng.
 2. Hỏi user theo kiểu superpowers: câu mở trước ("tình huống nào khiến bạn cần cái này?"), mỗi lượt một vấn đề, nói rõ chỗ nào là đoán của mình. Không hỏi điều tài liệu dự án đã trả lời.
 3. Viết `.devloopflow/specs/<id>.md` (tạo thư mục `.devloopflow/specs/` nếu chưa có, ví dụ dự án đã chạy `init` từ trước; thêm `.gitkeep` nếu thư mục rỗng) theo `templates/spec.md`. Chỗ nào user chưa quyết thì ghi vào "Câu hỏi mở", không tự quyết thay user. Việc nhỏ cơ học tự chọn được thì ghi vào "Quyết định của agent" để user xem.
 4. Tự kiểm bằng checklist cuối `templates/spec.md` (như "người xây" chưa thấy cuộc trò chuyện: chỉ đọc spec + docs dự án có hiểu cần làm gì không).
-5. Kiểm bằng "người xây" context sạch (chuyển thể từ builder check của superpowers): giao subagent `spec-reviewer` (model vừa, chỉ đọc; hợp đồng: `role.md` cạnh file này) MỘT lần. Chỉ truyền: path spec, path các tài liệu nguồn spec dẫn, `.devloopflow/errors/INDEX.md`, đường dẫn tuyệt đối của `templates/spec.md`. KHÔNG truyền mô tả task hay lập luận của agent chính. Cách giao theo `../conventions/references/nen-tang.md`. Phân loại câu hỏi nó trả:
+5. Kiểm bằng "người xây" context sạch (chuyển thể từ builder check của superpowers): giao subagent `spec-reviewer` (model vừa, chỉ đọc; hợp đồng: `role.md` cạnh file này) MỘT lần. Chỉ truyền: path spec, path các tài liệu nguồn spec dẫn, `.devloopflow/errors/INDEX.md`, path `.devloopflow/MEMORY.md` (nếu có), đường dẫn tuyệt đối của `templates/spec.md`. KHÔNG truyền mô tả task hay lập luận của agent chính. Cách giao theo `../conventions/references/nen-tang.md`. Phân loại câu hỏi nó trả:
    - **Đã trả lời sẵn:** bổ sung câu trả lời vào spec.
    - **Nhỏ:** tự chọn, ghi vào "Quyết định của agent" của spec.
    - **Của user:** gom lại, hỏi user MỘT lượt (đánh số, kèm đề xuất + lý do), rồi cập nhật spec theo trả lời. Đây là lượt hỏi duy nhất của bước kiểm; không gọi lại `spec-reviewer`.

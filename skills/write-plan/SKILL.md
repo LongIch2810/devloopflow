@@ -25,7 +25,7 @@ Tiêu chuẩn: một agent khác chưa thấy cuộc trò chuyện, chỉ đọc
 
 ## 3. Viết plan (subagent planner)
 - Agent chính gọi `planner` theo `references/planner.md` (hợp đồng gọi: đầu vào phải truyền, đầu ra phải trả, vòng hỏi-đáp). Vai trò và cách giao: `role.md`, `../conventions/references/nen-tang.md`.
-- Đường dẫn tài liệu phải truyền (tuyệt đối): `references/writing-plan.md`, `templates/plan.md` (cạnh file này). Có spec đã duyệt: truyền thêm path `.devloopflow/specs/<id>.md`.
+- Đường dẫn tài liệu phải truyền (tuyệt đối): `references/writing-plan.md`, `templates/plan.md` (cạnh file này). Có spec đã duyệt: truyền thêm path `.devloopflow/specs/<id>.md`. Có `.devloopflow/MEMORY.md`: truyền thêm path và các mục `M-<n>` liên quan.
 - Planner viết `.devloopflow/plans/draft/<id>.md` theo `templates/plan.md` + `references/writing-plan.md`, rồi tự chạy "Kiểm tra sẵn sàng".
 - Planner trả về: path plan, kết quả checklist, "Câu hỏi cho user" (mọi chỗ "CHƯA CÓ NGUỒN"/mơ hồ), giả định cần xác nhận.
 - Còn câu hỏi → agent chính hỏi user (quay lại bước 2), gọi planner lại kèm câu trả lời nguyên văn. Lặp đến khi planner không còn câu hỏi và checklist đạt hết.

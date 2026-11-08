@@ -1,4 +1,4 @@
-<!-- Mẫu AGENTS.md. Chỉ tạo khi dự án chưa có AGENTS.md. Ngắn gọn, mọi dòng lấy từ kết quả khảo sát. Chi tiết nằm ở .devloopflow/devloopflow.md. -->
+<!-- Mẫu AGENTS.md. Chỉ tạo khi dự án chưa có AGENTS.md. Ngắn gọn, mọi dòng lấy từ kết quả khảo sát. Chi tiết cho quy trình devloopflow nằm ở .devloopflow/devloopflow.md. -->
 # <tên dự án>
 
 <1-2 câu dự án làm gì (từ README/docs; thiếu thì hỏi user)>
@@ -15,10 +15,13 @@
 ## Cấu trúc chính
 - `<path>`: <vai trò>
 
+## Dữ liệu và API
+- <DB, ORM, nơi khai báo route/schema, dịch vụ ngoài (chỉ tên)>
+
 ## Quy tắc
 - <quy tắc bắt buộc, trích từ docs của dự án>
 
-Chi tiết context dự án (module, dữ liệu/API, kiểm AC, quy ước): xem `.devloopflow/devloopflow.md`.
+Chi tiết cho quy trình devloopflow (lệnh đầy đủ, cách kiểm AC, cách viết test, chỗ rủi ro, tài liệu nguồn): xem `.devloopflow/devloopflow.md`.
 
 <!-- Mẫu CLAUDE.md. Chỉ tạo khi dự án chưa có CLAUDE.md: -->
 <!--

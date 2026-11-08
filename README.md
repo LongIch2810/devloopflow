@@ -2,7 +2,7 @@
 
 Plugin quy trình phát triển phần mềm cho **Claude Code** và **Codex**. Dùng từng skill rời, hoặc chạy cả chuỗi bằng một lệnh. Nội dung tiếng Việt.
 
-Flow đầy đủ: khám phá → làm rõ → **spec (user duyệt spec)** → plan → **cổng duyệt (user phải nói rõ "duyệt")** → TDD theo sub-task → kiểm tra toàn bộ → code review (tối đa 5 vòng sửa) → kiểm AC có bằng chứng (chạy một lần; FAIL thì bạn sửa rồi gọi verify-ac chạy lại riêng; mọi AC phải PASS mới đóng) → đóng task. Mọi lỗi đã sửa được ghi vào `.devloopflow/errors/` và được đọc lại ở 6 thời điểm để không lặp.
+Flow đầy đủ: khám phá → làm rõ → **spec (user duyệt spec)** → plan → **cổng duyệt (user phải nói rõ "duyệt")** → TDD theo sub-task → kiểm tra toàn bộ → code review (tối đa 5 vòng sửa) → kiểm AC có bằng chứng (chạy một lần; FAIL thì bạn sửa rồi gọi verify-ac chạy lại riêng; mọi AC phải PASS mới đóng) → **cập nhật tài liệu liên quan (bạn duyệt từng chỗ)** → **ghi kinh nghiệm vào `MEMORY.md`** → đóng task. Mọi lỗi đã sửa được ghi vào `.devloopflow/errors/` và được đọc lại ở 6 thời điểm để không lặp.
 
 ## Skill
 
@@ -12,6 +12,10 @@ Flow đầy đủ: khám phá → làm rõ → **spec (user duyệt spec)** → 
 | `run` | Chạy toàn bộ flow | Điều phối |
 | `status` | Xem task đang ở bước nào, đang chờ gì, và lệnh để làm tiếp (chỉ đọc, không sửa gì) | Chạy rời, bất kỳ lúc nào |
 | `resume` | Xem trạng thái rồi làm tiếp luôn task đang dở từ đúng chỗ dừng | Chạy rời, sau khi dừng giữa chừng |
+| `open-issues` | Liệt kê và đếm lỗi tồn đọng chưa giải quyết trong các sổ (backlog, FAIL mở, finding hoãn, High/Medium còn mở); chỉ đọc | Chạy rời, bất kỳ lúc nào |
+| `sync-docs` | Sau task: tự cập nhật `.devloopflow/devloopflow.md` (báo lại chỗ đã sửa), và tìm câu lỗi thời trong `AGENTS.md`, `CLAUDE.md`, README, `docs/`; đề xuất sửa kèm bằng chứng, chỉ ghi chỗ bạn duyệt | 10b |
+| `remember` | Dặn nhanh plugin một điều cần nhớ, không cần task: `/devloopflow:remember <điều cần nhớ>`; lời bạn lưu nguyên văn vào `.devloopflow/MEMORY.md` | Bất kỳ lúc nào |
+| `reflect` | Sau task: ghi kinh nghiệm (hay quên, đã học, ý của bạn, quy trình) vào `.devloopflow/MEMORY.md` để lần sau tiến bộ hơn. Nhận thêm ghi chú của bạn (điều bạn muốn plugin nhớ), kể cả không gắn task | 10c |
 | `explore` | Khảo sát tài liệu và code cho một task | 1 |
 | `write-spec` | Viết spec thiết kế (làm cái gì, vì sao) vào `.devloopflow/specs/`, chờ bạn duyệt trước khi viết plan (chuyển thể từ brainstorming của superpowers) | 2b |
 | `write-plan` | Làm rõ yêu cầu và viết plan chi tiết | 2, 3 |
@@ -57,9 +61,9 @@ Mở dự án cần làm việc rồi chạy:
 /devloopflow:init
 ```
 Skill khảo sát dự án thật (stack, cấu trúc, module, lệnh test/lint/build, quy ước) rồi tạo:
-- `.devloopflow/devloopflow.md`: context và cấu hình dự án. **Đọc lại file này và sửa nếu có chỗ sai**, vì mọi bước sau dựa vào nó.
+- `.devloopflow/devloopflow.md`: cấu hình riêng cho quy trình (lệnh đầy đủ, cách kiểm AC, cách viết test, chỗ rủi ro, bản đồ tài liệu nguồn). Phần giới thiệu chung (dự án làm gì, stack, cấu trúc) nằm ở `AGENTS.md`/`CLAUDE.md`, file này chỉ trỏ tới. **Đọc lại file này và sửa nếu có chỗ sai**, vì mọi bước sau dựa vào nó.
 - Bộ khung thư mục `.devloopflow/` (specs, plans, tasks, errors, verify, review).
-- `AGENTS.md` và `CLAUDE.md`, nhưng chỉ khi dự án chưa có. File đã có thì không bị đụng.
+- `AGENTS.md` và `CLAUDE.md` ở gốc, nhưng chỉ khi dự án chưa có (nội dung ngắn sinh từ kết quả khảo sát). File đã có thì không bị đụng.
 
 Dự án đổi nhiều (thêm module, đổi lệnh test) thì chạy lại `/devloopflow:init`; nó chỉ bổ sung và cập nhật, không ghi đè.
 
@@ -81,7 +85,9 @@ Dự án đổi nhiều (thêm module, đổi lệnh test) thì chạy lại `/d
 | 7. Kiểm tra | Chạy lint, typecheck, test, build | Không cần làm gì |
 | 8. Review | `code-reviewer` đọc độc lập; lỗi High/Medium bị sửa lại bằng TDD, tối đa 5 vòng | Quyết khi plugin dừng ở vòng sửa 3 hoặc hết 5 vòng |
 | 9. Kiểm AC | `ac-verifier` chạy app thật, đối chiếu từng AC với plan, spec và tài liệu dự án | Khi báo FAIL: xem phần "Khi kiểm AC báo FAIL" bên dưới |
-| 10. Đóng task | Hỏi bạn xử lý các lỗi nhẹ còn lại, rồi chuyển task sang `completed` | Với mỗi lỗi nhẹ chọn: **sửa**, **đưa vào backlog**, hoặc **bỏ** |
+| 10. Đóng task | Hỏi bạn xử lý các lỗi nhẹ còn lại | Với mỗi lỗi nhẹ chọn: **sửa**, **đưa vào backlog**, hoặc **bỏ** |
+| 10b. Cập nhật tài liệu | Tự cập nhật `devloopflow.md` rồi báo lại; soát `AGENTS.md`, `CLAUDE.md`, README, `docs/` xem câu nào bị task làm lỗi thời, đề xuất sửa kèm bằng chứng | **Duyệt hoặc từ chối từng chỗ của tài liệu dự án.** Chưa duyệt thì không sửa các file đó. `devloopflow.md` đã được sửa, bạn bảo hoàn lại nếu sai |
+| 10c. Ghi kinh nghiệm | Hỏi bạn có điều gì muốn plugin nhớ không, ghi bài học của task vào `.devloopflow/MEMORY.md`, rồi chuyển task sang `completed` | Nói điều bạn muốn nhớ (hoặc "không"); xem các mục vừa ghi, bảo bỏ hoặc sửa nếu sai ý |
 
 Việc nhỏ và rõ ràng (đổi một giá trị, sửa một lỗi đã có test tái hiện): nói "bỏ qua spec" ở bước 2b để đi thẳng sang plan. Plugin không tự bỏ qua spec.
 
@@ -155,6 +161,10 @@ Không cần chạy cả `run`. Mỗi skill dùng riêng được:
 |---|---|
 | `/devloopflow:status [id]` | Chỉ xem task đang ở bước nào và cần làm gì tiếp |
 | `/devloopflow:resume [id]` | Xem rồi làm tiếp luôn task đang dở |
+| `/devloopflow:open-issues [backlog\|verify\|hoãn\|review\|id]` | Biết còn bao nhiêu lỗi tồn đọng và nằm ở sổ nào |
+| `/devloopflow:sync-docs [id]` | Cập nhật tài liệu liên quan sau khi task xong (bạn duyệt từng chỗ) |
+| `/devloopflow:remember <điều cần nhớ>` | Dặn nhanh plugin một điều (ví dụ `luôn hỏi tôi trước khi đổi schema DB`), ghi vào `MEMORY.md` |
+| `/devloopflow:reflect [id] [ghi chú]` | Ghi kinh nghiệm của task, và điều bạn muốn plugin nhớ (ví dụ `lần sau luôn hỏi tôi trước khi đổi schema`), vào `MEMORY.md` |
 | `/devloopflow:explore <mô tả>` | Muốn biết tài liệu và code nào liên quan đến một việc |
 | `/devloopflow:write-spec <mô tả>` | Muốn chốt thiết kế (làm gì, vì sao) trước khi làm |
 | `/devloopflow:write-plan <mô tả>` | Chỉ cần một plan chi tiết, chưa code |
@@ -179,7 +189,8 @@ Mọi thứ nằm trong `.devloopflow/`:
 ├── tasks/                # active/ và completed/, mỗi task một file
 ├── errors/               # sổ lỗi đã sửa (INDEX.md + mỗi lỗi một file)
 ├── verify/<id>/          # report-<n>.md, fails.md (được commit); evidence/ (bị .gitignore chặn)
-└── review/backlog.md     # lỗi nhẹ để xử lý sau
+├── review/backlog.md     # lỗi nhẹ để xử lý sau
+└── MEMORY.md             # bộ nhớ cho agent đọc: bảng Chỉ mục + khối Chi tiết (do reflect và remember ghi); planner, tdd, code-reviewer đọc ở các task sau
 ```
 Thư mục `evidence/` chứa log và ảnh chụp thô nên không bao giờ lên git. Các file còn lại nên commit để cả nhóm dùng chung.
 
@@ -187,6 +198,8 @@ Thư mục `evidence/` chứa log và ảnh chụp thô nên không bao giờ l�
 
 - **Plugin không đụng git.** Không tự commit, tạo nhánh hay push; bạn tự làm.
 - **Không bịa.** Quy tắc nghiệp vụ nào không có nguồn thì plugin ghi "CHƯA CÓ NGUỒN" và hỏi bạn, thay vì đoán.
+- **Plugin nhớ và học dần.** Sau mỗi task, `reflect` ghi vào `.devloopflow/MEMORY.md` điều hay quên, điều đã học, ý của bạn (trích nguyên văn) và cách làm lần sau; `planner`, `tdd`, `code-reviewer` đọc lại ở các task sau. Mục nào cũng có bằng chứng; task thuận lợi thì không ghi gì cho đủ. Bạn muốn dặn thêm bất kỳ lúc nào thì dùng `/devloopflow:remember <điều cần nhớ>`. `MEMORY.md` có cấu trúc cố định (bảng Chỉ mục để agent quét, khối Chi tiết khi cần). Bạn sửa hoặc xoá mục sai trực tiếp trong file được.
+- **Plugin chỉ sửa tài liệu dự án qua `sync-docs`, và chỉ chỗ bạn đã duyệt.** Riêng `.devloopflow/devloopflow.md` là file của plugin nên được tự cập nhật, kèm báo lại.
 - **Plan là phần bạn phải đọc kỹ.** Không còn bước audit plan bằng subagent, nên bạn là người kiểm chính ở bước 4.
 - **Docs dự án thắng skill.** Tài liệu dự án mâu thuẫn với quy tắc của plugin thì theo tài liệu dự án.
 - **Codex cần có công cụ subagent** (`spawn_agent`); nếu công cụ này không có, kiểm tra `~/.codex/config.toml` và bật `multi_agent = true`, nếu không các vai trò review và kiểm AC mất tính độc lập.

@@ -36,7 +36,7 @@ Viết code trước test thì xoá code đó và làm lại từ test. Không g
 
 TRƯỚC khi viết test của mỗi sub-task (subagent `tdd` làm):
 - Đọc lại mục "Lỗi cũ liên quan" của sub-task trong plan, mở lại các file `.devloopflow/errors/` được dẫn.
-- Sub-task đụng module/lớp mới chưa có trong plan → đọc lại `.devloopflow/errors/INDEX.md`, mở thêm file liên quan.
+- Sub-task đụng module/lớp mới chưa có trong plan → đọc lại `.devloopflow/errors/INDEX.md`, mở thêm file liên quan; đọc cả mục liên quan trong `.devloopflow/MEMORY.md` nếu có.
 - Agent chính ghi vào task file "Đã đọc errors: <danh sách file>" cho sub-task này, lấy từ report của `tdd`.
 - Test của sub-task phải phủ các quy tắc phòng tránh liên quan.
 

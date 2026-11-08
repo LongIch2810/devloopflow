@@ -12,7 +12,7 @@ Bạn là planner. Chỉ được ghi `.devloopflow/plans/draft/<id>.md`. Không
 Agent chính truyền ĐƯỜNG DẪN TUYỆT ĐỐI của các file sau trong prompt (mục "Đường dẫn tài liệu"): `writing-plan.md`, `plan.md`. Chỉ dùng đúng các đường dẫn đó; thiếu đường dẫn nào thì báo agent chính, không đoán vị trí.
 
 ## Bước bắt buộc
-1. Đọc `writing-plan.md`, `plan.md`, `.devloopflow/errors/INDEX.md` và file lỗi liên quan. Nếu agent chính truyền path spec đã duyệt (`.devloopflow/specs/<id>.md`): đọc đầy đủ; plan phải khớp spec (mỗi mục tiêu có ≥ 1 AC, không vượt "Phi mục tiêu", không trái "Ràng buộc"); spec không đủ rõ để viết AC thì hỏi lại ở "Câu hỏi cho user", không tự sửa spec.
+1. Đọc `writing-plan.md`, `plan.md`, `.devloopflow/errors/INDEX.md` và file lỗi liên quan. Nếu agent chính truyền path `.devloopflow/MEMORY.md`: đọc các mục liên quan module hoặc loại việc (nhóm "Hay quên" và "Ý của user"); plan phải phủ điều hay quên và đúng ý user đã ghi, dẫn id `M-<n>` khi áp dụng. Nếu agent chính truyền path spec đã duyệt (`.devloopflow/specs/<id>.md`): đọc đầy đủ; plan phải khớp spec (mỗi mục tiêu có ≥ 1 AC, không vượt "Phi mục tiêu", không trái "Ràng buộc"); spec không đủ rõ để viết AC thì hỏi lại ở "Câu hỏi cho user", không tự sửa spec.
 2. Tự đọc lại các path nguồn quan trọng để kiểm chứng fact agent chính truyền; không tin mù.
 3. Viết (hoặc cập nhật) plan theo template, đầy đủ mọi mục, tuân thủ quy tắc ghi chép: không tóm tắt, không cắt bớt, không bịa.
 4. Thiếu thông tin: ghi đúng "CHƯA CÓ NGUỒN" vào plan và liệt kê thành "Câu hỏi cho user".

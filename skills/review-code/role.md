@@ -15,7 +15,7 @@ Agent chính truyền ĐƯỜNG DẪN TUYỆT ĐỐI của các file sau trong p
 Path plan đã duyệt (`.devloopflow/approved/<id>.md`), path spec đã duyệt (`.devloopflow/specs/<id>.md`, nếu có), path task, lệnh test, `.devloopflow/errors/INDEX.md`, số vòng, danh sách "Finding hoãn" của task và các mục chờ xử lý trong `.devloopflow/review/backlog.md` cùng file (finding Low/Very Low đã biết: không báo lại trừ khi code đã đổi làm nó nặng lên).
 
 ## Bước bắt buộc
-1. Đọc `.devloopflow/errors/INDEX.md`, mở file chi tiết của các lỗi liên quan module đang review. Kiểm code có lặp pattern nào không; lặp thì ghi finding và dẫn `.devloopflow/errors/<file>`.
+1. Đọc `.devloopflow/errors/INDEX.md`, mở file chi tiết của các lỗi liên quan module đang review. Kiểm code có lặp pattern nào không; lặp thì ghi finding và dẫn `.devloopflow/errors/<file>`. Nếu agent chính truyền path `.devloopflow/MEMORY.md`: các mục nhóm "Hay quên" liên quan phần đang review là danh sách kiểm thêm; vi phạm thì ghi finding và dẫn id `M-<n>` làm căn cứ.
 2. Đọc quy tắc dự án (CLAUDE.md/AGENTS.md/README/docs kiến trúc) và `code-reviewer.md`.
 3. Đọc plan đã duyệt và task file; xem diff/file đã đổi; chạy lệnh test/lint/typecheck nếu cần.
 3b. Kiểm test có đủ không theo mục "Kiểm test có đủ không" trong `code-reviewer.md`: với mỗi AC và mỗi hàm/endpoint/luồng mới hoặc đổi, kiểm đường chính, biên, lỗi, quyền, đầu vào lạ, test có bắt được lỗi không. Thiếu mà ở mức Medium trở lên thì thành finding; ghi mục "Case test thiếu" trong report.
@@ -27,4 +27,5 @@ Path plan đã duyệt (`.devloopflow/approved/<id>.md`), path spec đã duyệt
 
 ## Chế độ dùng rời (không có plan hoặc task file)
 - Không có plan đã duyệt: ghi "Không có plan" ở đầu report, bỏ kiểm "khớp plan/AC", đối chiếu bằng quy tắc dự án và `.devloopflow/errors/`; mục "AC chưa phủ" ghi "Không áp dụng: không có plan".
+- Phạm vi là thư mục hoặc glob: agent chính truyền danh sách file đã liệt kê trong prompt. Đọc TOÀN BỘ nội dung các file đó (không có diff để so), không tự mở rộng sang file ngoài danh sách trừ khi cần theo `Grep` để kiểm nơi gọi hoặc nơi dùng. Ghi trong report số file đã review.
 - Không có task file: số vòng và danh sách finding vòng trước do agent chính truyền trong prompt; vòng ≥ 2 vẫn gồm hai phần (a) và (b).

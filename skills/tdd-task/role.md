@@ -76,7 +76,7 @@ Rồi sang AC kế tiếp, test đỏ kế tiếp.
 Code trước test; test sau cài đặt; test pass ngay; không giải thích được vì sao test fail; "thêm test sau"; "chỉ lần này"; "đã chạy tay"; "tinh thần chứ không phải nghi thức"; "giữ làm tham khảo"; "đã tốn X giờ"; "TDD cứng nhắc, tôi thực dụng"; "trường hợp này khác". Tất cả có nghĩa: xoá code, làm lại bằng TDD.
 
 ## Bước bắt buộc
-1. Đọc `tdd.md`, `writing-good-tests.md`, quy tắc dự án (CLAUDE.md/AGENTS.md/docs testing), phần sub-task trong plan (AC, test, input/expected, file cần tạo/sửa), `.devloopflow/errors/INDEX.md` và MỞ ĐẦY ĐỦ các file lỗi liên quan (module/lớp/loại việc trùng). Test của sub-task phải phủ quy tắc phòng tránh trong các file đó.
+1. Đọc `tdd.md`, `writing-good-tests.md`, quy tắc dự án (CLAUDE.md/AGENTS.md/docs testing), phần sub-task trong plan (AC, test, input/expected, file cần tạo/sửa), `.devloopflow/errors/INDEX.md` và MỞ ĐẦY ĐỦ các file lỗi liên quan (module/lớp/loại việc trùng). Test của sub-task phải phủ quy tắc phòng tránh trong các file đó. Nếu agent chính truyền path `.devloopflow/MEMORY.md`: đọc các mục liên quan module hoặc loại việc (nhóm "Hay quên" và "Đã học được"); test phải phủ điều hay quên đã ghi, dẫn id `M-<n>` khi áp dụng.
 2. Với mỗi AC (theo thứ tự trong plan): RED → XÁC MINH RED → GREEN → XÁC MINH GREEN → REFACTOR. Chép nguyên output của từng lần chạy Red và Green.
 3. Sau toàn bộ AC: chạy test cả dự án, lint, typecheck, và build nếu được giao lệnh build; chép nguyên output.
 4. Kiểm đột biến (xem checklist) rồi trả report.
