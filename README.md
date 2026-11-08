@@ -48,7 +48,13 @@ Claude Code:
 ```
 Thử từ thư mục local: `/plugin marketplace add /duong/dan/toi/devloopflow`.
 
-Codex: manifest ở `.codex-plugin/plugin.json` và `.agents/plugins/marketplace.json` (cùng kiểu superpowers); thêm marketplace từ repo này trong Codex rồi cài `devloopflow`.
+Codex CLI (xem [hướng dẫn plugin của OpenAI](https://developers.openai.com/plugins/build/plugins)):
+```sh
+codex plugin marketplace add LongIch2810/devloopflow
+codex plugin add devloopflow@devloopflow-dev
+codex plugin list
+```
+Thử từ thư mục local: `codex plugin marketplace add /duong/dan/toi/devloopflow`, rồi chạy hai lệnh cuối ở trên. Mở phiên Codex mới sau khi cài. Marketplace của repo nằm ở `.agents/plugins/marketplace.json`; manifest plugin nằm ở `.codex-plugin/plugin.json`.
 
 ## Cách dùng
 
