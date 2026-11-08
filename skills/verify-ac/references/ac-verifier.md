@@ -7,7 +7,7 @@
 5. Tự chạy app (lệnh/URL/port trong plan). Không chạy được → ghi FAIL môi trường, dừng.
 6. Kiểm từng AC:
    - API: `curl` (ghi nguyên lệnh + response thật).
-   - UI: Playwright + screenshot.
+   - UI: dùng công cụ MCP Playwright của plugin (tên dạng `browser_navigate`, `browser_snapshot`, `browser_click`, `browser_take_screenshot`, `browser_console_messages`, `browser_network_requests`; tiền tố tên tuỳ nền tảng). Chụp screenshot, ghi console/network khi liên quan, rồi lưu vào `evidence/` (file Playwright MCP tạo ở thư mục `.playwright-mcp/` của dự án thì chép sang `evidence/` với tên `r<n>-<AC>-<mo-ta>.<ext>`). Không thấy công cụ trình duyệt trong phiên → dùng Playwright của dự án qua CLI (script đặt ở `evidence/scripts/`); không có cả hai thì AC UI là FAIL môi trường, không đoán.
 7. Đối chiếu chứng cứ cho từng AC (xem dưới).
 8. Exploratory: input lạ, quyền sai, thao tác lặp, và 1 case đúng kịch bản của MỖI lỗi cũ liên quan.
 9. Dừng app, dọn dữ liệu test đã tạo.
