@@ -9,6 +9,7 @@
 
 ## Checklist
 - Khớp plan: mỗi AC có code + test; không làm thừa ngoài phạm vi.
+- Khớp `Interfaces` của plan: mỗi chữ ký ở `Produces` của sub-task đang review có trong code đúng tên, tham số, kiểu trả về; mọi nơi dùng `Consumes` gọi đúng chữ ký đó (Grep để tìm, không đoán). Lệch thì finding Medium, căn cứ là dòng `Interfaces` trong plan. Mỗi dòng Review Focus (`RF-<n>`) thuộc phạm vi review phải có test; thiếu thì finding Medium.
 - Logic: đúng nghiệp vụ, biên, null/rỗng, race condition, giao dịch.
 - Bảo mật: authn/authz, validate input, injection, lộ secret/dữ liệu.
 - Kiến trúc: đúng lớp, đúng convention dự án, không phá ranh giới module.

@@ -46,10 +46,17 @@ approved_at:
 ## AC tổng end-to-end
 - E2E-AC-1: Given <input mẫu> When ... Then <output/status/message mong đợi> (kiểm: ...)
 
+## Review Focus
+- (tối đa 5 dòng, xếp theo khả năng gặp nhất; mỗi dòng: input/điều kiện mà spec và AC chưa nói tới → hành vi một người dùng bình thường sẽ mong đợi → test ở sub-task nào. Không có thì ghi "Đã kiểm, không có" kèm lý do)
+- RF-1: <input/điều kiện> → <hành vi mong đợi> — test: `test_...` (ST-?)
+
 ## Sub-tasks
 
 ### ST-1: <tên>
 - depends_on: -
+- Interfaces (sub-task chỉ thấy phần của mình nên ghi đủ để không phải đoán tên/kiểu):
+  - Consumes (dùng của sub-task trước): `<tên>(<tham số: kiểu>): <kiểu trả về>` từ ST-? (hoặc "Không có")
+  - Produces (sub-task sau sẽ dùng): `<tên>(<tham số: kiểu>): <kiểu trả về>` (hoặc "Không có")
 - Mục tiêu:
 - AC riêng:
   - ST-1.AC-1: Given <giá trị cụ thể> When ... Then <giá trị cụ thể> (kiểm: unit/integration/curl/screenshot)
@@ -96,6 +103,8 @@ approved_at:
 - [ ] Không còn từ mơ hồ, TBD, TODO, "v.v.", "CHƯA CÓ NGUỒN"
 - [ ] Mọi fact/quy tắc/field/endpoint có path nguồn hoặc nằm trong "Quyết định" của user; không có thông tin tự suy đoán
 - [ ] Không có mục nào bị bỏ, rút gọn hoặc tóm tắt so với template
+- [ ] Interfaces: mọi Consumes của một sub-task khớp đúng tên, tham số, kiểu trả về với Produces của sub-task nó phụ thuộc
+- [ ] Review Focus: mỗi dòng có test trong ma trận AC ↔ test (hoặc ghi "Đã kiểm, không có")
 - [ ] Mục "Câu hỏi mở" rỗng, mục "Giả định" đã được xác nhận
 - [ ] Mỗi sub-task có: AC riêng đo được, plan chi tiết riêng, danh sách test có input/expected
 - [ ] Mọi AC có ít nhất 1 test trong ma trận AC ↔ test; mọi test thuộc 1 AC

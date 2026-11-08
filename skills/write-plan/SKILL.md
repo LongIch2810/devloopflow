@@ -16,6 +16,7 @@ Tiêu chuẩn: một agent khác chưa thấy cuộc trò chuyện, chỉ đọc
 - Mọi quy tắc nghiệp vụ, field, endpoint, bảng đều dẫn nguồn; không có thì "CHƯA CÓ NGUỒN" và hỏi user.
 - Mỗi sub-task độc lập kiểm thử được, đủ chi tiết cho 1 lượt TDD; quá lớn thì tách.
 - AC đo bằng giá trị cụ thể (input mẫu → output/status/message). Mỗi AC ánh xạ ≥ 1 test có tên; mỗi test có input + expected. Có ma trận AC ↔ test.
+- Mỗi sub-task có khối Interfaces (Consumes/Produces, chữ ký chính xác) khớp nhau giữa các sub-task. Có mục Review Focus: tối đa 5 input spec chưa nói tới mà dễ làm hỏng, mỗi dòng có test.
 - Có "Thiết kế tổng thể", "Ngoài phạm vi", "Giả định" (user đã xác nhận hoặc có nguồn), `depends_on` theo thứ tự phụ thuộc.
 
 ## 2. Làm rõ (agent chính)

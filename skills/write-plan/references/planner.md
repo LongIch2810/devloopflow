@@ -31,6 +31,7 @@
 - Đọc TOÀN BỘ plan.
 - Mở kiểm các path nguồn được dẫn: có thật, nội dung khớp trích dẫn.
 - Kiểm checklist; mục nào đạt giả (không đúng thực tế) thì gửi lại planner kèm nhận xét cụ thể.
+- Đối chiếu Consumes/Produces giữa các sub-task (tên, tham số, kiểu trả về khớp từng ký tự); kiểm Review Focus có test trong ma trận.
 - Không trình duyệt plan chưa đạt.
 
 ## Phạm vi ghi file của planner

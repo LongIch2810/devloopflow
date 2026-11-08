@@ -32,18 +32,31 @@ Tiêu chuẩn: agent khác chưa thấy cuộc trò chuyện, chỉ đọc plan 
 - "Ngoài phạm vi" rõ ràng; "Giả định" mỗi cái phải được user xác nhận ở bước 2 hoặc có nguồn.
 - Sắp sub-task theo phụ thuộc, ghi `depends_on`.
 
+## Interfaces giữa các sub-task
+- Người làm một sub-task chỉ thấy sub-task của mình. Mỗi sub-task có khối `Interfaces`:
+  - Consumes: mọi thứ lấy từ sub-task trước, ghi chữ ký chính xác (tên, tham số + kiểu, kiểu trả về).
+  - Produces: mọi thứ sub-task sau sẽ dùng, cũng chữ ký chính xác.
+- Tên và kiểu ở Consumes phải giống từng ký tự với Produces của sub-task nó phụ thuộc (ví dụ `clearLayers()` ở ST-3 mà ST-7 gọi `clearFullLayers()` là lỗi). Sub-task không dùng/không cung cấp gì thì ghi "Không có".
+
+## Review Focus
+- Sau khi có AC, đọc lại spec và tìm tối đa 5 input hoặc điều kiện mà spec ngụ ý nhưng chưa AC/test nào phủ và dễ làm hỏng phần mềm khi người dùng bình thường gặp (ví dụ upload ảnh: file 0 byte, đuôi `.jpg` nhưng nội dung không phải ảnh, hai lần upload cùng lúc). Spec im lặng về một input không có nghĩa input đó được phép làm chương trình hỏng.
+- Mỗi dòng: input/điều kiện → hành vi mong đợi → test. Xếp theo khả năng gặp nhất. Mỗi dòng phải có test trong ma trận AC ↔ test, đặt ở sub-task sở hữu code đó.
+- Hành vi mong đợi spec và tài liệu không quy định: ghi vào "Câu hỏi cho user", không tự bịa. Không tìm ra gì thì ghi "Đã kiểm, không có" kèm lý do (không bỏ trống).
+
 ## Tách sub-task
 - Mỗi sub-task có test riêng chạy xanh mà không cần sub-task sau.
 - Mỗi sub-task kết thúc ở trạng thái build/test xanh.
 - Một sub-task = một mục tiêu; đụng nhiều lớp/module không liên quan thì tách.
 
 ## Mục bắt buộc của plan
-Mục tiêu và bối cảnh; Khám phá; Lỗi cũ cần tránh (hoặc "Đã kiểm .devloopflow/errors/INDEX.md, không có lỗi liên quan"); Quyết định; Giả định; Phạm vi; Thiết kế tổng thể; Thay đổi dữ liệu; API contract tổng; AC tổng end-to-end; Sub-tasks; Ma trận AC ↔ test; Rủi ro; Lệnh kiểm tra (lệnh thật của dự án); Câu hỏi mở (rỗng khi trình duyệt); Changelog plan; Kiểm tra sẵn sàng.
+Mục tiêu và bối cảnh; Khám phá; Lỗi cũ cần tránh (hoặc "Đã kiểm .devloopflow/errors/INDEX.md, không có lỗi liên quan"); Quyết định; Giả định; Phạm vi; Thiết kế tổng thể; Thay đổi dữ liệu; API contract tổng; AC tổng end-to-end; Review Focus; Sub-tasks (mỗi sub-task có Interfaces); Ma trận AC ↔ test; Rủi ro; Lệnh kiểm tra (lệnh thật của dự án); Câu hỏi mở (rỗng khi trình duyệt); Changelog plan; Kiểm tra sẵn sàng.
 
 ## Kiểm tra sẵn sàng (tick từng dòng trước khi trình duyệt; không tick được thì sửa plan)
 - [ ] Không còn từ mơ hồ, TBD, TODO, "v.v.", "CHƯA CÓ NGUỒN"
 - [ ] Mọi fact/quy tắc/field/endpoint có path nguồn hoặc nằm trong "Quyết định" của user; không có thông tin tự suy đoán
 - [ ] Không có mục nào bị bỏ, rút gọn hoặc tóm tắt so với template
+- [ ] Interfaces: mọi Consumes của một sub-task khớp đúng tên, tham số, kiểu trả về với Produces của sub-task nó phụ thuộc
+- [ ] Review Focus: mỗi dòng có test trong ma trận AC ↔ test (hoặc ghi "Đã kiểm, không có")
 - [ ] Mục "Câu hỏi mở" rỗng, mục "Giả định" đã được xác nhận
 - [ ] Mỗi sub-task có: AC riêng đo được, plan chi tiết riêng, danh sách test có input/expected
 - [ ] Mọi AC có ít nhất 1 test trong ma trận AC ↔ test; mọi test thuộc 1 AC
