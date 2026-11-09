@@ -6,6 +6,8 @@ argument-hint: "<mô tả task>"
 
 # explore
 
+Trên Codex, gọi `explorer` bằng `spawn_agent` với `fork_turns: "none"`, `model: "gpt-6-luna"`, `reasoning_effort: "high"`.
+
 Input: `$ARGUMENTS` (mô tả task nguyên văn của user).
 
 Bước 0: đọc `../conventions/SKILL.md` và `.devloopflow/devloopflow.md` (nếu có).

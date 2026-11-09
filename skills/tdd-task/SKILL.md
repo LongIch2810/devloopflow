@@ -6,6 +6,8 @@ argument-hint: "<id sub-task | mô tả + AC>"
 
 # tdd-task
 
+Trên Codex, gọi `tdd` bằng `spawn_agent` với `fork_turns: "none"`, `model: "gpt-6.1-terra"`, `reasoning_effort: "high"`; vòng sửa 4–5 dùng `model: "gpt-6.1-sol"`.
+
 Input: `$ARGUMENTS`.
 
 Bước 0: đọc `../conventions/SKILL.md` và `.devloopflow/devloopflow.md` (nếu có). Agent chính KHÔNG tự viết code production.

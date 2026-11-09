@@ -6,6 +6,8 @@ argument-hint: "[id task]  (bỏ trống: dùng task đang dở duy nhất, ho�
 
 # resume
 
+Khi tiếp tục trên Codex, mọi lời gọi subagent dùng đúng model theo `../run/SKILL.md`: `spawn_agent` với `fork_turns: "none"`, `reasoning_effort: "high"`; `explorer` → `gpt-6-luna`, `planner`/`spec-reviewer`/`code-reviewer`/`ac-verifier` → `gpt-6.1-sol`, `tdd` → `gpt-6.1-terra` (vòng sửa 4–5: `gpt-6.1-sol`).
+
 Input: `$ARGUMENTS`: `<id task>` (dạng `YYYYMMDD-<slug>`) hoặc bỏ trống.
 
 `status` chỉ xem đang ở đâu; `resume` xem rồi làm tiếp luôn. Skill này không có logic riêng của flow: nó dùng `../status/SKILL.md` để biết trạng thái và `../run/SKILL.md` để làm tiếp.

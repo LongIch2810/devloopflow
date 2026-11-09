@@ -6,6 +6,8 @@ argument-hint: "<id task | phạm vi review>"
 
 # review-code
 
+Trên Codex, gọi `code-reviewer` bằng `spawn_agent` với `fork_turns: "none"`, `model: "gpt-6.1-sol"`, `reasoning_effort: "high"`. Khi gọi `tdd` sửa finding, dùng `model: "gpt-6.1-terra"` (vòng sửa 4–5: `gpt-6.1-sol`) với cùng `fork_turns` và `reasoning_effort`.
+
 Input: `$ARGUMENTS`.
 
 Bước 0: đọc `../conventions/SKILL.md` và `.devloopflow/devloopflow.md` (nếu có).

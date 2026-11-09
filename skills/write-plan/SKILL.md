@@ -6,6 +6,8 @@ argument-hint: "<mô tả task | id>"
 
 # write-plan
 
+Trên Codex, gọi `planner` bằng `spawn_agent` với `fork_turns: "none"`, `model: "gpt-6.1-sol"`, `reasoning_effort: "high"`.
+
 Input: `$ARGUMENTS`.
 
 Bước 0: đọc `../conventions/SKILL.md` và `.devloopflow/devloopflow.md` (nếu có). Chưa có kết quả khám phá thì chạy skill `explore` trước.

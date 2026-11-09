@@ -6,6 +6,8 @@ argument-hint: "<mô tả task> | <id task đang dở trong .devloopflow/tasks/a
 
 # /devloopflow:run <task>
 
+Trên Codex, mỗi lần gọi subagent dùng `spawn_agent` với `fork_turns: "none"` và `reasoning_effort: "high"`: `explorer` → `model: "gpt-6-luna"`; `planner`, `spec-reviewer`, `code-reviewer`, `ac-verifier` → `model: "gpt-6.1-sol"`; `tdd` → `model: "gpt-6.1-terra"` (vòng sửa 4–5: `gpt-6.1-sol`).
+
 Input: `$ARGUMENTS`.
 - Trùng id (dạng `YYYYMMDD-<slug>`) đã có trong `.devloopflow/tasks/active/` → đọc `.devloopflow/tasks/active/<id>.md`, xem `status` và "Bước hiện tại", tiếp tục từ bước đang dở (task `planning` nghĩa là plan chưa được duyệt, chưa được code; task `blocked` ở bước 9 thì đọc `.devloopflow/verify/<id>/fails.md` và trình lại các FAIL còn `mở`; nếu `fails.md` không còn mục `mở` (mục `huỷ do đổi plan/spec` không tính) và mọi AC PASS thì đặt `status: in_progress`, "Bước hiện tại": 10; task `blocked` vì dừng ở bước 6 (plan sai) thì sau khi plan mới được user duyệt đặt `in_progress` và tiếp tục bước 6).
 - Ngược lại là mô tả task mới → `<id>` = `YYYYMMDD-<slug-ngan>`.
