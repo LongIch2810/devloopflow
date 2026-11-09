@@ -11,7 +11,7 @@ multi_agent = true
 Chưa bật thì dùng mục "Nền tảng không bật subagent" trong `nen-tang.md`.
 
 ## Giao việc
-- Dùng `spawn_agent` với ngữ cảnh sạch: `fork_turns: "none"`. Mặc định `"all"` sao chép toàn bộ hội thoại của agent chính vào agent con, làm mất tính độc lập của vai trò "context sạch" và tốn chi phí.
+- Dùng `spawn_agent` với `fork_turns: "none"` cho mọi vai trò. Mặc định `"all"` sao chép hội thoại và **kế thừa model/effort của agent chính; tham số đổi `model` và `reasoning_effort` chỉ có hiệu lực với `fork_turns: "none"`**. Ví dụ `tdd`: `spawn_agent({task_name: "tdd", fork_turns: "none", model: "gpt-6.1-terra", reasoning_effort: "high", message: "<role.md bỏ frontmatter + đầu vào>"})`.
 - Prompt gồm: nội dung của file `role.md` tương ứng (đọc từ đường dẫn tuyệt đối; bỏ phần frontmatter ở đầu file) + đầu vào skill yêu cầu + mục "Đường dẫn tài liệu" với đường dẫn tuyệt đối.
 - Từ Codex 0.145 trở lên, file vai trò đặt trong `~/.codex/agents/` có thể gắn vào agent con qua `agent_type`; chưa thấy công cụ này trong phiên thì dùng cách nạp `role.md` ở trên.
 - Quyền chỉ-đọc không được ép bằng công cụ (giống Claude Code, xem `claude-code.md`): với `spec-reviewer` và `code-reviewer`, ghi rõ "chỉ đọc, không sửa file" trong prompt và agent chính kiểm `git status`/`git diff --stat` sau khi vai trò trả về (chỉ đọc, không đụng git). Với `ac-verifier`, ghi rõ chỉ được ghi trong `.devloopflow/verify/<id>/`.
