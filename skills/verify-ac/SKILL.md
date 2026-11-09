@@ -22,6 +22,7 @@ Số bước (6, 7, 8, 9, 10) nhắc trong file này là số bước của flow
 - Vai trò và cách giao: `role.md`, `../conventions/references/nen-tang.md`.
 - Dùng rời (không có plan/task file): AC do user hoặc tài liệu dự án cung cấp, xem "Chế độ dùng rời" trong `role.md`.
 - Dẫn path report vào "Lịch sử kiểm AC" của task.
+- Tick AC trong plan: sau mỗi lần chạy, agent chính (không phải subagent) mở plan active `.devloopflow/plans/active/<id>.md` và đổi `- [ ]` thành `- [x]` cho mọi AC có kết quả PASS trong report (cả `E2E-AC-n` và `ST-n.AC-k`, theo bằng chứng của report). AC FAIL hoặc không được chạy lần này giữ nguyên trạng thái cũ. Chạy lại có AC FAIL cũ chuyển PASS thì tick lúc đó. Không bao giờ bỏ tick của AC đã tick, trừ khi chạy lại toàn bộ cho thấy hồi quy: khi đó đổi lại `[ ]` và ghi lý do vào task. Dùng rời không có plan thì bỏ qua bước này.
 
 ## Đối chiếu chứng cứ (kiểm AC)
 - Với MỖI AC, kiểm AC kết luận "Đúng / Sai" bằng cách so 3 thứ: (a) kết quả thật vừa thu được (output lệnh, response curl, screenshot, log test), (b) kết quả mong đợi trong plan, (c) tài liệu nguồn của dự án mà quy tắc đó xuất phát (spec của task `.devloopflow/specs/<id>.md`, PRD, API spec, quy tắc, schema, code hiện có). Ngoài từng AC còn đối chiếu cấp tính năng với spec: mục tiêu có AC Đúng, không làm thừa phi mục tiêu, không rơi vào phản mục tiêu, tuân thủ ràng buộc (mục "Đối chiếu spec" trong report).

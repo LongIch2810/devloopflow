@@ -23,7 +23,7 @@ Skill này CHỈ ĐỌC: không sửa, không tạo, không xoá file nào, khô
 Đọc theo thứ tự, mở file nào có thì đọc, thiếu thì ghi "Chưa có":
 1. `.devloopflow/tasks/active/<id>.md` (không có thì thử `.devloopflow/tasks/completed/<id>.md`: nếu thấy, báo "Task đã hoàn thành" kèm ngày và dừng; không thấy cả hai: báo không tìm thấy, liệt kê id gần giống nếu có).
 2. `.devloopflow/specs/<id>.md`: `status` (`draft` hoặc `approved`).
-3. `.devloopflow/plans/draft/<id>.md`, `.devloopflow/plans/active/<id>.md`, `.devloopflow/approved/<id>.md`: plan đang ở đâu; ở `active/` thì đếm sub-task đã tick và chưa tick.
+3. `.devloopflow/plans/draft/<id>.md`, `.devloopflow/plans/active/<id>.md`, `.devloopflow/approved/<id>.md`: plan đang ở đâu; ở `active/` thì đếm sub-task đã tick và chưa tick, và đếm riêng AC (`E2E-AC-n`, `ST-n.AC-k`) đã tick và chưa tick.
 4. Mục "Lịch sử review" của task: số vòng review, số vòng sửa đã dùng (`<k>/5`), finding High/Medium còn mở.
 5. `.devloopflow/verify/<id>/fails.md`: số FAIL `mở`, `đã PASS`, `huỷ do đổi plan/spec`; mục "Lịch sử kiểm AC": kết quả mới nhất của từng AC.
 6. Mục "Finding hoãn" của task: số mục "chờ quyết".

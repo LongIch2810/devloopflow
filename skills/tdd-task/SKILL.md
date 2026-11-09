@@ -44,7 +44,7 @@ TRƯỚC khi viết test của mỗi sub-task (subagent `tdd` làm):
 - Report PHẢI có output Red (fail đúng lý do) và output Green nguyên văn cho TỪNG AC. Thiếu output Red của một AC = chưa chứng minh được TDD cho AC đó: gửi lại `tdd`.
 - Report có mục "Code từng viết trước test và đã xoá" nếu `tdd` lỡ viết code trước; có dấu hiệu code có trước test (không có Red) thì gửi lại, yêu cầu xoá và làm lại.
 - TỰ chạy lại test của sub-task VÀ toàn bộ test dự án (không chỉ tin report); mở test xem có vi phạm `references/writing-good-tests.md` không (assert vào mock, expected tính bằng chính code đang test, change detector, assert rỗng).
-- Đạt thì tick plan active và cập nhật task file.
+- Đạt thì tick plan active và cập nhật task file. Tick gồm: từng dòng `- [ ] ST-n.AC-k` của sub-task này (chỉ AC có Red và Green trong report; AC nào chưa đạt giữ `[ ]`), các dòng test viết trước và dòng Tiến độ. Chỉ sửa `[ ]` thành `[x]`, không đổi chữ khác của AC.
 - Report trạng thái DỪNG (plan sai/thiếu hoặc hành vi đã có sẵn, phải sửa test cũ, test tái hiện xanh ngay, lỗi lặp lần 2, không chạy được test, cần quyết định ngoài plan, sub-task không test được mà plan không ghi ngoại lệ) → agent chính dừng và báo user, không tự quyết thay `tdd`.
 
 ## Tài liệu

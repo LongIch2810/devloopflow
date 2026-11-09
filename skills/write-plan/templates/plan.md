@@ -44,7 +44,9 @@ approved_at:
 - Method, path, quyền, request, response, bảng mã lỗi: ... (hoặc "Không có" + lý do)
 
 ## AC tổng end-to-end
-- E2E-AC-1: Given <input mẫu> When ... Then <output/status/message mong đợi> (kiểm: ...)
+(mỗi AC một dòng riêng, có checkbox; chỉ tick `[x]` khi AC đã được kiểm PASS)
+- [ ] E2E-AC-1: Given <input mẫu> When ... Then <output/status/message mong đợi> (kiểm: ...)
+- [ ] E2E-AC-2: ...
 
 ## Review Focus
 - (tối đa 5 dòng, xếp theo khả năng gặp nhất; mỗi dòng: input/điều kiện mà spec và AC chưa nói tới → hành vi một người dùng bình thường sẽ mong đợi → test ở sub-task nào. Không có thì ghi "Đã kiểm, không có" kèm lý do)
@@ -58,8 +60,9 @@ approved_at:
   - Consumes (dùng của sub-task trước): `<tên>(<tham số: kiểu>): <kiểu trả về>` từ ST-? (hoặc "Không có")
   - Produces (sub-task sau sẽ dùng): `<tên>(<tham số: kiểu>): <kiểu trả về>` (hoặc "Không có")
 - Mục tiêu:
-- AC riêng:
-  - ST-1.AC-1: Given <giá trị cụ thể> When ... Then <giá trị cụ thể> (kiểm: unit/integration/curl/screenshot)
+- AC riêng (mỗi AC một dòng riêng, có checkbox; tick `[x]` khi AC PASS):
+  - [ ] ST-1.AC-1: Given <giá trị cụ thể> When ... Then <giá trị cụ thể> (kiểm: unit/integration/curl/screenshot)
+  - [ ] ST-1.AC-2: ...
 - Plan chi tiết:
   - File tạo/sửa (path + thay đổi cụ thể):
   - Chữ ký hàm/class:

@@ -116,7 +116,7 @@ TRƯỚC khi viết test của mỗi sub-task (subagent `tdd` làm):
 - Agent chính ghi vào task file "Đã đọc errors: <danh sách file>" cho sub-task này, lấy từ report của `tdd`.
 - Test của sub-task phải phủ các quy tắc phòng tránh liên quan.
 
-Sau mỗi sub-task: agent chính đọc report của `tdd` (phải có output Red và Green nguyên văn cho từng AC; thiếu Red của AC nào thì gửi lại `tdd`) và TỰ chạy lại test của sub-task cùng toàn bộ test dự án (không chỉ tin report); đạt thì tick plan active và cập nhật task file. Report trạng thái DỪNG (plan sai/thiếu, phải sửa test cũ, lỗi lặp lần 2, không chạy được test, cần quyết định ngoài plan) → agent chính dừng và báo user, không tự quyết thay `tdd`.
+Sau mỗi sub-task: agent chính đọc report của `tdd` (phải có output Red và Green nguyên văn cho từng AC; thiếu Red của AC nào thì gửi lại `tdd`) và TỰ chạy lại test của sub-task cùng toàn bộ test dự án (không chỉ tin report); đạt thì tick plan active (từng dòng `- [ ] ST-n.AC-k` của sub-task có Red và Green, test viết trước, Tiến độ) và cập nhật task file. Report trạng thái DỪNG (plan sai/thiếu, phải sửa test cũ, lỗi lặp lần 2, không chạy được test, cần quyết định ngoài plan) → agent chính dừng và báo user, không tự quyết thay `tdd`.
 Thấy plan sai/thiếu → DỪNG, đề xuất sửa cho user. User đồng ý hướng sửa → gọi `planner` viết bản cập nhật (kèm changelog) vào `.devloopflow/plans/draft/<id>.md`, rồi trình duyệt như bước 4; sau khi duyệt mới copy sang `.devloopflow/plans/active/` và `.devloopflow/approved/`. Plan mới được duyệt thì bộ đếm vòng sửa của review đếm lại từ vòng 1 (review lại toàn bộ phạm vi theo plan mới).
 
 ### 7. Kiểm tra toàn bộ

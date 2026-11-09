@@ -17,6 +17,7 @@ Tiêu chuẩn: agent khác chưa thấy cuộc trò chuyện, chỉ đọc plan 
 - Mỗi sub-task độc lập kiểm thử được, đủ chi tiết cho 1 lượt TDD. Quá lớn thì tách tiếp.
 - AC đo bằng giá trị cụ thể (input mẫu → output/status/message), không dùng từ cảm tính (nhanh, đẹp, hợp lý).
 - Phủ AC cho: happy path, input sai/thiếu, quyền, biên, lỗi hệ thống.
+- Mỗi AC (E2E-AC và ST-n.AC) nằm trên một dòng riêng, bắt đầu bằng checkbox `- [ ]`; AC PASS thì tick `[x]`, xong một AC mới xuống dòng AC kế tiếp. Không gộp nhiều AC vào một dòng.
 - Mỗi AC ánh xạ ≥ 1 test có tên; mỗi test có input + expected output. Có bảng ma trận AC ↔ test.
 - Mỗi sub-task nêu rõ:
   - File tạo/sửa (path) + thay đổi cụ thể trong từng file.
@@ -68,7 +69,7 @@ Mục tiêu và bối cảnh; Khám phá; Lỗi cũ cần tránh (hoặc "Đã k
 
 ## Ví dụ TỐT (AC + edge case + test)
 Giả sử docs dự án `docs/api.md:42` ghi: "POST /api/users trả 409 với message `Email đã tồn tại` khi trùng email".
-- ST-2.AC-3: Given đã có user `a@x.com`, When `POST /api/users` body `{"email":"a@x.com","password":"Abc12345"}`, Then status `409`, body `{"detail":"Email đã tồn tại"}` (nguồn: `docs/api.md:42`). Kiểm: integration.
+- [ ] ST-2.AC-3: Given đã có user `a@x.com`, When `POST /api/users` body `{"email":"a@x.com","password":"Abc12345"}`, Then status `409`, body `{"detail":"Email đã tồn tại"}` (nguồn: `docs/api.md:42`). Kiểm: integration.
 - Edge case: email viết hoa `A@X.COM` khi đã có `a@x.com` → `409` cùng message (nguồn: `docs/api.md:45`).
 - Test: `test_ST2_AC3_tao_user_trung_email_tra_409` — input: như AC; expected: status 409, `detail == "Email đã tồn tại"`, số dòng bảng `users` không đổi.
 
