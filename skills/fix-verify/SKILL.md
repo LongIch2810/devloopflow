@@ -28,7 +28,7 @@ Bước 0: đọc `../conventions/SKILL.md` (quy tắc ghi chép, "Không tuyên
 ## Các bước
 1. **Đọc**: `fails.md` (các mục `mở` được chọn), plan đã duyệt `.devloopflow/approved/<id>.md`, task file, `.devloopflow/errors/INDEX.md`. Mở file chi tiết của các lỗi cũ liên quan (module, lớp, loại việc trùng).
 2. **Phân loại** theo bảng trên. Mục không sửa được: liệt kê lý do cho user ở bước 7, không bỏ qua và không coi là xong.
-3. **Giao MỘT lần subagent `tdd`** cho TẤT CẢ FAIL loại "Sai" (không giao từng mục):
+3. **Giao MỘT lần subagent `tdd`** cho TẤT CẢ FAIL loại "Sai" (không giao từng mục). `tdd` là vai trò, không phải agent đã đăng ký: dùng Agent tool với `subagent_type: "general-purpose"`, `model: "sonnet"`, prompt = nội dung `../tdd-task/role.md` (bỏ frontmatter) + đầu vào bên dưới (chi tiết: `../conventions/references/claude-code.md`):
    - Truyền nguyên văn, không rút gọn, không kèm lập luận của agent chính: từng FAIL (id `V<lần>-<k>`, AC, kỳ vọng theo plan, tài liệu nguồn, thực tế, bước tái hiện, "Test tái hiện đề xuất", path bằng chứng trong `evidence/`), path plan, path task file, lệnh test/lint/typecheck/build (gồm lệnh chạy TOÀN BỘ test), path các file `errors/` liên quan + `INDEX.md`, path `.devloopflow/MEMORY.md` (nếu có).
    - Đường dẫn tài liệu truyền cho `tdd` (tuyệt đối): `../tdd-task/references/tdd.md` và `../tdd-task/references/writing-good-tests.md`. Vai trò và cách giao: `../tdd-task/role.md`, `../conventions/references/nen-tang.md`.
    - `tdd` sửa theo chu trình sửa lỗi của TDD: mỗi FAIL một test tái hiện gắn id (`[V1-1]`), chạy thấy FAIL đúng lý do FAIL mô tả, rồi mới sửa tối thiểu, rồi chạy TOÀN BỘ test, lint, typecheck, build, rồi refactor. Không sửa, xoá, skip test cũ; không đổi plan hay AC.

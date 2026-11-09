@@ -4,6 +4,7 @@ Claude Code là nền tảng tham chiếu: skill dùng từ vựng của nó. Qu
 
 ## Giao việc
 - Dùng Agent tool với `subagent_type: "general-purpose"` cho mọi vai trò. Plugin không có thư mục `agents/`: vai trò được nạp bằng prompt, giống Codex (`codex.md`) và cách superpowers làm.
+- Tên vai trò (`tdd`, `planner`, `code-reviewer`, `ac-verifier`, `spec-reviewer`, `explorer`) KHÔNG phải agent đã đăng ký. KHÔNG đặt `subagent_type` là `tdd`, `devloopflow:tdd` hay tên vai trò nào (sẽ lỗi "Agent type ... not found"). Luôn `subagent_type: "general-purpose"` và nạp vai trò bằng prompt.
 - Prompt giao việc gồm: nội dung file `role.md` của vai trò (đọc từ đường dẫn tuyệt đối; bỏ phần frontmatter giữa hai dòng `---` ở đầu file) + đầu vào mà skill yêu cầu + mục "Đường dẫn tài liệu" với đường dẫn tuyệt đối.
 - Quyền công cụ KHÔNG được ép theo vai trò: subagent `general-purpose` có đủ công cụ. Các giới hạn "chỉ đọc", "chỉ ghi file X", "không sửa code" của `spec-reviewer`, `code-reviewer`, `planner`, `ac-verifier` là quy ước trong prompt (đã nằm sẵn trong `role.md`). Agent chính kiểm `git status`/`git diff --stat` sau khi vai trò trả về (chỉ đọc, không đụng git); thấy file ngoài phạm vi được phép bị đổi thì báo user ngay, không bỏ qua.
 
