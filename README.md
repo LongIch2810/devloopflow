@@ -60,6 +60,23 @@ codex plugin list
 ```
 Thử từ thư mục local: `codex plugin marketplace add /duong/dan/toi/devloopflow`, rồi chạy hai lệnh cuối ở trên. Mở phiên Codex mới sau khi cài. Marketplace của repo nằm ở `.agents/plugins/marketplace.json`; manifest plugin nằm ở `.codex-plugin/plugin.json`.
 
+## Cập nhật lên bản mới
+
+Claude Code:
+```
+/plugin marketplace update devloopflow-dev
+/plugin update devloopflow@devloopflow-dev
+/reload-plugins
+```
+Lệnh đầu kéo bản mới của marketplace, lệnh hai cập nhật plugin, lệnh ba nạp lại trong phiên đang mở (hoặc mở phiên mới).
+
+Codex CLI:
+```sh
+codex plugin marketplace upgrade devloopflow-dev
+codex plugin add devloopflow@devloopflow-dev
+```
+Lệnh đầu làm mới bản marketplace lấy từ Git, lệnh hai cài lại plugin từ bản mới. Mở phiên Codex mới sau khi cập nhật. Codex chưa có lệnh `plugin update` riêng; muốn gỡ sạch rồi cài lại thì chạy `codex plugin remove devloopflow@devloopflow-dev` trước.
+
 ## Cách dùng
 
 Ví dụ lệnh bên dưới viết theo Claude Code (`/devloopflow:<skill>`). Trên Codex gọi skill theo cách Codex gọi skill của plugin.
