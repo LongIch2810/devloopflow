@@ -41,7 +41,7 @@ Tất cả nằm trong `.devloopflow/` ở gốc dự án (chi tiết: `../conve
 - `.devloopflow/tasks/active/`, `.devloopflow/tasks/completed/`: mỗi task lớn 1 file `<id>.md`, tạo ngay sau bước 1 (`status: planning`).
 - `.devloopflow/verify/<id>/`: `report-<n>.md` và `fails.md` (tóm tắt, được commit; `fails.md` là sổ FAIL còn mở / đã PASS / huỷ do đổi plan/spec để làm việc sau) và thư mục `evidence/` (bằng chứng thô: log, screenshot, script; bị `.devloopflow/.gitignore` chặn, không lên git).
 - `.devloopflow/errors/`: mỗi lỗi 1 file + `.devloopflow/errors/INDEX.md` (1 dòng/lỗi: `[tag] tóm tắt → file`).
-- `.devloopflow/review/backlog.md`: sổ lỗi nhẹ (Low, Very Low) user chọn xử lý sau; được commit (chi tiết: `../conventions/SKILL.md`).
+- `.devloopflow/review/backlog.md`: sổ lỗi nhẹ (Low, Very Low) reviewer báo, ghi thẳng ở bước 8, xử lý sau; được commit (chi tiết: `../conventions/SKILL.md`).
 - `.devloopflow/.gitignore`: chặn `verify/*/evidence/`; được commit.
 - `.devloopflow/MEMORY.md`: bộ nhớ kinh nghiệm của dự án do `reflect` ghi sau mỗi task; được commit (chi tiết: `../conventions/SKILL.md`).
 
@@ -127,22 +127,23 @@ Thấy plan sai/thiếu → DỪNG, đề xuất sửa cho user. User đồng ý
 - Chạy mọi lệnh kiểm tra trong plan (lint, typecheck, test, và build nếu dự án có lệnh build: lấy từ plan hoặc `.devloopflow/devloopflow.md`; dự án không có lệnh build thì ghi "Không có lệnh build" vào task). Chép nguyên output từng lệnh. Lint sạch không thay được build. Đỏ thì fix trước khi sang bước sau.
 
 ### 8. Code review (tối đa 5 vòng sửa, leo thang model ở vòng sửa 4-5; cơ chế: skill `review-code`)
-- Gọi subagent `code-reviewer` (context sạch). Chỉ truyền: path plan đã duyệt, path spec đã duyệt (`.devloopflow/specs/<id>.md`, nếu có), path task, lệnh test, `.devloopflow/errors/INDEX.md`, path `.devloopflow/MEMORY.md` (nếu có), số vòng, danh sách "Finding hoãn" của task và các mục chờ xử lý trong `.devloopflow/review/backlog.md` cùng file (nếu có). Không truyền lập luận của agent chính.
+- Gọi subagent `code-reviewer` (context sạch). Chỉ truyền: path plan đã duyệt, path spec đã duyệt (`.devloopflow/specs/<id>.md`, nếu có), path task, lệnh test, `.devloopflow/errors/INDEX.md`, path `.devloopflow/MEMORY.md` (nếu có), số vòng, các mục chờ xử lý trong `.devloopflow/review/backlog.md` cùng file (nếu có). Không truyền lập luận của agent chính.
 - Subagent chỉ đọc và trả report. Ghi nguyên văn từng finding vào "Lịch sử review" của task.
 - Phạm vi mỗi vòng:
   - Vòng 1 quét TOÀN BỘ phạm vi của plan.
   - Vòng ≥ 2 (sau mỗi vòng sửa) gồm hai phần: (a) kiểm từng finding vòng trước đã sửa đúng chưa; (b) quét lại TOÀN BỘ file đã đổi (không chỉ phần vừa sửa). Khi gọi vòng ≥ 2, ghi rõ cả hai phần trong prompt.
   - Danh sách "file đã đổi" truyền cho reviewer lấy từ bảng "File đã thay đổi" của task file, đối chiếu với `git status`/`git diff --stat` (chỉ đọc, không đụng git); lệch nhau thì dùng cả hai và ghi chú chỗ lệch.
-- Phân loại finding của report: High và Medium vào vòng sửa ngay bên dưới. Low và Very Low KHÔNG vào vòng sửa và không tính vào 5 vòng sửa: agent chính ghi ngay nguyên văn vào mục "Finding hoãn (Low, Very Low)" của task (id, file:dòng, vòng review, trạng thái "chờ quyết") rồi quyết ở bước 10. Report chỉ có finding Low/Very Low thì coi như review sạch (PASS).
-- Có finding High/Medium → agent chính quay về bước 6, gọi subagent `tdd` fix (truyền finding nguyên văn kèm id, path plan, task, lệnh test, các file `.devloopflow/errors/` liên quan, path `.devloopflow/MEMORY.md` nếu có), theo thứ tự (vòng sửa 1-3: `tdd` thường; vòng sửa 4-5: `tdd` mới trên model mạnh hơn, xem `../conventions/SKILL.md` mục "Vòng sửa và leo thang model"):
+- Phân loại finding của report: Critical, High và Medium vào vòng sửa ngay bên dưới. Low và Very Low KHÔNG vào vòng sửa và không tính vào 5 vòng sửa: agent chính ghi NGAY nguyên văn vào `.devloopflow/review/backlog.md` (tạo từ `../conventions/templates/backlog.md` nếu chưa có; id `B-<n>` tăng dần toàn dự án; trạng thái `chờ xử lý`), kèm "Phạm vi ảnh hưởng khi sửa" reviewer đã xác định (xem `../review-code/references/code-reviewer.md`), rồi ghi `R<n>-<k> → B-<m>` vào mục "Finding đã đưa vào backlog" của task. Không còn bước quyết ở bước 10; xử lý sau bằng `/devloopflow:fix-backlog`. Finding Low/Very Low thiếu "Phạm vi ảnh hưởng khi sửa" thì gọi lại reviewer bổ sung, không tự điền. Report chỉ có finding Low/Very Low thì coi như review sạch (PASS).
+- Finding Critical: ngay khi nhận report, báo user trong phiên (id, file:dòng, tóm tắt một dòng) rồi sửa Critical TRƯỚC các finding khác trong cùng vòng sửa. Critical vẫn nằm trong 5 vòng sửa và cổng dừng ở vòng sửa 3 như High/Medium.
+- Có finding Critical/High/Medium → agent chính quay về bước 6, gọi subagent `tdd` fix (truyền finding nguyên văn kèm id, path plan, task, lệnh test, các file `.devloopflow/errors/` liên quan, path `.devloopflow/MEMORY.md` nếu có), theo thứ tự (vòng sửa 1-3: `tdd` thường; vòng sửa 4-5: `tdd` mới trên model mạnh hơn, xem `../conventions/SKILL.md` mục "Vòng sửa và leo thang model"):
   1. Đọc `.devloopflow/errors/INDEX.md`, kiểm lỗi này đã từng xảy ra chưa (đã có thì đọc cách fix cũ và áp dụng; lặp lần 2 cùng nguyên nhân gốc trong cùng task → dừng và báo user; "lặp" = lỗi đã được xác nhận sửa đúng rồi xuất hiện lại, finding chưa sửa đúng ở lần kiểm lại thì đi tiếp vòng sửa sau).
-  2. Với MỖI finding High/Medium: viết test tái hiện (tên test gắn id finding, ví dụ `[R1-2]`), chạy thấy FAIL đúng lý do, rồi mới sửa code cho test xanh, rồi refactor. Test xanh ngay thì dừng và báo user (xem `../tdd-task/references/tdd.md`), không tự bác bỏ finding. (Finding về tài liệu: ghi "không áp dụng" cho test tái hiện và nêu lệnh kiểm thay thế.)
-  3. Fix TẤT CẢ finding High và Medium, không bác bỏ, không bỏ sót. Finding Low và Very Low không nằm trong vòng sửa (xem mục phân loại ở trên), nằm trong "Finding hoãn" cho tới bước 10.
+  2. Với MỖI finding Critical/High/Medium: viết test tái hiện (tên test gắn id finding, ví dụ `[R1-2]`), chạy thấy FAIL đúng lý do, rồi mới sửa code cho test xanh, rồi refactor. Test xanh ngay thì dừng và báo user (xem `../tdd-task/references/tdd.md`), không tự bác bỏ finding. (Finding về tài liệu: ghi "không áp dụng" cho test tái hiện và nêu lệnh kiểm thay thế.)
+  3. Fix TẤT CẢ finding Critical, High và Medium, không bác bỏ, không bỏ sót. Finding Low và Very Low không nằm trong vòng sửa (xem mục phân loại ở trên), đã nằm trong `backlog.md`.
   4. Chạy bước 7 (toàn bộ lint, typecheck, test, build nếu có) phải xanh.
   5. Ghi `.devloopflow/errors/` (tạo mới hoặc cập nhật file cũ) sau khi test xanh, cho TỪNG finding đã sửa (xem mục "Ghi lỗi (.devloopflow/errors/)").
   6. CHỐT CHẶN: trong "Lịch sử review" của task, liệt kê từng finding đã sửa kèm path file `.devloopflow/errors/` tương ứng (hoặc lý do hợp lệ không ghi, xem mục "Ghi lỗi"). Chưa liệt kê đủ thì KHÔNG được gọi vòng review kế tiếp, kiểm AC hay đóng task.
-  7. Gọi lại `code-reviewer` (vòng sau). Tối đa 5 vòng sửa; mỗi vòng sửa ghi nguyên văn report sửa của `tdd` và model đã dùng vào "Lịch sử review". Sau vòng sửa 3 mà còn finding High/Medium: DỪNG ở cổng thiết kế (xem `../conventions/SKILL.md`), hỏi user trước khi sang vòng sửa 4.
-- Hết vòng sửa thứ 5 mà còn finding High/Medium: agent chính KHÔNG tự sửa. Liệt kê toàn bộ finding còn lại cho user (kèm bằng chứng) rồi dừng chờ user quyết. Sửa theo quyết định của user thì ghi quyết định đó vào task.
+  7. Gọi lại `code-reviewer` (vòng sau). Tối đa 5 vòng sửa; mỗi vòng sửa ghi nguyên văn report sửa của `tdd` và model đã dùng vào "Lịch sử review". Sau vòng sửa 3 mà còn finding Critical/High/Medium: DỪNG ở cổng thiết kế (xem `../conventions/SKILL.md`), hỏi user trước khi sang vòng sửa 4.
+- Hết vòng sửa thứ 5 mà còn finding Critical/High/Medium: agent chính KHÔNG tự sửa. Liệt kê toàn bộ finding còn lại cho user (kèm bằng chứng) rồi dừng chờ user quyết. Sửa theo quyết định của user thì ghi quyết định đó vào task.
 
 ### 9. Kiểm AC (chạy một lần; FAIL thì dừng, user sửa rồi gọi verify-ac chạy lại riêng; cơ chế: skill `verify-ac`)
 - Trước khi gọi: đảm bảo `.devloopflow/.gitignore` có dòng `verify/*/evidence/` (chưa có thì tạo từ `../conventions/templates/devloopflow-gitignore`).
@@ -163,17 +164,13 @@ Thấy plan sai/thiếu → DỪNG, đề xuất sửa cho user. User đồng ý
 - Chứng cứ phải thật: chỉ ghi kết quả của lệnh/bước đã thực sự chạy; không có chứng cứ thì AC là FAIL. Chứng cứ đủ để người khác kiểm lại: lệnh/bước đã chạy, input, output, thời điểm, path file trong `.devloopflow/verify/<id>/evidence/`.
 
 ### 10. Đóng task
-**Trước khi đóng, quyết "Finding hoãn (Low, Very Low)" của task:**
-- Có mục "chờ quyết": trình user toàn bộ (id, nguyên văn, file:dòng, vòng review) kèm đề xuất sửa/backlog cho từng mục, rồi DỪNG chờ. Mỗi mục user chọn: **sửa**, **đưa vào backlog** (xử lý sau bằng `/devloopflow:fix-backlog`; ghi "đã đưa vào backlog B-<n>" + ngày vào task), hoặc **bỏ** (finding sai; ghi lý do + ngày).
-- Mục đưa vào backlog: agent chính thêm mục vào `.devloopflow/review/backlog.md` (tạo từ `../conventions/templates/backlog.md` nếu chưa có), id `B-<n>` tăng dần toàn dự án, gồm: id finding gốc, mức, task nguồn, file:dòng, nguyên văn, đề xuất sửa và test tái hiện đề xuất của reviewer, ngày; trạng thái `chờ xử lý`. Chỉ thêm, không xoá mục cũ.
-- Mục chọn sửa: giao MỘT lần `tdd` với cả danh sách (không giao từng mục), theo quy trình bước 8 (test tái hiện, bước 7, ghi `.devloopflow/errors/`), rồi MỘT lần `code-reviewer` kiểm lại đúng các mục đó và file đã đổi. Còn finding High/Medium sau lần kiểm này thì dừng, liệt kê cho user, không mở vòng sửa mới. Low/Very Low mới của lần kiểm này không mở vòng sửa hay review thêm: trình user chọn đưa vào backlog hoặc bỏ; chọn sửa thì chỉ giao `tdd` một lần rồi tự chạy lại bước 7, không review lại, ghi vào task.
-- Sau lần sửa này kiểm AC không chạy lại; báo user rõ để user quyết có cần chạy lại verify-ac không.
+**Finding Low/Very Low:** đã ghi thẳng vào `.devloopflow/review/backlog.md` ở bước 8, không có gì để quyết ở bước này. Báo user số mục mới đã vào backlog (id `B-<n>`) và nhắc `/devloopflow:fix-backlog`.
 
-**10b. Cập nhật tài liệu liên quan (skill `sync-docs`):** sau khi finding hoãn đã được quyết và trước khi chuyển completed, chạy `../sync-docs/SKILL.md` cho task này: soát `.devloopflow/devloopflow.md` (tự cập nhật chỗ lỗi thời đã kiểm chứng, báo lại trước/sau) và `AGENTS.md`, `CLAUDE.md`, `README`, tài liệu trong `docs/` xem có câu nào bị task làm lỗi thời; với các tài liệu này đề xuất sửa kèm bằng chứng, DỪNG chờ user duyệt từng chỗ rồi mới sửa. User từ chối hoặc không có gì cần sửa thì ghi vào mục "Cập nhật tài liệu" của task và đi tiếp.
+**10b. Cập nhật tài liệu liên quan (skill `sync-docs`):** trước khi chuyển completed, chạy `../sync-docs/SKILL.md` cho task này: soát `.devloopflow/devloopflow.md` (tự cập nhật chỗ lỗi thời đã kiểm chứng, báo lại trước/sau) và `AGENTS.md`, `CLAUDE.md`, `README`, tài liệu trong `docs/` xem có câu nào bị task làm lỗi thời; với các tài liệu này đề xuất sửa kèm bằng chứng, DỪNG chờ user duyệt từng chỗ rồi mới sửa. User từ chối hoặc không có gì cần sửa thì ghi vào mục "Cập nhật tài liệu" của task và đi tiếp.
 
 **10c. Ghi kinh nghiệm (skill `reflect`):** hỏi user MỘT câu: "Có điều gì bạn muốn plugin nhớ từ task này không (cách bạn muốn làm, điều hay bị quên)?" (user nói không thì bỏ qua); rồi chạy `../reflect/SKILL.md` kèm câu trả lời nguyên văn làm ghi chú của user: đúc kết điều hay quên, điều đã học, ý của user, điều làm quy trình chậm hoặc sai của task này vào `.devloopflow/MEMORY.md` (có bằng chứng và "lần sau làm gì"). Task thuận lợi thì ghi "Không có bài học mới", không bịa. Báo user các mục vừa ghi.
 
-Điều kiện: test xanh, review cuối sạch (không còn finding High/Medium), mọi AC PASS có bằng chứng (theo kết quả của lần kiểm AC gần nhất của từng AC) và `.devloopflow/verify/<id>/fails.md` không còn mục `mở` (mục `huỷ do đổi plan/spec` không tính), mục "Finding hoãn" của task không còn mục "chờ quyết", `.devloopflow/errors/` đã ghi đủ cho mọi finding đã sửa (kiểm AC đã kiểm, xem `../verify-ac/references/ac-verifier.md`), `sync-docs` đã xong (mọi đề xuất được user duyệt hoặc từ chối) và `reflect` đã ghi.
+Điều kiện: test xanh, review cuối sạch (không còn finding Critical/High/Medium), mọi AC PASS có bằng chứng (theo kết quả của lần kiểm AC gần nhất của từng AC) và `.devloopflow/verify/<id>/fails.md` không còn mục `mở` (mục `huỷ do đổi plan/spec` không tính), `.devloopflow/errors/` đã ghi đủ cho mọi finding đã sửa (kiểm AC đã kiểm, xem `../verify-ac/references/ac-verifier.md`), `sync-docs` đã xong (mọi đề xuất được user duyệt hoặc từ chối) và `reflect` đã ghi.
 - `.devloopflow/plans/active` → `.devloopflow/plans/completed`; `.devloopflow/tasks/active` → `.devloopflow/tasks/completed`, `status: completed`.
 - `.devloopflow/approved/<id>.md`: chỉ thêm `status: completed` + link evidence.
 - Báo user ngắn gọn.
@@ -184,7 +181,7 @@ Xem `../record-error/SKILL.md` (đọc INDEX, kiểm lỗi đã từng xảy ra,
 ## Điều kiện dừng và báo cáo ngay trong phiên
 - Hết 5 vòng sửa của review mà còn lỗi: không tự sửa, liệt kê cho user và chờ quyết (xem bước 8).
 - Cùng 1 lỗi (cùng nguyên nhân gốc) xuất hiện lần 2 (đã được xác nhận sửa đúng rồi xuất hiện lại; finding chưa sửa đúng thì đi tiếp vòng sửa sau).
-- Dừng ở vòng sửa 3 (cổng thiết kế): sau vòng sửa 3 vẫn còn finding High/Medium (cũ chưa sửa đúng, hoặc mới phát sinh ở lần quét lại) (xem `../conventions/SKILL.md`): không sang vòng sửa 4, trình user quyết tiếp tục hay đổi hướng.
+- Dừng ở vòng sửa 3 (cổng thiết kế): sau vòng sửa 3 vẫn còn finding Critical/High/Medium (cũ chưa sửa đúng, hoặc mới phát sinh ở lần quét lại) (xem `../conventions/SKILL.md`): không sang vòng sửa 4, trình user quyết tiếp tục hay đổi hướng.
 - Plan phải thay đổi.
 - Plan lệch spec đã duyệt mà không sửa được trong plan (cần đổi spec): dừng, user duyệt lại spec.
 - Kiểm AC báo "Lệch tài liệu".

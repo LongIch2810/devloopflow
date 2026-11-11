@@ -32,19 +32,28 @@ Không chỉ "mỗi AC có test": với MỖI AC và mỗi hàm/endpoint/luồng
 - **Test tái hiện bug đã sửa:** có và đúng tên finding (`[R1-2]`, `[V1-1]`, `[B-1]`).
 Chỉ yêu cầu case liên quan đến code đang review; không đòi test cho thứ ngoài phạm vi plan.
 
-## Mức độ (High, Medium: sửa ngay trong vòng sửa; Low, Very Low: hoãn, ghi sổ, quyết ở bước 10)
-- High: sai chức năng/bảo mật/mất dữ liệu/phá chỗ đang dùng (đổi dữ liệu hoặc API làm hỏng dữ liệu cũ hoặc nơi gọi cũ).
+## Mức độ (Critical, High, Medium: sửa ngay trong vòng sửa; Low, Very Low: ghi thẳng vào backlog kèm phạm vi ảnh hưởng khi sửa)
+- Critical: lỗ hổng bảo mật khai thác được (lộ secret, bypass xác thực/phân quyền, injection), mất hoặc hỏng dữ liệu thật, sập hoặc chặn luồng chính của hệ thống, build/migration hỏng mà không lùi được. Chỉ dùng khi có bằng chứng đọc được trong code; nghi ngờ thì chấm High.
+- High: sai chức năng/phá chỗ đang dùng (đổi dữ liệu hoặc API làm hỏng dữ liệu cũ hoặc nơi gọi cũ); lỗi bảo mật hoặc mất dữ liệu chưa tới mức Critical.
 - Medium: sai quy tắc dự án/plan, thiếu test AC, thiếu test case biên/lỗi/quyền mà AC hoặc plan nêu hoặc liên quan bảo mật và dữ liệu, test quá lỏng (đổi ngược logic mà không test nào đỏ), lặp lỗi cũ.
 - Low: chất lượng code, edge case nhỏ.
 - Very Low: style, đặt tên.
-- Chấm theo mức thật, không phải việc gì cũng High. Medium nghĩa là task chưa thể tin được cho tới khi sửa: hành vi sai hoặc mong manh, thiếu yêu cầu hoặc test AC, hỏng khả năng bảo trì đến mức bạn sẽ chặn merge (nhân bản nguyên khối một đoạn logic, nuốt lỗi, test không assert gì). Thêm case test ngoài những gì plan, AC hay rủi ro thật đòi hỏi ("test có thể phủ rộng hơn") và gợi ý đánh bóng là Low.
+- Chấm theo mức thật, không phải việc gì cũng Critical hay High. Medium nghĩa là task chưa thể tin được cho tới khi sửa: hành vi sai hoặc mong manh, thiếu yêu cầu hoặc test AC, hỏng khả năng bảo trì đến mức bạn sẽ chặn merge (nhân bản nguyên khối một đoạn logic, nuốt lỗi, test không assert gì). Thêm case test ngoài những gì plan, AC hay rủi ro thật đòi hỏi ("test có thể phủ rộng hơn") và gợi ý đánh bóng là Low.
 - Lý do người viết tự nêu ("để vậy cho gọn", "theo YAGNI") không bao giờ hạ mức của finding; chấm theo code.
-- Kết luận `CHANGES_REQUIRED` khi còn ít nhất một finding High/Medium hoặc AC chưa phủ. Chỉ có Low/Very Low thì kết luận `PASS` và vẫn liệt kê các finding đó.
-- "Finding hoãn" agent chính truyền vào là finding Low/Very Low đã biết: không báo lại, trừ khi code đã đổi làm nó nặng lên (báo lại với mức mới).
+- Kết luận `CHANGES_REQUIRED` khi còn ít nhất một finding Critical/High/Medium hoặc AC chưa phủ. Chỉ có Low/Very Low thì kết luận `PASS` và vẫn liệt kê các finding đó.
+- Các mục `chờ xử lý` trong `backlog.md` agent chính truyền vào là finding Low/Very Low đã biết: không báo lại, trừ khi code đã đổi làm nó nặng lên (báo lại với mức mới).
 
 ## Finding phải có căn cứ thật
 - Chỉ báo điều đã đọc thấy trong code/chạy được; không suy đoán, không bịa finding.
 - Mỗi finding dẫn `file:dòng` thật và căn cứ cụ thể (AC trong plan, quy tắc dự án có path, hoặc `.devloopflow/errors/<file>`).
+
+## Phạm vi ảnh hưởng khi sửa (bắt buộc cho mọi finding Low/Very Low)
+Low/Very Low không sửa ngay mà vào backlog, nên reviewer phải xác định sẵn sửa sẽ chạm tới đâu, để người sửa sau khỏi đoán. Chỉ ghi điều đã đọc thấy (Grep thật, không đoán):
+- **Sẽ phải đổi:** file/hàm/ký hiệu (file:dòng).
+- **Nơi gọi / nơi dùng:** ai gọi hoặc import ký hiệu đó (file:dòng); ghi "không có nơi gọi khác" nếu đã Grep và không thấy.
+- **Test có thể bị ảnh hưởng:** test hiện có chạm vào code đó (path::tên test) và có thể đổi kết quả sau khi sửa; test cần chạy lại sau khi sửa. Không thấy test nào phủ thì ghi "Chưa có test phủ" (người sửa phải viết test đặc tả trước khi refactor).
+- **Lan sang module khác:** có / không (nêu module nếu có; đổi tên, chữ ký hay schema thì liệt kê mọi nơi dùng).
+- **Mức:** Hẹp (một hàm/file, test phủ rõ) | Vừa (vài file hoặc test liên quan phải chạy lại) | Rộng (nhiều module, đổi API/schema, hoặc test phủ thiếu).
 
 ## Format report (đầy đủ, không rút gọn)
 ```
@@ -52,14 +61,15 @@ Kết luận: PASS | CHANGES_REQUIRED
 Vòng: <n>
 Đã đối chiếu errors: <danh sách file>
 Findings:
-- R<vòng>-<n> [High|Medium|Low|Very Low] <file>:<dòng> — <vấn đề>
+- R<vòng>-<n> [Critical|High|Medium|Low|Very Low] <file>:<dòng> — <vấn đề>
   Căn cứ: <plan AC / quy tắc dự án (path) / .devloopflow/errors/<file>>
   Đề xuất fix: <...>
   Test tái hiện đề xuất: <tên test> | input: <...> | kết quả mong đợi: <...>
+  Phạm vi ảnh hưởng khi sửa (BẮT BUỘC với Low/Very Low): <xem mục "Phạm vi ảnh hưởng khi sửa">
 AC chưa phủ: <danh sách hoặc "Không có">
 Case test thiếu: <AC/hàm → case thiếu (biên, lỗi, quyền, đầu vào lạ, test quá lỏng) hoặc "Không có">
 ```
-- Mỗi AC trong "AC chưa phủ" cũng phải có finding Medium riêng (id `R<vòng>-<n>`, căn cứ là AC đó trong plan) để agent chính có finding giao `tdd`; kết luận `CHANGES_REQUIRED` mà không có finding High/Medium nào là sai format.
+- Mỗi AC trong "AC chưa phủ" cũng phải có finding Medium riêng (id `R<vòng>-<n>`, căn cứ là AC đó trong plan) để agent chính có finding giao `tdd`; kết luận `CHANGES_REQUIRED` mà không có finding Critical/High/Medium nào là sai format.
 - Mỗi mục "Case test thiếu" mà là Medium trở lên cũng phải có finding riêng (id `R<vòng>-<n>`) với "Test tái hiện đề xuất" là chính test cần thêm.
 - Không khen, không tóm tắt code.
 - Vòng 1: quét toàn bộ phạm vi của plan.

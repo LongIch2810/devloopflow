@@ -12,7 +12,7 @@ Flow đầy đủ: khám phá → làm rõ → **spec (user duyệt spec)** → 
 | `run` | Chạy toàn bộ flow | Điều phối |
 | `status` | Xem task đang ở bước nào, đang chờ gì, và lệnh để làm tiếp (chỉ đọc, không sửa gì) | Chạy rời, bất kỳ lúc nào |
 | `resume` | Xem trạng thái rồi làm tiếp luôn task đang dở từ đúng chỗ dừng | Chạy rời, sau khi dừng giữa chừng |
-| `open-issues` | Liệt kê và đếm lỗi tồn đọng chưa giải quyết trong các sổ (backlog, FAIL mở, finding hoãn, High/Medium còn mở); chỉ đọc | Chạy rời, bất kỳ lúc nào |
+| `open-issues` | Liệt kê và đếm lỗi tồn đọng chưa giải quyết trong các sổ (backlog, FAIL mở, Critical/High/Medium còn mở); chỉ đọc | Chạy rời, bất kỳ lúc nào |
 | `sync-docs` | Sau task: tự cập nhật `.devloopflow/devloopflow.md` (báo lại chỗ đã sửa), và tìm câu lỗi thời trong `AGENTS.md`, `CLAUDE.md`, README, `docs/`; đề xuất sửa kèm bằng chứng, chỉ ghi chỗ bạn duyệt | 10b |
 | `remember` | Dặn nhanh plugin một điều cần nhớ, không cần task: `/devloopflow:remember <điều cần nhớ>`; lời bạn lưu nguyên văn vào `.devloopflow/MEMORY.md` | Bất kỳ lúc nào |
 | `reflect` | Sau task: ghi kinh nghiệm (hay quên, đã học, ý của bạn, quy trình) vào `.devloopflow/MEMORY.md` để lần sau tiến bộ hơn. Nhận thêm ghi chú của bạn (điều bạn muốn plugin nhớ), kể cả không gắn task | 10c |
@@ -110,9 +110,9 @@ Dự án đổi nhiều (thêm module, đổi lệnh test) thì chạy lại `/d
 | 4. Duyệt plan | Trình plan | **Đọc kỹ plan (đây là lớp review chính), rồi nói rõ "duyệt"**. Khen hay im lặng không tính là duyệt. Dừng ở đây |
 | 6. TDD | `tdd` làm từng sub-task: viết test đỏ trước, rồi mới code | Chỉ can thiệp khi plugin dừng và hỏi |
 | 7. Kiểm tra | Chạy lint, typecheck, test, build | Không cần làm gì |
-| 8. Review | `code-reviewer` đọc độc lập; lỗi High/Medium bị sửa lại bằng TDD, tối đa 5 vòng | Quyết khi plugin dừng ở vòng sửa 3 hoặc hết 5 vòng |
+| 8. Review | `code-reviewer` đọc độc lập; lỗi Critical/High/Medium bị sửa lại bằng TDD (Critical sửa trước và báo bạn ngay), tối đa 5 vòng; Low/Very Low ghi thẳng vào backlog kèm phạm vi ảnh hưởng khi sửa | Quyết khi plugin dừng ở vòng sửa 3 hoặc hết 5 vòng |
 | 9. Kiểm AC | `ac-verifier` chạy app thật, đối chiếu từng AC với plan, spec và tài liệu dự án | Khi báo FAIL: xem phần "Khi kiểm AC báo FAIL" bên dưới |
-| 10. Đóng task | Hỏi bạn xử lý các lỗi nhẹ còn lại | Với mỗi lỗi nhẹ chọn: **sửa**, **đưa vào backlog**, hoặc **bỏ** |
+| 10. Đóng task | Cập nhật tài liệu, ghi kinh nghiệm, đóng task; lỗi nhẹ (Low, Very Low) đã nằm sẵn trong backlog | Duyệt sửa tài liệu; xử lý lỗi nhẹ sau bằng `fix-backlog` |
 | 10b. Cập nhật tài liệu | Tự cập nhật `devloopflow.md` rồi báo lại; soát `AGENTS.md`, `CLAUDE.md`, README, `docs/` xem câu nào bị task làm lỗi thời, đề xuất sửa kèm bằng chứng | **Duyệt hoặc từ chối từng chỗ của tài liệu dự án.** Chưa duyệt thì không sửa các file đó. `devloopflow.md` đã được sửa, bạn bảo hoàn lại nếu sai |
 | 10c. Ghi kinh nghiệm | Hỏi bạn có điều gì muốn plugin nhớ không, ghi bài học của task vào `.devloopflow/MEMORY.md`, rồi chuyển task sang `completed` | Nói điều bạn muốn nhớ (hoặc "không"); xem các mục vừa ghi, bảo bỏ hoặc sửa nếu sai ý |
 
@@ -123,7 +123,7 @@ Việc nhỏ và rõ ràng (đổi một giá trị, sửa một lỗi đã có 
 Plugin dừng, báo lý do rồi chờ bạn quyết trong các trường hợp:
 - Cần làm rõ yêu cầu, hoặc spec và plan chưa được bạn duyệt.
 - Plan sai hoặc thiếu khi đang code. Bạn đồng ý hướng sửa thì `planner` cập nhật plan, bạn duyệt lại, và bộ đếm vòng sửa bắt đầu lại.
-- Sửa review không xong sau 3 vòng (thường nghĩa là thiết kế sai), hoặc hết 5 vòng mà còn lỗi High/Medium.
+- Sửa review không xong sau 3 vòng (thường nghĩa là thiết kế sai), hoặc hết 5 vòng mà còn lỗi Critical/High/Medium.
 - Cùng một lỗi đã sửa đúng rồi lại xuất hiện lần nữa.
 - Test tái hiện của một lỗi xanh ngay (finding có thể sai, hoặc test chưa đúng).
 - Kiểm AC báo FAIL hoặc "Lệch tài liệu" (plan khác tài liệu dự án; plugin không tự chọn bên nào đúng).
@@ -173,7 +173,7 @@ Nếu bạn bỏ hẳn một AC khỏi plan (đổi ý), sửa plan, duyệt l�
 
 ### 6. Lỗi nhẹ để xử lý sau: `fix-backlog`
 
-Lỗi mức Low và Very Low không chặn task. Ở bước 10 bạn chọn đưa vào `.devloopflow/review/backlog.md`. Khi rảnh:
+Lỗi mức Low và Very Low không chặn task và bạn không phải quyết gì: reviewer ghi thẳng chúng vào `.devloopflow/review/backlog.md` ngay ở bước 8, kèm "phạm vi ảnh hưởng khi sửa" (file phải đổi, nơi gọi, test có thể bị ảnh hưởng, mức Hẹp/Vừa/Rộng). Khi rảnh:
 ```
 /devloopflow:fix-backlog          # chọn mục để sửa
 /devloopflow:fix-backlog B-1 B-3  # hoặc nêu id
@@ -188,7 +188,7 @@ Không cần chạy cả `run`. Mỗi skill dùng riêng được:
 |---|---|
 | `/devloopflow:status [id]` | Chỉ xem task đang ở bước nào và cần làm gì tiếp |
 | `/devloopflow:resume [id]` | Xem rồi làm tiếp luôn task đang dở |
-| `/devloopflow:open-issues [backlog\|verify\|hoãn\|review\|id]` | Biết còn bao nhiêu lỗi tồn đọng và nằm ở sổ nào |
+| `/devloopflow:open-issues [backlog\|verify\|review\|id]` | Biết còn bao nhiêu lỗi tồn đọng và nằm ở sổ nào |
 | `/devloopflow:sync-docs [id]` | Cập nhật tài liệu liên quan sau khi task xong (bạn duyệt từng chỗ) |
 | `/devloopflow:remember <điều cần nhớ>` | Dặn nhanh plugin một điều (ví dụ `luôn hỏi tôi trước khi đổi schema DB`), ghi vào `MEMORY.md` |
 | `/devloopflow:reflect [id] [ghi chú]` | Ghi kinh nghiệm của task, và điều bạn muốn plugin nhớ (ví dụ `lần sau luôn hỏi tôi trước khi đổi schema`), vào `MEMORY.md` |
@@ -241,7 +241,7 @@ devloopflow/
 
 ## Quy tắc cốt lõi
 
-Không bịa, không tóm tắt khi ghi file, mọi fact có nguồn; không viết code trước khi plan được duyệt; code do `tdd` viết (kể cả sửa lỗi: test tái hiện đỏ trước, rồi mới sửa), review và kiểm AC do subagent context sạch; finding High/Medium phải fix ngay qua test tái hiện, finding Low/Very Low ghi sổ hoãn để user quyết ở cuối; không đụng git; docs của dự án mâu thuẫn skill thì theo docs dự án.
+Không bịa, không tóm tắt khi ghi file, mọi fact có nguồn; không viết code trước khi plan được duyệt; code do `tdd` viết (kể cả sửa lỗi: test tái hiện đỏ trước, rồi mới sửa), review và kiểm AC do subagent context sạch; finding Critical/High/Medium phải fix ngay qua test tái hiện, finding Low/Very Low ghi sổ hoãn để user quyết ở cuối; không đụng git; docs của dự án mâu thuẫn skill thì theo docs dự án.
 
 ## Ghi nguồn
 

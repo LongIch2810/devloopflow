@@ -35,10 +35,10 @@ Bước 0: đọc `../conventions/SKILL.md` và `.devloopflow/devloopflow.md` (n
 | Bước 4, plan ở `plans/draft/` | Trình lại plan, nhắc user đọc, dừng chờ "duyệt" |
 | Bước 6 | Đọc plan active và task file, tìm sub-task chưa tick, tiếp tục TDD từ sub-task đó (theo `run` bước 6). Không làm lại sub-task đã tick |
 | Bước 7 | Chạy lại toàn bộ lint, typecheck, test, build (theo `run` bước 7) |
-| Bước 8 | Tiếp review theo số vòng trong "Lịch sử review": còn finding High/Medium mở thì quay vòng sửa kế tiếp, tuân thủ cổng dừng ở vòng sửa 3 và giới hạn 5 vòng (theo `run` bước 8) |
+| Bước 8 | Tiếp review theo số vòng trong "Lịch sử review": còn finding Critical/High/Medium mở thì quay vòng sửa kế tiếp, tuân thủ cổng dừng ở vòng sửa 3 và giới hạn 5 vòng (theo `run` bước 8) |
 | Bước 9, còn FAIL `mở` | Trình lại từng FAIL còn `mở` (đọc `fails.md`). Hỏi user: tự sửa rồi chạy `verify-ac <id> lại`, hay nhờ `/devloopflow:fix-verify <id>`. Dừng chờ |
 | Bước 9, không còn FAIL `mở`, mọi AC PASS | Sang bước 10 (theo `run`) |
-| Bước 10 | Trình các finding hoãn còn "chờ quyết" cho user chọn sửa / backlog / bỏ, rồi đóng task (theo `run` bước 10) |
+| Bước 10 | Soát điều kiện đóng task rồi đóng (theo `run` bước 10); lỗi nhẹ đã nằm trong backlog, nhắc user `/devloopflow:fix-backlog` |
 
 5. Từ đây mọi việc theo `../run/SKILL.md`: cập nhật "Bước hiện tại" mỗi lần sang bước mới, giữ cổng duyệt, điều kiện dừng và nguyên tắc bất biến của `run`.
 

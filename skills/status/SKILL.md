@@ -24,10 +24,9 @@ Skill này CHỈ ĐỌC: không sửa, không tạo, không xoá file nào, khô
 1. `.devloopflow/tasks/active/<id>.md` (không có thì thử `.devloopflow/tasks/completed/<id>.md`: nếu thấy, báo "Task đã hoàn thành" kèm ngày và dừng; không thấy cả hai: báo không tìm thấy, liệt kê id gần giống nếu có).
 2. `.devloopflow/specs/<id>.md`: `status` (`draft` hoặc `approved`).
 3. `.devloopflow/plans/draft/<id>.md`, `.devloopflow/plans/active/<id>.md`, `.devloopflow/approved/<id>.md`: plan đang ở đâu; ở `active/` thì đếm sub-task đã tick và chưa tick, và đếm riêng AC (`E2E-AC-n`, `ST-n.AC-k`) đã tick và chưa tick.
-4. Mục "Lịch sử review" của task: số vòng review, số vòng sửa đã dùng (`<k>/5`), finding High/Medium còn mở.
+4. Mục "Lịch sử review" của task: số vòng review, số vòng sửa đã dùng (`<k>/5`), finding Critical/High/Medium còn mở.
 5. `.devloopflow/verify/<id>/fails.md`: số FAIL `mở`, `đã PASS`, `huỷ do đổi plan/spec`; mục "Lịch sử kiểm AC": kết quả mới nhất của từng AC.
-6. Mục "Finding hoãn" của task: số mục "chờ quyết".
-7. Mục "Blocked" của task: lý do, lỗi còn lại, đề xuất.
+6. Mục "Blocked" của task: lý do, lỗi còn lại, đề xuất.
 
 In đúng mẫu này (rút từ file, không thêm suy đoán):
 ```
@@ -37,7 +36,7 @@ Bước hiện tại: <số bước> — <tên bước>
 Đang chờ: <ai làm gì, lấy từ bảng "Đang chờ" bên dưới>
 Lý do dừng (nếu blocked): <nguyên văn mục Blocked>
 Số liệu: spec <draft|approved|không có>; plan <draft|active|không có>; sub-task <đã xong>/<tổng>;
-         review <n> vòng, vòng sửa <k>/5, High/Medium còn mở <số>; FAIL mở <số>; finding hoãn chờ quyết <số>
+         review <n> vòng, vòng sửa <k>/5, Critical/High/Medium còn mở <số>; FAIL mở <số>
 Làm tiếp: <lệnh cụ thể>
 ```
 
@@ -51,12 +50,11 @@ Làm tiếp: <lệnh cụ thể>
 | 2b, spec `draft` | User đọc và nói rõ "duyệt spec" | Đọc `.devloopflow/specs/<id>.md`, rồi `/devloopflow:resume <id>` |
 | 4, plan ở `plans/draft/` | User đọc và nói rõ "duyệt" plan | Đọc `.devloopflow/plans/draft/<id>.md`, rồi `/devloopflow:resume <id>` |
 | 6 TDD | Agent chính giao tiếp sub-task; dừng nếu `blocked` (plan sai, test xanh ngay, lỗi lặp lần 2...) | `/devloopflow:resume <id>` (nếu `blocked` thì quyết theo mục Blocked trước) |
-| 8, vòng sửa 3 xong còn High/Medium | User quyết tiếp tục hay đổi hướng | Trả lời quyết định, rồi `/devloopflow:resume <id>` |
-| 8, hết 5 vòng còn High/Medium | User quyết | Như trên |
+| 8, vòng sửa 3 xong còn Critical/High/Medium | User quyết tiếp tục hay đổi hướng | Trả lời quyết định, rồi `/devloopflow:resume <id>` |
+| 8, hết 5 vòng còn Critical/High/Medium | User quyết | Như trên |
 | 9, FAIL `mở` > 0 | User sửa, hoặc nhờ plugin sửa | `/devloopflow:fix-verify <id>` rồi `/devloopflow:verify-ac <id> lại`; hoặc tự sửa rồi `verify-ac <id> lại` |
 | 9, "Lệch tài liệu" | User quyết đổi plan hay đổi tài liệu | Quyết, rồi `/devloopflow:resume <id>` |
 | 9, FAIL `mở` = 0, mọi AC PASS | Không chờ gì | `/devloopflow:resume <id>` (sang bước 10) |
-| 10, có "chờ quyết" | User chọn sửa / backlog / bỏ cho từng finding hoãn | `/devloopflow:resume <id>` |
 | `completed` | Không | Không |
 
 Task file không khớp thực tế (ví dụ spec đã `approved` nhưng task vẫn ghi bước 2b; plan đã ở `approved/` nhưng task ghi bước 4): báo rõ chỗ lệch và nói file nào là bằng chứng; KHÔNG tự sửa task file. `/devloopflow:resume <id>` sẽ đọc lại và đi tiếp theo trạng thái thật.

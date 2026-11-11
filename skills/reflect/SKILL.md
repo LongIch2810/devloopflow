@@ -15,12 +15,12 @@ Bước 0: đọc `../conventions/SKILL.md` (mục "MEMORY.md") và `.devloopflo
 Mục đích: `MEMORY.md` là bộ nhớ của dự án. Mỗi task xong thì rút ra những gì đáng nhớ để lần sau làm đúng ý hơn. Khác `.devloopflow/errors/`: `errors/` ghi nguyên nhân gốc của MỖI lỗi đã sửa; `MEMORY.md` ghi bài học rộng hơn (điều hay bỏ sót, sự thật về dự án, cách user muốn làm). Lỗi đã có file `errors/` thì dẫn link, không chép lại.
 
 ## Các bước
-1. **Thu thập chứng cứ của task** (chỉ đọc): task file (Lịch sử review, Lịch sử kiểm AC, Finding hoãn, mục Blocked), plan và Changelog plan, spec và Changelog spec, sổ `fails.md`, các file `errors/` ghi trong task, lời user nói trong phiên hiện tại (trích nguyên văn) và ghi chú user truyền vào lệnh (nếu có). Không dựa vào trí nhớ hay lập luận chưa có bằng chứng.
+1. **Thu thập chứng cứ của task** (chỉ đọc): task file (Lịch sử review, Lịch sử kiểm AC, mục "Finding đã đưa vào backlog", mục Blocked), plan và Changelog plan, spec và Changelog spec, sổ `fails.md`, các file `errors/` ghi trong task, lời user nói trong phiên hiện tại (trích nguyên văn) và ghi chú user truyền vào lệnh (nếu có). Không dựa vào trí nhớ hay lập luận chưa có bằng chứng.
 2. **Rút bài học theo 4 nhóm** (mỗi bài học phải trỏ được tới bằng chứng):
-   - **Hay quên:** thứ planner, spec hay `tdd` bỏ sót mà review hoặc kiểm AC bắt được: finding High/Medium, "AC chưa phủ", "Case test thiếu", FAIL kiểm AC, plan hoặc spec phải đổi giữa chừng. Ghi dạng "lần sau kiểm gì".
+   - **Hay quên:** thứ planner, spec hay `tdd` bỏ sót mà review hoặc kiểm AC bắt được: finding Critical/High/Medium, "AC chưa phủ", "Case test thiếu", FAIL kiểm AC, plan hoặc spec phải đổi giữa chừng. Ghi dạng "lần sau kiểm gì".
    - **Đã học được:** sự thật về dự án phát hiện trong lúc làm mà tài liệu chưa ghi: bẫy khi chạy lệnh, quy ước ngầm, hành vi bất ngờ của module. Phải có nguồn (path:dòng hoặc lệnh + output thật).
    - **Ý của user:** quyết định, đính chính, sở thích của user về cách làm (cách đặt tên, mức chi tiết, thứ muốn hoặc không muốn). Chỉ ghi khi có lời user nguyên văn (ghi chú truyền vào lệnh, phiên hiện tại, hoặc đã ghi trong file); không suy ra ý user. Ghi chú truyền vào lệnh là nguồn đáng tin nhất vì user chủ động nói ra.
-   - **Quy trình:** chỗ làm chậm hoặc sai: đi tới vòng sửa 3 trở lên, `blocked`, plan đổi, AC FAIL nhiều lần, finding hoãn nhiều. Kèm nguyên nhân thật và cách tránh.
+   - **Quy trình:** chỗ làm chậm hoặc sai: đi tới vòng sửa 3 trở lên, `blocked`, plan đổi, AC FAIL nhiều lần, nhiều lỗi nhẹ vào backlog. Kèm nguyên nhân thật và cách tránh.
 3. **Lọc và gộp:**
    - Bỏ bài học không có bằng chứng, hoặc chỉ đúng một lần ngẫu nhiên và không dùng lại được.
    - Đối chiếu với `MEMORY.md` hiện có: trùng ý thì CẬP NHẬT mục cũ (tăng số lần, thêm task id làm bằng chứng), KHÔNG thêm mục mới. Mâu thuẫn với mục cũ thì ghi rõ cả hai và hỏi user mục nào đúng.
