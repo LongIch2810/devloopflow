@@ -1,7 +1,7 @@
 {
   "name": "devloopflow",
   "description": "Quy trình phát triển phần mềm có cổng duyệt plan: các skill rời (init, status, resume, open-issues, sync-docs, reflect, remember, explore, write-spec, write-plan, tdd-task, review-code, verify-ac, fix-verify, fix-backlog, record-error) và lệnh run chạy cả chuỗi; spec-reviewer, planner, TDD, reviewer, kiểm AC là subagent; lỗi đã sửa ghi vào .devloopflow/errors/ để không lặp",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "author": {
     "name": "Ich Trac Huy Long",
     "url": "https://github.com/LongIch2810"

@@ -8,6 +8,8 @@ argument-hint: "[update] (mặc định: tạo mới; có .devloopflow/devloopfl
 
 Trên Codex, mỗi subagent `explorer` dùng `spawn_agent` với `fork_turns: "none"`, `model: "gpt-6-luna"`, `reasoning_effort: "high"`.
 
+Trên Claude Code, mỗi subagent `explorer` dùng Agent tool với `subagent_type: "general-purpose"` và `model: "haiku"` (luôn truyền `model`, không để kế thừa model phiên).
+
 Input: `$ARGUMENTS`.
 
 Bước 0: đọc `../conventions/SKILL.md` (quy tắc ghi chép: không bịa, mọi fact có path nguồn, ghi đầy đủ). Danh sách việc phải khảo sát: `references/khao-sat.md`. Template: `../conventions/templates/devloopflow.md` (cho `.devloopflow/devloopflow.md`), `templates/agents-md.md` (cho AGENTS.md/CLAUDE.md).

@@ -8,6 +8,8 @@ argument-hint: "<mô tả task> | <id>"
 
 Trên Codex, gọi `spec-reviewer` bằng `spawn_agent` với `fork_turns: "none"`, `model: "gpt-6.1-sol"`, `reasoning_effort: "high"`.
 
+Trên Claude Code, gọi `spec-reviewer` bằng Agent tool với `subagent_type: "general-purpose"` và `model: "sonnet"` (luôn truyền `model`, không để kế thừa model phiên).
+
 Đọc `../conventions/SKILL.md` trước (quy tắc ghi chép, thư mục). Spec trả lời "làm cái gì và vì sao"; plan (skill `write-plan`) trả lời "làm từng bước thế nào". Spec do agent chính viết (cần hỏi user qua lại), không giao subagent viết; chỉ giao subagent `spec-reviewer` đọc thử.
 
 Số bước nhắc trong file này là số bước của flow `../run/SKILL.md`. Dùng rời thì thực hiện đúng các việc đó.

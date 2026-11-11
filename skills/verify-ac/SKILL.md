@@ -6,6 +6,8 @@ argument-hint: "<id task | danh sách AC> (chạy lại: ghi thêm \"lại\" ho�
 
 # verify-ac
 
+Trên Claude Code, gọi `ac-verifier` bằng Agent tool với `subagent_type: "general-purpose"` và `model: "sonnet"` (luôn truyền `model`, không để kế thừa model phiên). Trên Codex: `spawn_agent` với `fork_turns: "none"`, `model: "gpt-6.1-sol"`, `reasoning_effort: "high"`.
+
 Input: `$ARGUMENTS`.
 
 Bước 0: đọc `../conventions/SKILL.md` và `.devloopflow/devloopflow.md` (nếu có). Đảm bảo `.devloopflow/.gitignore` có dòng `verify/*/evidence/` trước khi giao `ac-verifier` (`ac-verifier` chỉ ghi được trong `.devloopflow/verify/<id>/`; chưa có thì agent chính tạo từ `../conventions/templates/devloopflow-gitignore`).
