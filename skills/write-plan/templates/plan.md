@@ -112,6 +112,7 @@ approved_at:
 - [ ] Mỗi sub-task có: AC riêng đo được, plan chi tiết riêng, danh sách test có input/expected
 - [ ] Mọi AC có ít nhất 1 test trong ma trận AC ↔ test; mọi test thuộc 1 AC
 - [ ] Đủ AC cho happy path, input sai/thiếu, quyền, biên, lỗi hệ thống
+- [ ] Mọi AC (E2E-AC-n và ST-n.AC-k) nằm trên một dòng riêng, bắt đầu bằng `- [ ]` (chưa làm thì để trống, không tick trước)
 - [ ] File tạo/sửa liệt kê đủ (gồm test, migration, config, docs cần cập nhật)
 - [ ] Đã đối chiếu .devloopflow/errors/ và ghi "Lỗi cũ cần tránh" (hoặc ghi rõ không có)
 - [ ] Lệnh lint/typecheck/test/build/coverage/chạy app là lệnh thật của dự án

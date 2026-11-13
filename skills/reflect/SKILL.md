@@ -15,7 +15,7 @@ Bước 0: đọc `../conventions/SKILL.md` (mục "MEMORY.md") và `.devloopflo
 Mục đích: `MEMORY.md` là bộ nhớ của dự án. Mỗi task xong thì rút ra những gì đáng nhớ để lần sau làm đúng ý hơn. Khác `.devloopflow/errors/`: `errors/` ghi nguyên nhân gốc của MỖI lỗi đã sửa; `MEMORY.md` ghi bài học rộng hơn (điều hay bỏ sót, sự thật về dự án, cách user muốn làm). Lỗi đã có file `errors/` thì dẫn link, không chép lại.
 
 ## Các bước
-1. **Thu thập chứng cứ của task** (chỉ đọc): task file (Lịch sử review, Lịch sử kiểm AC, mục "Finding đã đưa vào backlog", mục Blocked), plan và Changelog plan, spec và Changelog spec, sổ `fails.md`, các file `errors/` ghi trong task, lời user nói trong phiên hiện tại (trích nguyên văn) và ghi chú user truyền vào lệnh (nếu có). Không dựa vào trí nhớ hay lập luận chưa có bằng chứng.
+1. **Thu thập chứng cứ của task** (chỉ đọc): task file (Lịch sử review, Lịch sử kiểm AC, mục Blocked), plan và Changelog plan, spec và Changelog spec, sổ `fails.md`, các mục trong `.devloopflow/review/backlog.md` có Task nguồn là task này, các file `errors/` ghi trong task, lời user nói trong phiên hiện tại (trích nguyên văn) và ghi chú user truyền vào lệnh (nếu có). Không dựa vào trí nhớ hay lập luận chưa có bằng chứng.
 2. **Rút bài học theo 4 nhóm** (mỗi bài học phải trỏ được tới bằng chứng):
    - **Hay quên:** thứ planner, spec hay `tdd` bỏ sót mà review hoặc kiểm AC bắt được: finding Critical/High/Medium, "AC chưa phủ", "Case test thiếu", FAIL kiểm AC, plan hoặc spec phải đổi giữa chừng. Ghi dạng "lần sau kiểm gì".
    - **Đã học được:** sự thật về dự án phát hiện trong lúc làm mà tài liệu chưa ghi: bẫy khi chạy lệnh, quy ước ngầm, hành vi bất ngờ của module. Phải có nguồn (path:dòng hoặc lệnh + output thật).

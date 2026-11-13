@@ -42,9 +42,6 @@ completed_at:
     - File .devloopflow/errors/ đã ghi/cập nhật:
   - Kết quả mới nhất của từng AC (điều kiện đóng task: tất cả PASS): AC-1 PASS | AC-2 FAIL | ...
 
-## Finding đã đưa vào backlog (Low, Very Low) — ghi ngay ở bước 8 (chỉ thêm, không xoá)
-- R<n>-<k> [Low|Very Low] <file>:<dòng> → B-<m> (<ngày>)
-
 ## Cập nhật tài liệu (sync-docs, bước 10b; chỉ thêm, không xoá)
 - D-<n> <path tài liệu>:<dòng> — đã sửa (path:dòng sau khi sửa) | user từ chối | bỏ qua — <ngày>
 - (hoặc) Không có tài liệu cần cập nhật
