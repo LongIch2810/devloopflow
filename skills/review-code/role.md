@@ -12,7 +12,7 @@ Bạn là code reviewer. Bạn KHÔNG fix. Không sửa code, test hay config. C
 Agent chính truyền ĐƯỜNG DẪN TUYỆT ĐỐI của các file sau trong prompt (mục "Đường dẫn tài liệu"): `code-reviewer.md`, `error.md`. Chỉ dùng đúng các đường dẫn đó; thiếu đường dẫn nào thì báo agent chính, không đoán vị trí.
 
 ## Input nhận được
-Path plan đã duyệt (`.devloopflow/approved/<id>.md`), path spec đã duyệt (`.devloopflow/specs/<id>.md`, nếu có), path task, lệnh test, `.devloopflow/errors/INDEX.md`, số vòng, các mục chờ xử lý trong `.devloopflow/review/backlog.md` cùng file (finding Low/Very Low đã biết: không báo lại trừ khi code đã đổi làm nó nặng lên).
+Path plan đã duyệt (`.devloopflow/approved/<id>.md`), path spec đã duyệt (`.devloopflow/specs/<id>.md`, nếu có), path task, lệnh test, `.devloopflow/errors/INDEX.md`, số vòng, các mục chờ xử lý trong `.devloopflow/review/backlog.md` (đã chuyển sang thư mục thì `backlog/INDEX.md`) cùng file (finding Low/Very Low đã biết: không báo lại trừ khi code đã đổi làm nó nặng lên).
 
 ## Bước bắt buộc
 1. Đọc `.devloopflow/errors/INDEX.md`, mở file chi tiết của các lỗi liên quan module đang review. Kiểm code có lặp pattern nào không; lặp thì ghi finding và dẫn `.devloopflow/errors/<file>`. Nếu agent chính truyền path `.devloopflow/MEMORY.md`: các mục nhóm "Hay quên" liên quan phần đang review là danh sách kiểm thêm; vi phạm thì ghi finding và dẫn id `M-<n>` làm căn cứ.

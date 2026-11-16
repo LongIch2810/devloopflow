@@ -1,6 +1,6 @@
 ---
 name: open-issues
-description: Liệt kê và đếm các lỗi tồn đọng chưa giải quyết được ghi trong các sổ của devloopflow - backlog lỗi nhẹ (.devloopflow/review/backlog.md, `chờ xử lý`), sổ FAIL của kiểm AC (.devloopflow/verify/<id>/fails.md, `mở`) và finding Critical/High/Medium còn mở trong review. Chỉ đọc, không sửa file, không giao subagent. Dùng để biết còn bao nhiêu lỗi tồn đọng và nằm ở sổ nào. List and count unresolved issues recorded in devloopflow ledgers.
+description: Liệt kê và đếm các lỗi tồn đọng chưa giải quyết được ghi trong các sổ của devloopflow - backlog lỗi nhẹ (.devloopflow/review/backlog.md hoặc backlog/INDEX.md, `chờ xử lý`), sổ FAIL của kiểm AC (.devloopflow/verify/<id>/fails.md, `mở`) và finding Critical/High/Medium còn mở trong review. Chỉ đọc, không sửa file, không giao subagent. Dùng để biết còn bao nhiêu lỗi tồn đọng và nằm ở sổ nào. List and count unresolved issues recorded in devloopflow ledgers.
 argument-hint: "[backlog | verify | review | <id task>]  (bỏ trống: mọi sổ)"
 ---
 
@@ -13,7 +13,7 @@ Skill này CHỈ ĐỌC: không sửa, không tạo, không xoá file nào, khô
 ## Ba sổ được đọc
 | Nhóm | File | Tính là tồn đọng khi | Xử lý bằng |
 |---|---|---|---|
-| backlog | `.devloopflow/review/backlog.md`, bảng "Tổng hợp" | Trạng thái `chờ xử lý` | `/devloopflow:fix-backlog` |
+| backlog | `.devloopflow/review/backlog/INDEX.md` nếu có (chỉ đọc bảng mục lục, không mở từng `B-<n>.md`; mọi dòng là `chờ xử lý`), không thì bảng "Tổng hợp" của `.devloopflow/review/backlog.md` | Trạng thái `chờ xử lý` | `/devloopflow:fix-backlog` |
 | verify | `.devloopflow/verify/*/fails.md`, bảng "Tổng hợp" của từng task | Trạng thái `mở` (không tính `đã PASS` và `huỷ do đổi plan/spec`) | `/devloopflow:fix-verify <id>` rồi `/devloopflow:verify-ac <id> lại` |
 | review | `.devloopflow/tasks/active/*.md`, mục "Lịch sử review" | Finding Critical/High/Medium của vòng review gần nhất chưa được ghi là đã sửa đúng | `/devloopflow:resume <id>` |
 
@@ -28,7 +28,7 @@ Nhóm `review` suy ra từ lịch sử trong task file nên kém chắc chắn h
 ```
 Lỗi tồn đọng: <tổng> (backlog <a> · verify <b> · review <c>)
 
-backlog (<a>) — .devloopflow/review/backlog.md
+backlog (<a>) — .devloopflow/review/backlog.md hoặc backlog/INDEX.md
 - B-<n> [Low|Very Low] <Hẹp|Vừa|Rộng> <file>:<dòng> — <tóm tắt> (task nguồn <id>, ngày ghi <ngày>)
 
 verify (<b>)

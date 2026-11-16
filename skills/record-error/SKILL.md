@@ -15,6 +15,11 @@ Bước 0: đọc `../conventions/SKILL.md` (mục ".devloopflow/errors/ đượ
 - Đã có file lỗi: đọc cách fix cũ, áp dụng, cập nhật file đó (occurrences +1, thêm task id). Cùng nguyên nhân gốc lần 2 trong cùng task → dừng và báo user ("lần 2" = lỗi đã được xác nhận sửa đúng và ghi errors/ rồi xuất hiện lại; finding chưa sửa đúng ở lần kiểm lại thì đi tiếp vòng sửa sau, không tính).
 - Chưa có: fix xong, test xanh mới tạo file mới.
 
+## Giữ INDEX gọn (`.devloopflow/errors/INDEX.md`)
+- Mỗi lỗi vẫn đúng một dòng `[tag] tóm tắt → <file>`; chi tiết luôn nằm trong file riêng của lỗi, không đưa vào INDEX.
+- INDEX vượt khoảng 100 dòng thì gom các dòng thành nhóm theo tag chính, mỗi nhóm một tiêu đề `## <tag>` (module hoặc loại việc), dòng trong nhóm giữ nguyên. Việc gom chỉ đổi chỗ đặt dòng, không đổi chữ, không xoá dòng. Người đọc (agent chính, `planner`, `tdd`, `code-reviewer`, `ac-verifier`) chỉ đọc nhóm có tag khớp module hoặc loại việc đang làm cộng nhóm `chung`, rồi mở file chi tiết của dòng liên quan; không cần đọc hết INDEX.
+- Lỗi đã hết hiệu lực (code đã bị xoá hẳn, module không còn): chuyển file sang `.devloopflow/errors/archive/` và chuyển dòng sang cuối INDEX dưới tiêu đề `## archive`; không xoá nội dung.
+
 ## Ghi lỗi (.devloopflow/errors/)
 - Sau khi fix và test xanh: tạo `.devloopflow/errors/YYYYMMDD-<slug>.md` theo `templates/error.md`, thêm 1 dòng vào `.devloopflow/errors/INDEX.md`.
 - Lỗi đã có file thì cập nhật (occurrences +1, thêm task id), không tạo mới.

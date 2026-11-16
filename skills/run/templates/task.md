@@ -3,6 +3,7 @@ id: YYYYMMDD-<slug>
 spec: .devloopflow/specs/<id>.md   # bỏ trống kèm "Bỏ qua spec: <lý do>" nếu user bỏ qua
 plan: .devloopflow/approved/<id>.md
 status: planning   # planning | in_progress | blocked | completed
+mode: đầy đủ   # đầy đủ (run) | nhỏ (small-task; ghi lời user và kết quả kiểm điều kiện vào ở mục Trạng thái)
 owner:
 started_at: YYYY-MM-DD
 completed_at:

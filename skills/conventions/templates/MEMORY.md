@@ -1,37 +1,25 @@
-# MEMORY: kinh nghiệm của dự án này
-<!-- Bộ nhớ của dự án cho AGENT đọc. Do skill reflect và remember ghi. Cấu trúc cố định: bảng "Chỉ mục" (agent quét trước) + khối "Chi tiết" cho từng mục (mở khi cần). Mỗi mục có MỘT dòng ở Chỉ mục và MỘT khối ở Chi tiết, hai chỗ phải khớp nhau. Chỉ ghi điều có bằng chứng (task id, path:dòng, id finding, hoặc lời user nguyên văn). Không secret, token, mật khẩu, PII. Chỉ thêm hoặc cập nhật, không xoá; mục sai đổi sang `hết hiệu lực` kèm lý do và ngày. Lỗi đã sửa có nguyên nhân gốc thì ghi ở .devloopflow/errors/, ở đây chỉ dẫn link. File này được commit. -->
+# MEMORY: bản đồ kinh nghiệm của dự án này
+<!-- File này là BẢN ĐỒ cho AGENT đọc, không phải nơi chứa chi tiết. Mỗi bài học là MỘT file `.devloopflow/memory/M-<n>.md` (mẫu memory-item.md); ở đây mỗi bài học chỉ có MỘT dòng trỏ tới file đó, gom theo vùng (module hoặc loại việc). Lịch sử thêm/sửa nằm ở `.devloopflow/memory/LOG.md` (mẫu memory-log.md), mục `hết hiệu lực` chuyển sang `.devloopflow/memory/archive/` và bị bỏ khỏi bản đồ. Do skill reflect và remember ghi. Chỉ ghi điều có bằng chứng (task id, path:dòng, id finding, hoặc lời user nguyên văn). Không secret, token, mật khẩu, PII. Không xoá file bài học; chỉ thêm, cập nhật, hoặc chuyển sang archive. Lỗi đã sửa có nguyên nhân gốc ở `.devloopflow/errors/` thì dẫn link, không chép lại. -->
 
 - Cập nhật lần cuối: <YYYY-MM-DD>
-- Id `M-<n>` tăng dần trong toàn dự án, không dùng lại.
+- Id `M-<n>` tăng dần trong toàn dự án, không dùng lại. Id mới = số lớn nhất trong `memory/` và `memory/archive/` + 1.
+- Giới hạn: bản đồ này tối đa khoảng 60 dòng, mỗi vùng tối đa 10 dòng (xem "Giữ bản đồ ngắn" trong `conventions/SKILL.md`).
 
 ## Cách đọc (dành cho agent)
-1. Đọc bảng "Chỉ mục". Bỏ dòng có trạng thái khác `có hiệu lực`.
-2. Chọn dòng có `tag` khớp module, loại việc hoặc từ khóa của việc đang làm, hoặc có "Khi nào áp dụng" đúng với việc đang làm. Không chắc khớp thì chọn (đọc nhầm một mục rẻ hơn bỏ sót).
-3. Với dòng đã chọn: mở khối `### M-<n>` ở "Chi tiết" khi cần bằng chứng hoặc lý do. Áp dụng "Quy tắc"; khi áp dụng thì dẫn id `M-<n>` trong plan, test, finding hoặc report.
-4. Theo `loại`: `Hay quên` là danh sách kiểm bắt buộc (reviewer và ac-verifier kiểm, planner và tdd phủ); `Ý của user` coi như yêu cầu của user, trái nó thì hỏi user; `Đã học được` là sự thật về dự án (nguồn "user nói" thì kiểm lại bằng code khi dùng cho quyết định lớn); `Quy trình` điều chỉnh cách làm.
+1. Đọc "Điểm vào dự án" và TÊN các vùng. Chọn vùng khớp module, loại việc hoặc từ khóa của việc đang làm, cộng vùng `Chung`. Không đọc vùng không liên quan.
+2. Trong vùng đã chọn, chọn dòng có "Khi nào áp dụng" đúng với việc đang làm. Không chắc khớp thì chọn (đọc nhầm một mục rẻ hơn bỏ sót).
+3. Chỉ mở `memory/M-<n>.md` của dòng đã chọn khi cần bằng chứng hoặc lý do. Áp dụng "Quy tắc" ngay ở dòng bản đồ; khi áp dụng thì dẫn id `M-<n>` trong plan, test, finding hoặc report. KHÔNG mở cả thư mục `memory/` và không đọc `memory/archive/` hay `memory/LOG.md` trừ khi user yêu cầu.
+4. Theo `loại` (cột Loại): `Hay quên` là danh sách kiểm bắt buộc (reviewer và ac-verifier kiểm, planner và tdd phủ); `Ý của user` coi như yêu cầu của user, trái nó thì hỏi user; `Đã học được` là sự thật về dự án (nguồn "user nói" thì kiểm lại bằng code khi dùng cho quyết định lớn); `Quy trình` điều chỉnh cách làm.
 5. Mâu thuẫn với tài liệu dự án hoặc code: tài liệu và code thắng (mục có thể đã cũ), báo user. Mâu thuẫn với lời user trong phiên hiện tại: lời user thắng.
 
-## Chỉ mục
-| Id | Loại | Tag | Khi nào áp dụng | Quy tắc (một câu mệnh lệnh) | Số lần | Trạng thái |
-|---|---|---|---|---|---|---|
+## Điểm vào dự án
+<!-- Chỉ trỏ tới nơi đã có, không chép nội dung. Giữ đúng các dòng sau; thêm dòng cho tài liệu chính của dự án khi biết. -->
+- Context và lệnh (test, lint, build, chạy app): `.devloopflow/devloopflow.md`
+- Lỗi đã sửa và quy tắc phòng tránh: `.devloopflow/errors/INDEX.md`
+- Lỗi nhẹ chờ xử lý: `.devloopflow/review/backlog.md` (đã chuyển sang thư mục thì `backlog/INDEX.md`)
+- Spec, plan, task đang làm: `.devloopflow/specs/`, `.devloopflow/plans/active/`, `.devloopflow/tasks/active/`
 
-<!-- Loại: Hay quên | Đã học được | Ý của user | Quy trình. Tag: module hoặc loại việc, cách nhau dấu phẩy. Trạng thái: có hiệu lực | hết hiệu lực. Ví dụ dòng: | M-1 | Hay quên | db, migration | khi sửa schema DB | Viết migration và đường lùi trước khi sửa model | 2 | có hiệu lực | -->
-
-## Chi tiết
-<!-- Mỗi mục một khối, đúng khuôn này:
-
-### M-<n>
-- loại: Hay quên | Đã học được | Ý của user | Quy trình
-- tag: <tag1>, <tag2>
-- khi nào áp dụng: <điều kiện kích hoạt cụ thể>
-- quy tắc: <một câu mệnh lệnh, kiểm được>
-- vì sao: <lý do ngắn>
-- bằng chứng: <task id + path:dòng hoặc id finding; hoặc lời user nguyên văn trong ngoặc kép (ngày); hoặc "user nói" nếu chưa kiểm được trong code>
-- số lần: <n>
-- ghi lần đầu: <YYYY-MM-DD> (task <id> | không gắn task)
-- cập nhật gần nhất: <YYYY-MM-DD>
-- trạng thái: có hiệu lực | hết hiệu lực (<lý do>, <YYYY-MM-DD>)
--->
-
-## Lịch sử (chỉ thêm, không xoá)
-<!-- <YYYY-MM-DD> — task <id> | không gắn task — thêm M-<n>; cập nhật M-<n> (số lần <n>); M-<n> hết hiệu lực (<lý do>) -->
+## Vùng: Chung
+<!-- Mỗi vùng một tiêu đề `## Vùng: <tên module hoặc loại việc>` và một bảng như dưới. Bài học áp dụng nhiều vùng thì đặt ở vùng đầu tiên liên quan, hoặc ở `Chung` nếu áp dụng gần như mọi việc; không lặp lại ở hai vùng. Loại: Hay quên | Đã học được | Ý của user | Quy trình. Ví dụ dòng: | M-1 | Hay quên | khi sửa schema DB | Viết migration và đường lùi trước khi sửa model | 2 | memory/M-1.md | -->
+| Id | Loại | Khi nào áp dụng | Quy tắc (một câu mệnh lệnh) | Số lần | Chi tiết |
+|---|---|---|---|---|---|

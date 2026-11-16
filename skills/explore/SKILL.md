@@ -27,5 +27,5 @@ Kết quả là danh sách đã kiểm chứng (tài liệu, vị trí code, quy
 3. Mỗi fact ghi kèm path nguồn.
 4. Mục "CHƯA TÌM THẤY" của explorer (đã kiểm lại) giữ nguyên để hỏi user (skill `write-plan` bước làm rõ, hoặc hỏi ngay nếu dùng rời).
 5. Đọc `.devloopflow/errors/` theo mục ".devloopflow/errors/ được đọc ở 6 thời điểm" trong `../conventions/SKILL.md` (explorer không thay việc này); giữ danh sách lỗi liên quan (path + quy tắc phòng tránh nguyên văn) để truyền cho planner.
-6. Đọc `.devloopflow/review/backlog.md` (nếu có): mục `chờ xử lý` cùng file hoặc module với task thì liệt kê trong kết quả khám phá (id, file:dòng, tóm tắt) để user quyết có gộp vào task không.
+6. Đọc `.devloopflow/review/backlog.md` (đã chuyển sang thư mục thì `backlog/INDEX.md`) (nếu có): mục `chờ xử lý` cùng file hoặc module với task thì liệt kê trong kết quả khám phá (id, file:dòng, tóm tắt) để user quyết có gộp vào task không.
 7. Đọc `.devloopflow/MEMORY.md` (nếu có): mục liên quan module hoặc loại việc của task ("Đã học được", "Hay quên", "Ý của user") liệt kê trong kết quả khám phá (id `M-<n>`, một dòng) để truyền cho planner và để hỏi user khi mâu thuẫn.

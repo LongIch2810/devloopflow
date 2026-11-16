@@ -12,7 +12,7 @@ Khi tiếp tục trên Claude Code, mọi lời gọi subagent dùng Agent tool 
 
 Input: `$ARGUMENTS`: `<id task>` (dạng `YYYYMMDD-<slug>`) hoặc bỏ trống.
 
-`status` chỉ xem đang ở đâu; `resume` xem rồi làm tiếp luôn. Skill này không có logic riêng của flow: nó dùng `../status/SKILL.md` để biết trạng thái và `../run/SKILL.md` để làm tiếp.
+`status` chỉ xem đang ở đâu; `resume` xem rồi làm tiếp luôn. Task có `mode: nhỏ` thì làm tiếp theo `../small-task/SKILL.md` (không theo `run`), không tự chuyển sang đầy đủ. Skill này không có logic riêng của flow: nó dùng `../status/SKILL.md` để biết trạng thái và `../run/SKILL.md` để làm tiếp.
 
 Bước 0: đọc `../conventions/SKILL.md` và `.devloopflow/devloopflow.md` (nếu có), như `run`.
 
@@ -36,9 +36,9 @@ Bước 0: đọc `../conventions/SKILL.md` và `.devloopflow/devloopflow.md` (n
 | Bước 6 | Đọc plan active và task file, tìm sub-task chưa tick, tiếp tục TDD từ sub-task đó (theo `run` bước 6). Không làm lại sub-task đã tick |
 | Bước 7 | Chạy lại toàn bộ lint, typecheck, test, build (theo `run` bước 7) |
 | Bước 8 | Tiếp review theo số vòng trong "Lịch sử review": còn finding Critical/High/Medium mở thì quay vòng sửa kế tiếp, tuân thủ cổng dừng ở vòng sửa 3 và giới hạn 5 vòng (theo `run` bước 8) |
-| Bước 9, còn FAIL `mở` | Trình lại từng FAIL còn `mở` (đọc `fails.md`). Hỏi user: tự sửa rồi chạy `verify-ac <id> lại`, hay nhờ `/devloopflow:fix-verify <id>`. Dừng chờ |
+| Bước 9, còn FAIL `mở` | Trình lại từng FAIL còn `mở` (đọc `fails.md`). Hỏi user: nhờ `/devloopflow:fix-verify <id>` (sửa rồi tự kiểm lại một lần; khuyên dùng), hay tự sửa rồi chạy `verify-ac <id> lại`. Dừng chờ |
 | Bước 9, không còn FAIL `mở`, mọi AC PASS | Sang bước 10 (theo `run`) |
-| Bước 10 | Soát điều kiện đóng task rồi đóng (theo `run` bước 10); lỗi nhẹ đã nằm trong backlog, nhắc user `/devloopflow:fix-backlog` |
+| Bước 10 | Soát điều kiện đóng task rồi đóng (theo `run` bước 10); lỗi nhẹ đã nằm trong backlog, nhắc user `/devloopflow:fix-backlog`; kèm tóm tắt chưa commit của 10d |
 
 5. Từ đây mọi việc theo `../run/SKILL.md`: cập nhật "Bước hiện tại" mỗi lần sang bước mới, giữ cổng duyệt, điều kiện dừng và nguyên tắc bất biến của `run`.
 

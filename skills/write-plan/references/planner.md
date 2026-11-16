@@ -14,6 +14,7 @@
 - Toàn bộ câu hỏi và câu trả lời nguyên văn của user.
 - Lệnh test/lint/chạy app đã tìm được.
 - Khi cập nhật: góp ý của user nguyên văn + path plan hiện tại.
+- Chế độ của task (`mode` trong task file): với `nhỏ` (skill `small-task`), được ghi "Không áp dụng (task nhỏ): <lý do>" cho "Thiết kế tổng thể", "Thay đổi dữ liệu", "API contract tổng", "Rủi ro" khi thật sự không có (vẫn giữ tiêu đề mục), và chỉ một sub-task; các mục còn lại của template vẫn đầy đủ. Không truyền gì hoặc `đầy đủ` thì viết đủ mọi mục như thường lệ.
 
 ## Đầu ra planner phải trả
 - Path plan (`.devloopflow/plans/draft/<id>.md`).

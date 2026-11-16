@@ -41,7 +41,7 @@ Chỉ yêu cầu case liên quan đến code đang review; không đòi test cho
 - Chấm theo mức thật, không phải việc gì cũng Critical hay High. Medium nghĩa là task chưa thể tin được cho tới khi sửa: hành vi sai hoặc mong manh, thiếu yêu cầu hoặc test AC, hỏng khả năng bảo trì đến mức bạn sẽ chặn merge (nhân bản nguyên khối một đoạn logic, nuốt lỗi, test không assert gì). Thêm case test ngoài những gì plan, AC hay rủi ro thật đòi hỏi ("test có thể phủ rộng hơn") và gợi ý đánh bóng là Low.
 - Lý do người viết tự nêu ("để vậy cho gọn", "theo YAGNI") không bao giờ hạ mức của finding; chấm theo code.
 - Kết luận `CHANGES_REQUIRED` khi còn ít nhất một finding Critical/High/Medium hoặc AC chưa phủ. Chỉ có Low/Very Low thì kết luận `PASS` và vẫn liệt kê các finding đó.
-- Các mục `chờ xử lý` trong `backlog.md` agent chính truyền vào là finding Low/Very Low đã biết: không báo lại, trừ khi code đã đổi làm nó nặng lên (báo lại với mức mới).
+- Các mục `chờ xử lý` trong backlog (`backlog.md` hoặc `backlog/INDEX.md`) agent chính truyền vào là finding Low/Very Low đã biết: không báo lại, trừ khi code đã đổi làm nó nặng lên (báo lại với mức mới).
 
 ## Finding phải có căn cứ thật
 - Chỉ báo điều đã đọc thấy trong code/chạy được; không suy đoán, không bịa finding.

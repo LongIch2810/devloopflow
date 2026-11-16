@@ -17,7 +17,7 @@ Bước 0: đọc `../conventions/SKILL.md` (quy tắc ghi chép: không bịa, 
 ## Kết quả
 1. `.devloopflow/devloopflow.md`: cấu hình riêng cho quy trình devloopflow (lệnh đầy đủ, cách kiểm AC, cách viết test, chỗ rủi ro, bản đồ tài liệu nguồn). Phần giới thiệu chung (dự án làm gì, stack, cấu trúc, module) nằm ở `AGENTS.md`/`CLAUDE.md`; `devloopflow.md` chỉ trỏ tới, không chép lại.
 2. `AGENTS.md`: tạo CHỈ KHI chưa có. `CLAUDE.md`: tạo CHỈ KHI chưa có. Nội dung sinh từ kết quả khảo sát. File đã có thì chỉ đọc làm nguồn, KHÔNG sửa, KHÔNG ghi đè.
-3. Bộ khung `.devloopflow/` đầy đủ (xem mục "Bộ khung `.devloopflow/`" bên dưới): thư mục, `.gitignore`, `errors/INDEX.md`, `review/backlog.md`, `MEMORY.md`. Thiếu thứ nào tạo thứ đó; có rồi thì giữ nguyên.
+3. Bộ khung `.devloopflow/` đầy đủ (xem mục "Bộ khung `.devloopflow/`" bên dưới): thư mục, `.gitignore`, `errors/INDEX.md`, `review/backlog.md`, `MEMORY.md`, `memory/`. Thiếu thứ nào tạo thứ đó; có rồi thì giữ nguyên.
 
 ## Bộ khung `.devloopflow/` (init tạo đủ ngay từ đầu)
 Thiếu thứ nào tạo thứ đó; có rồi thì GIỮ NGUYÊN, không ghi đè, không xoá. Thư mục rỗng đặt file `.gitkeep` để git theo dõi được. Chạy lại init (cập nhật) chỉ bổ sung thứ còn thiếu.
@@ -25,7 +25,8 @@ Thiếu thứ nào tạo thứ đó; có rồi thì GIỮ NGUYÊN, không ghi đ
 .devloopflow/
 ├── devloopflow.md          # context + cấu hình dự án (bước 6; mẫu ../conventions/templates/devloopflow.md)
 ├── .gitignore              # chặn verify/*/evidence/ (mẫu ../conventions/templates/devloopflow-gitignore)
-├── MEMORY.md               # bộ nhớ kinh nghiệm do reflect ghi sau mỗi task (mẫu ../conventions/templates/MEMORY.md; chỉ tiêu đề và hướng dẫn)
+├── MEMORY.md               # BẢN ĐỒ kinh nghiệm do reflect và remember ghi (mẫu ../conventions/templates/MEMORY.md; chỉ tiêu đề, hướng dẫn và "Điểm vào dự án")
+├── memory/                 # mỗi bài học một file M-<n>.md, LOG.md, archive/ (.gitkeep; mẫu ../conventions/templates/memory-item.md, memory-log.md)
 ├── specs/                  # spec thiết kế, mỗi task 1 file (.gitkeep)
 ├── plans/
 │   ├── draft/  active/  completed/   # mỗi thư mục có .gitkeep
@@ -36,7 +37,7 @@ Thiếu thứ nào tạo thứ đó; có rồi thì GIỮ NGUYÊN, không ghi đ
 │   └── INDEX.md            # mẫu ../record-error/templates/INDEX.md
 ├── verify/                 # .gitkeep; evidence/ bên trong do ac-verifier tạo, bị .gitignore chặn
 └── review/
-    └── backlog.md          # mẫu ../conventions/templates/backlog.md (bảng rỗng)
+    └── backlog.md          # mẫu ../conventions/templates/backlog.md (bảng rỗng); khi phình sẽ được tách thành thư mục backlog/ (INDEX.md + B-<n>.md + archive/), xem ../conventions/SKILL.md
 ```
 - Tên thư mục lấy theo bộ khung trên; nếu `devloopflow.md` (mục "Thư mục làm việc devloopflow") ghi đường dẫn khác thì tạo theo đường dẫn đó.
 - Các file `.gitkeep` rỗng; `INDEX.md`, `backlog.md` và `MEMORY.md` chỉ có tiêu đề và hướng dẫn, chưa có mục nào.

@@ -13,6 +13,8 @@ Flow đầy đủ: khám phá → làm rõ → **spec (user duyệt spec)** → 
 | `status` | Xem task đang ở bước nào, đang chờ gì, và lệnh để làm tiếp (chỉ đọc, không sửa gì) | Chạy rời, bất kỳ lúc nào |
 | `resume` | Xem trạng thái rồi làm tiếp luôn task đang dở từ đúng chỗ dừng | Chạy rời, sau khi dừng giữa chừng |
 | `open-issues` | Liệt kê và đếm lỗi tồn đọng chưa giải quyết trong các sổ (backlog, FAIL mở, Critical/High/Medium còn mở); chỉ đọc | Chạy rời, bất kỳ lúc nào |
+| `doctor` | Kiểm môi trường: phiên bản plugin so với bản mới nhất, bộ khung `.devloopflow/`, sổ nào đang phình, giao thử subagent để biết có gọi và ghi được file không, Playwright MCP; chỉ báo, không tự sửa | Sau khi cài hoặc cập nhật, hoặc khi subagent báo không ghi được file |
+| `small-task` | Làm một thay đổi nhỏ, rõ, ít rủi ro với quy trình rút gọn (bỏ spec và `explorer`, plan một sub-task, review một vòng sửa) nhưng giữ chốt chặn lõi: bạn duyệt plan, test đỏ trước, kiểm AC có bằng chứng | Chạy rời thay cho `run` khi việc nhỏ |
 | `sync-docs` | Sau task: tự cập nhật `.devloopflow/devloopflow.md` (báo lại chỗ đã sửa), và tìm câu lỗi thời trong `AGENTS.md`, `CLAUDE.md`, README, `docs/`; đề xuất sửa kèm bằng chứng, chỉ ghi chỗ bạn duyệt | 10b |
 | `remember` | Dặn nhanh plugin một điều cần nhớ, không cần task: `/devloopflow:remember <điều cần nhớ>`; lời bạn lưu nguyên văn vào `.devloopflow/MEMORY.md` | Bất kỳ lúc nào |
 | `reflect` | Sau task: ghi kinh nghiệm (hay quên, đã học, ý của bạn, quy trình) vào `.devloopflow/MEMORY.md` để lần sau tiến bộ hơn. Nhận thêm ghi chú của bạn (điều bạn muốn plugin nhớ), kể cả không gắn task | 10c |
@@ -22,7 +24,7 @@ Flow đầy đủ: khám phá → làm rõ → **spec (user duyệt spec)** → 
 | `tdd-task` | Làm một sub-task, hoặc fix lỗi/finding, bằng TDD kỷ luật superpowers: không code production khi chưa có test đỏ (Red → Xác minh Red → Green → Xác minh Green → Refactor); có bug thì viết test tái hiện đỏ trước | 6 (và 8, 9 khi fix finding) |
 | `review-code` | Review độc lập, tối đa 5 vòng sửa (vòng 4-5 leo thang model) | 8 |
 | `verify-ac` | Nghiệm thu từng AC bằng chứng cứ thật | 9 |
-| `fix-verify` | Sửa các FAIL còn mở của `verify-ac` (đọc `fails.md`, giao `tdd` một lần, ghi `errors/`); tùy chọn kiểm lại một lần | 9 (khi có FAIL) |
+| `fix-verify` | Sửa các FAIL còn mở của `verify-ac` (đọc `fails.md`, giao `tdd` một lần, ghi `errors/`); rồi tự kiểm lại một lần (bỏ bằng `không kiểm lại`) | 9 (khi có FAIL) |
 | `fix-backlog` | Xử lý các lỗi nhẹ (Low, Very Low) trong `.devloopflow/review/backlog.md`: giao `tdd` một lần, ghi `errors/`, cập nhật trạng thái | Chạy rời, sau khi đóng task |
 | `record-error` | Ghi lỗi đã sửa vào `.devloopflow/errors/` | 8, 9, 10 |
 | `conventions` | (nền tảng) quy tắc ghi chép, thư mục, .devloopflow/errors/, cách giao subagent | mọi bước |
@@ -99,6 +101,7 @@ Dự án đổi nhiều (thêm module, đổi lệnh test) thì chạy lại `/d
 ```
 /devloopflow:run Thêm chức năng đăng nhập bằng email, khoá tài khoản sau 5 lần sai
 ```
+Thay đổi NHỎ, rõ (không quá 2 file nguồn, không đổi API công khai, dữ liệu, quyền, bảo mật hay dependency, không quá 3 AC): dùng lệnh riêng `/devloopflow:small-task <mô tả>`, ví dụ `/devloopflow:small-task đổi thông báo lỗi đăng nhập`, thay vì `run`. Nó bỏ spec và bước giao `explorer`, plan chỉ một sub-task và ghi "Không áp dụng" ở các mục thiết kế, dữ liệu, API, rủi ro, review chỉ một vòng sửa. Các chốt chặn lõi vẫn giữ: bạn vẫn phải duyệt plan, test đỏ trước khi code, kiểm AC có bằng chứng. Plugin không tự chuyển việc sang `small-task`, và sẽ dừng hỏi bạn nếu việc hoá ra lớn hơn (khi đó dùng `run`).
 `run` đi qua các bước dưới đây. Cột bên phải là việc **bạn** phải làm. Ở những chỗ ghi "dừng", plugin không tự đi tiếp.
 
 | Bước | Plugin làm gì | Bạn làm gì |
@@ -112,7 +115,7 @@ Dự án đổi nhiều (thêm module, đổi lệnh test) thì chạy lại `/d
 | 7. Kiểm tra | Chạy lint, typecheck, test, build | Không cần làm gì |
 | 8. Review | `code-reviewer` đọc độc lập; lỗi Critical/High/Medium bị sửa lại bằng TDD (Critical sửa trước và báo bạn ngay), tối đa 5 vòng; Low/Very Low ghi thẳng vào backlog kèm phạm vi ảnh hưởng khi sửa | Quyết khi plugin dừng ở vòng sửa 3 hoặc hết 5 vòng |
 | 9. Kiểm AC | `ac-verifier` chạy app thật, đối chiếu từng AC với plan, spec và tài liệu dự án | Khi báo FAIL: xem phần "Khi kiểm AC báo FAIL" bên dưới |
-| 10. Đóng task | Cập nhật tài liệu, ghi kinh nghiệm, đóng task; lỗi nhẹ (Low, Very Low) đã nằm sẵn trong backlog | Duyệt sửa tài liệu; xử lý lỗi nhẹ sau bằng `fix-backlog` |
+| 10. Đóng task | Cập nhật tài liệu, ghi kinh nghiệm, đóng task, rồi in tóm tắt `git status` (chỉ đọc) để bạn tự commit; lỗi nhẹ (Low, Very Low) đã nằm sẵn trong backlog | Duyệt sửa tài liệu; xử lý lỗi nhẹ sau bằng `fix-backlog` |
 | 10b. Cập nhật tài liệu | Tự cập nhật `devloopflow.md` rồi báo lại; soát `AGENTS.md`, `CLAUDE.md`, README, `docs/` xem câu nào bị task làm lỗi thời, đề xuất sửa kèm bằng chứng | **Duyệt hoặc từ chối từng chỗ của tài liệu dự án.** Chưa duyệt thì không sửa các file đó. `devloopflow.md` đã được sửa, bạn bảo hoàn lại nếu sai |
 | 10c. Ghi kinh nghiệm | Hỏi bạn có điều gì muốn plugin nhớ không, ghi bài học của task vào `.devloopflow/MEMORY.md`, rồi chuyển task sang `completed` | Nói điều bạn muốn nhớ (hoặc "không"); xem các mục vừa ghi, bảo bỏ hoặc sửa nếu sai ý |
 
@@ -165,7 +168,7 @@ Kiểm AC chạy **một lần**. Có FAIL thì plugin dừng; **mọi AC phải
    ```
    /devloopflow:fix-verify 20260315-dang-nhap-email
    ```
-   Thêm `V1-1 V1-2` để chỉ chọn một số FAIL. Nó giao `tdd` sửa **một lần** (test tái hiện trước), chưa tự kiểm lại; bạn chạy `verify-ac ... lại` sau đó. FAIL thuộc loại "Lệch tài liệu" hoặc "Spec" thì nó không tự sửa mà hỏi bạn.
+   Thêm `V1-1 V1-2` để chỉ chọn một số FAIL. Nó giao `tdd` sửa **một lần** (test tái hiện trước), rồi **tự chạy lại `verify-ac` đúng một lần** cho các FAIL vừa sửa. Mọi AC PASS thì chạy `/devloopflow:resume <id>` để đóng task; còn FAIL thì dừng và báo bạn. Muốn chỉ sửa rồi dừng thì thêm `không kiểm lại`. FAIL thuộc loại "Lệch tài liệu" hoặc "Spec" thì nó không tự sửa mà hỏi bạn.
 
 Xong thì `/devloopflow:resume <id>` để đi tiếp sang bước 10.
 
@@ -189,6 +192,8 @@ Không cần chạy cả `run`. Mỗi skill dùng riêng được:
 | `/devloopflow:status [id]` | Chỉ xem task đang ở bước nào và cần làm gì tiếp |
 | `/devloopflow:resume [id]` | Xem rồi làm tiếp luôn task đang dở |
 | `/devloopflow:open-issues [backlog\|verify\|review\|id]` | Biết còn bao nhiêu lỗi tồn đọng và nằm ở sổ nào |
+| `/devloopflow:doctor [nhanh]` | Kiểm môi trường và phiên bản; `nhanh` bỏ bước giao thử subagent |
+| `/devloopflow:small-task <mô tả>` | Làm việc nhỏ với quy trình rút gọn (không dùng cho việc đụng API, dữ liệu, quyền, bảo mật) |
 | `/devloopflow:sync-docs [id]` | Cập nhật tài liệu liên quan sau khi task xong (bạn duyệt từng chỗ) |
 | `/devloopflow:remember <điều cần nhớ>` | Dặn nhanh plugin một điều (ví dụ `luôn hỏi tôi trước khi đổi schema DB`), ghi vào `MEMORY.md` |
 | `/devloopflow:reflect [id] [ghi chú]` | Ghi kinh nghiệm của task, và điều bạn muốn plugin nhớ (ví dụ `lần sau luôn hỏi tôi trước khi đổi schema`), vào `MEMORY.md` |
@@ -216,8 +221,9 @@ Mọi thứ nằm trong `.devloopflow/`:
 ├── tasks/                # active/ và completed/, mỗi task một file
 ├── errors/               # sổ lỗi đã sửa (INDEX.md + mỗi lỗi một file)
 ├── verify/<id>/          # report-<n>.md, fails.md (được commit); evidence/ (bị .gitignore chặn)
-├── review/backlog.md     # lỗi nhẹ để xử lý sau
-└── MEMORY.md             # bộ nhớ cho agent đọc: bảng Chỉ mục + khối Chi tiết (do reflect và remember ghi); planner, tdd, code-reviewer đọc ở các task sau
+├── review/backlog.md     # lỗi nhẹ để xử lý sau; quá 30 mục thì tự tách thành thư mục backlog/ (INDEX.md + B-<n>.md + archive/)
+├── MEMORY.md             # bản đồ kinh nghiệm cho agent đọc (một dòng một bài học, gom theo vùng)
+└── memory/               # chi tiết: mỗi bài học một file M-<n>.md, LOG.md, archive/; planner, tdd, code-reviewer chỉ mở file khớp việc đang làm
 ```
 Thư mục `evidence/` chứa log và ảnh chụp thô nên không bao giờ lên git. Các file còn lại nên commit để cả nhóm dùng chung.
 
@@ -246,3 +252,8 @@ Không bịa, không tóm tắt khi ghi file, mọi fact có nguồn; không vi�
 ## Ghi nguồn
 
 Kỷ luật TDD (`skills/tdd-task/`) và quy tắc viết test (`references/writing-good-tests.md`) chuyển thể sang tiếng Việt từ skill `test-driven-development` của [obra/superpowers](https://github.com/obra/superpowers) (giấy phép MIT, Copyright (c) 2025 Jesse Vincent).
+
+## Phát hành (cho người bảo trì)
+
+- `python scripts/check-docs.py`: kiểm version ba file giống nhau, frontmatter của mọi `SKILL.md`, mọi đường dẫn tương đối trong tài liệu có file thật, mô tả plugin khớp danh sách skill. Lỗi thì thoát mã 1.
+- `scripts/release.sh <x.y.z> "<mô tả ngắn>" [--notes-file <file>] [--dry-run]`: chạy kiểm tài liệu, nâng version ở ba file, commit, push, tag, tạo GitHub Release. `--dry-run` chỉ kiểm và in ghi chú release.
