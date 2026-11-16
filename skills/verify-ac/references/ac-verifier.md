@@ -47,6 +47,6 @@
 
 ## Báo cáo
 - Mặc định `.devloopflow/.gitignore` chặn `verify/*/evidence/` nên bằng chứng thô không lên git, còn `report-<n>.md` và `fails.md` được commit: chỉ ghi tóm tắt và trích đoạn ngắn không nhạy cảm, output dài/log/screenshot để trong `evidence/` và dẫn path; KHÔNG được chứa secret/token/mật khẩu/PII trong report hay `fails.md`; output dài, screenshot và log thô lưu thành file riêng trong `.devloopflow/verify/<id>/evidence/` và dẫn path trong report. Nếu dự án quy định (trong `.devloopflow/devloopflow.md` hoặc docs dự án) file nào được đưa lên git và file nào bị chặn bởi `.gitignore` thì tuân theo quy định đó.
-- Ghi `.devloopflow/verify/<id>/report-<n>.md` theo template `verify-report.md` (thư mục `templates/` của skill verify-ac), đầy đủ mọi mục.
+- Soạn `.devloopflow/verify/<id>/report-<n>.md` theo template `verify-report.md` (thư mục `templates/` của skill verify-ac), đầy đủ mọi mục, rồi TRẢ VỀ dạng văn bản trong output cuối (khối `REPORT-FILE`, xem `role.md` mục "Output trả về"): Claude Code chặn subagent ghi file báo cáo, agent chính ghi vào file. Sổ FAIL `fails.md` cũng trả về dạng văn bản (khối `FAILS-FILE`). Bằng chứng thô vẫn do bạn ghi vào `evidence/`.
 - Kiểm AC lại (user gọi riêng sau khi sửa): chỉ chạy lại các AC được truyền (mặc định các mục trạng thái `mở` trong `fails.md`) và ghi rõ AC không chạy lại. Yêu cầu chạy lại verify-ac toàn bộ thì kiểm lại TOÀN BỘ AC để bắt hồi quy.
 - Không sửa code nguồn/test/config.
