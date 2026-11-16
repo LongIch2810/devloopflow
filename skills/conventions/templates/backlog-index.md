@@ -4,6 +4,7 @@
 - Cập nhật lần cuối: <YYYY-MM-DD>
 - Id `B-<n>` tăng dần trong toàn dự án, không dùng lại. Id mới = số lớn nhất trong `backlog/` và `backlog/archive/` + 1.
 - Phạm vi: Hẹp | Vừa | Rộng (mức ảnh hưởng khi sửa, theo reviewer).
+- Trạng thái trong bảng này chỉ có `chờ xử lý` hoặc `sửa một phần` (mục `đã sửa` và `bỏ` đã chuyển sang `archive/`). Ô PHẢI đúng một giá trị, không ghi thêm chữ. Đếm tồn đọng: số dòng dữ liệu của bảng theo ô Trạng thái, không đếm cụm chữ trong file.
 
-| Id | Mức | Task nguồn | File:dòng | Tóm tắt (một dòng) | Phạm vi | Ngày ghi | Chi tiết |
-|---|---|---|---|---|---|---|---|
+| Id | Mức | Task nguồn | File:dòng | Tóm tắt (một dòng) | Phạm vi | Ngày ghi | Trạng thái | Chi tiết |
+|---|---|---|---|---|---|---|---|---|

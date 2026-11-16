@@ -13,7 +13,7 @@ Skill này CHỈ ĐỌC: không sửa, không tạo, không xoá file nào, khô
 ## Ba sổ được đọc
 | Nhóm | File | Tính là tồn đọng khi | Xử lý bằng |
 |---|---|---|---|
-| backlog | `.devloopflow/review/backlog/INDEX.md` nếu có (chỉ đọc bảng mục lục, không mở từng `B-<n>.md`; mọi dòng là `chờ xử lý`), không thì bảng "Tổng hợp" của `.devloopflow/review/backlog.md` | Trạng thái `chờ xử lý` | `/devloopflow:fix-backlog` |
+| backlog | `.devloopflow/review/backlog/INDEX.md` nếu có (chỉ đọc bảng mục lục, không mở từng `B-<n>.md`; mọi dòng là tồn đọng), không thì bảng "Tổng hợp" của `.devloopflow/review/backlog.md` | Ô trạng thái của dòng dữ liệu là `chờ xử lý` hoặc `sửa một phần` | `/devloopflow:fix-backlog` |
 | verify | `.devloopflow/verify/*/fails.md`, bảng "Tổng hợp" của từng task | Trạng thái `mở` (không tính `đã PASS` và `huỷ do đổi plan/spec`) | `/devloopflow:fix-verify <id>` rồi `/devloopflow:verify-ac <id> lại` |
 | review | `.devloopflow/tasks/active/*.md`, mục "Lịch sử review" | Finding Critical/High/Medium của vòng review gần nhất chưa được ghi là đã sửa đúng | `/devloopflow:resume <id>` |
 
@@ -21,7 +21,7 @@ Nhóm `review` suy ra từ lịch sử trong task file nên kém chắc chắn h
 
 ## Cách làm
 1. Chọn nhóm theo `$ARGUMENTS`. Có `<id task>` thì chỉ đọc `verify/<id>/fails.md` và task `<id>` trong `tasks/active/` (và mục backlog có "Task nguồn" là id đó).
-2. Đọc từng sổ trong nhóm, đếm đúng theo cột "Tính là tồn đọng khi". Không đoán trạng thái từ chữ ngoài cột trạng thái.
+2. Đọc từng sổ trong nhóm, đếm đúng theo cột "Tính là tồn đọng khi". Không đoán trạng thái từ chữ ngoài cột trạng thái. Với backlog: Cách đếm (BẮT BUỘC, mọi skill đếm backlog): chỉ đếm theo Ô TRẠNG THÁI của từng DÒNG DỮ LIỆU trong bảng "Tổng hợp" (dòng bắt đầu bằng `| B-<n> |`, bỏ dòng tiêu đề và dòng `|---|`): lấy ô cuối, cắt khoảng trắng, so khớp NGUYÊN ô với giá trị trạng thái. TUYỆT ĐỐI không đếm số dòng hay số lần xuất hiện của cụm "chờ xử lý" trong file: cụm đó còn nằm ở tiêu đề, chú thích, khối "Chi tiết" và "Lịch sử trạng thái" nên sẽ đếm dư. Tự kiểm: số dòng bảng = chờ xử lý + sửa một phần + đã sửa + bỏ; không khớp thì có ô trạng thái sai giá trị, liệt kê id của dòng đó thay vì đoán, và số báo cho user phải bằng đúng số mục liệt kê; không bao giờ đếm bằng cách tìm cụm chữ trong cả file.
 3. In kết quả theo mẫu dưới.
 
 ## Mẫu kết quả
@@ -45,5 +45,5 @@ Làm tiếp: <lệnh cụ thể cho nhóm có nhiều nhất, hoặc "Không có
 ## Bất biến
 - Chỉ đọc. Không tự sửa lỗi, không đổi trạng thái, không gọi `fix-backlog` hay `fix-verify` thay user.
 - Không tính hai lần: một lỗi chỉ nằm ở một nhóm.
-- Không bịa số liệu; số đếm phải khớp danh sách in ra.
+- Không bịa số liệu; số đếm phải khớp danh sách in ra. Đếm theo ô trạng thái của từng dòng dữ liệu, không đếm số lần xuất hiện của một cụm chữ trong file (cụm "chờ xử lý" còn nằm ở tiêu đề, chú thích và lịch sử).
 - Không đụng git.

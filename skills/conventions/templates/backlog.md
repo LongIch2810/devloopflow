@@ -10,7 +10,8 @@
 | B-1 | Low | <task id> | <path>:<dòng> | <một dòng> | Hẹp | <YYYY-MM-DD> | chờ xử lý |
 
 - Phạm vi: Hẹp | Vừa | Rộng (mức ảnh hưởng khi sửa, theo reviewer).
-- Trạng thái: `chờ xử lý` | `đã sửa` | `bỏ` (finding sai, hoặc không còn áp dụng vì code đã đổi; ghi lý do trong lịch sử)
+- Trạng thái (ô PHẢI đúng MỘT trong bốn giá trị, không ghi thêm chữ vào ô; chi tiết như phần còn lại ghi ở "Lịch sử trạng thái" của mục): `chờ xử lý` | `sửa một phần` (đã sửa một phần, phần còn lại ghi ở lịch sử; vẫn tính là tồn đọng) | `đã sửa` | `bỏ` (finding sai, hoặc không còn áp dụng vì code đã đổi; ghi lý do trong lịch sử)
+- Tồn đọng = trạng thái `chờ xử lý` hoặc `sửa một phần`. Cách đếm (BẮT BUỘC, mọi skill đếm backlog): chỉ đếm theo Ô TRẠNG THÁI của từng DÒNG DỮ LIỆU trong bảng "Tổng hợp" (dòng bắt đầu bằng `| B-<n> |`, bỏ dòng tiêu đề và dòng `|---|`): lấy ô cuối, cắt khoảng trắng, so khớp NGUYÊN ô với giá trị trạng thái. TUYỆT ĐỐI không đếm số dòng hay số lần xuất hiện của cụm "chờ xử lý" trong file: cụm đó còn nằm ở tiêu đề, chú thích, khối "Chi tiết" và "Lịch sử trạng thái" nên sẽ đếm dư. Tự kiểm: số dòng bảng = chờ xử lý + sửa một phần + đã sửa + bỏ; không khớp thì có ô trạng thái sai giá trị, liệt kê id của dòng đó thay vì đoán, và số báo cho user phải bằng đúng số mục liệt kê.
 
 ## Chi tiết
 
@@ -22,5 +23,5 @@
 - Test tái hiện đề xuất (nguyên văn của reviewer): <tên test> | input: <...> | kết quả mong đợi: <...>
 - Phạm vi ảnh hưởng khi sửa (nguyên văn của reviewer): sẽ phải đổi: ... | nơi gọi/nơi dùng: ... | test có thể bị ảnh hưởng và test cần chạy lại: ... | lan sang module khác: có/không | mức: Hẹp | Vừa | Rộng
 - Ngày ghi: <YYYY-MM-DD>
-- Trạng thái: chờ xử lý | đã sửa | bỏ
+- Trạng thái: chờ xử lý | sửa một phần | đã sửa | bỏ
 - Lịch sử trạng thái (chỉ thêm): <ngày> — <trạng thái> — <task hoặc lần xử lý> — <file `.devloopflow/errors/` nếu đã sửa; lý do nếu bỏ>

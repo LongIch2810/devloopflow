@@ -20,7 +20,7 @@ Bước 0: đọc `../conventions/SKILL.md` và `.devloopflow/devloopflow.md` (n
 4. **Sổ có phình quá ngưỡng không** (chỉ đếm, không dọn):
    - `MEMORY.md` (bản đồ): quá khoảng 60 dòng, hoặc một vùng quá 10 dòng.
    - `errors/INDEX.md`: quá khoảng 100 dòng (xem "Giữ INDEX gọn" trong `../record-error/SKILL.md`).
-   - Backlog lỗi nhẹ: số mục `chờ xử lý`, báo để user biết (xử lý bằng `/devloopflow:fix-backlog`). Còn là `review/backlog.md` mà quá 30 mục hoặc khoảng 300 dòng thì báo "sẽ tự tách thành thư mục `backlog/` ở lần ghi kế tiếp" (xem "Backlog lỗi nhẹ" trong `../conventions/SKILL.md`); đã là thư mục thì báo số mục ở `INDEX.md` và `archive/`.
+   - Backlog lỗi nhẹ: số mục tồn đọng (`chờ xử lý` hoặc `sửa một phần`), báo để user biết (xử lý bằng `/devloopflow:fix-backlog`). Cách đếm (BẮT BUỘC, mọi skill đếm backlog): chỉ đếm theo Ô TRẠNG THÁI của từng DÒNG DỮ LIỆU trong bảng "Tổng hợp" (dòng bắt đầu bằng `| B-<n> |`, bỏ dòng tiêu đề và dòng `|---|`): lấy ô cuối, cắt khoảng trắng, so khớp NGUYÊN ô với giá trị trạng thái. TUYỆT ĐỐI không đếm số dòng hay số lần xuất hiện của cụm "chờ xử lý" trong file: cụm đó còn nằm ở tiêu đề, chú thích, khối "Chi tiết" và "Lịch sử trạng thái" nên sẽ đếm dư. Tự kiểm: số dòng bảng = chờ xử lý + sửa một phần + đã sửa + bỏ; không khớp thì có ô trạng thái sai giá trị, liệt kê id của dòng đó thay vì đoán, và số báo cho user phải bằng đúng số mục liệt kê. Ghi cả tổng số mục và số mục theo từng trạng thái; ô trạng thái sai giá trị thì liệt kê id. Còn là `review/backlog.md` mà quá 30 mục hoặc khoảng 300 dòng thì báo "sẽ tự tách thành thư mục `backlog/` ở lần ghi kế tiếp" (xem "Backlog lỗi nhẹ" trong `../conventions/SKILL.md`); đã là thư mục thì báo số mục ở `INDEX.md` và `archive/`.
 5. **Subagent gọi được và ghi được file không** (bỏ qua khi `nhanh`). Đây là chỗ hay hỏng nhất khi `verify-ac` chạy:
    - Giao MỘT subagent rẻ theo `../conventions/references/nen-tang.md` (Claude Code: `subagent_type: "general-purpose"`, `model: "haiku"`; Codex: `spawn_agent` với `fork_turns: "none"`, `model: "gpt-6-luna"`, `reasoning_effort: "medium"`), nhiệm vụ: ghi file `<đường dẫn tuyệt đối>/.devloopflow/verify/.doctor/probe.md` với nội dung đúng một dòng `ok <thời điểm>` bằng công cụ ghi file (không dùng redirect của shell), đọc lại file, trả đúng nội dung vừa đọc và lỗi nguyên văn nếu có.
    - Agent chính tự mở file đó xác nhận có thật và nội dung khớp (không tin report), rồi xoá file `probe.md` và thư mục `.doctor` (chỉ hai thứ này).
@@ -34,7 +34,7 @@ devloopflow doctor — <ngày>
 Phiên bản: đang chạy <x.y.z>, mới nhất <a.b.c>  → <OK | cần cập nhật: lệnh>
 Bộ khung .devloopflow/: <đủ | thiếu: ...>
 Định dạng cũ: <không có | MEMORY.md cần chuyển>
-Sổ: MEMORY <n> dòng (vùng lớn nhất <m> dòng) · errors/INDEX <n> dòng · backlog chờ xử lý <n>  → <OK | cảnh báo: ...>
+Sổ: MEMORY <n> dòng (vùng lớn nhất <m> dòng) · errors/INDEX <n> dòng · backlog tồn đọng <n> (chờ xử lý <a> · sửa một phần <b>; tổng <t> mục)  → <OK | cảnh báo: ...>
 Subagent: <gọi được | LỖI: <nguyên văn>> · ghi file: <được | LỖI: <nguyên văn>> · model <tên>: <hợp lệ | không>
 Playwright MCP: <có | không>
 Lệnh dự án: <đủ | thiếu: ...>

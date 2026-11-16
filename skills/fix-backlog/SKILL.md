@@ -6,12 +6,12 @@ argument-hint: "[B-1 B-3 ... | tất cả]"
 
 # fix-backlog
 
-Input: `$ARGUMENTS`: danh sách id mục backlog (`B-<n>`) hoặc `tất cả`. Không truyền gì thì liệt kê mục `chờ xử lý` (id, mức, `file:dòng`, tóm tắt) và hỏi user chọn mục nào, MỘT lượt. Không tự sửa cả backlog khi user chưa chọn.
+Input: `$ARGUMENTS`: danh sách id mục backlog (`B-<n>`) hoặc `tất cả`. Không truyền gì thì liệt kê mục tồn đọng (`chờ xử lý` hoặc `sửa một phần`, đếm theo ô trạng thái như "Trạng thái và cách đếm tồn đọng" trong `../conventions/SKILL.md`; id, mức, `file:dòng`, tóm tắt) và hỏi user chọn mục nào, MỘT lượt. Không tự sửa cả backlog khi user chưa chọn.
 
 Bước 0: đọc `../conventions/SKILL.md` (quy tắc ghi chép, "Không tuyên bố khi chưa kiểm chứng") và `.devloopflow/devloopflow.md` (nếu có: lệnh test/lint/typecheck/build). Agent chính KHÔNG tự viết code production; việc sửa do subagent `tdd` làm.
 
 ## Điều kiện
-- Có `.devloopflow/review/backlog.md` (đã chuyển sang thư mục thì `backlog/INDEX.md`) (mẫu `../conventions/templates/backlog.md`, `backlog-index.md`, `backlog-item.md`; quy tắc tách thư mục: mục "Backlog lỗi nhẹ" của `../conventions/SKILL.md`) và ít nhất một mục `chờ xử lý`. Không có thì báo user và dừng.
+- Có `.devloopflow/review/backlog.md` (đã chuyển sang thư mục thì `backlog/INDEX.md`) (mẫu `../conventions/templates/backlog.md`, `backlog-index.md`, `backlog-item.md`; quy tắc tách thư mục: mục "Backlog lỗi nhẹ" của `../conventions/SKILL.md`) và ít nhất một mục tồn đọng (`chờ xử lý` hoặc `sửa một phần`). Không có thì báo user và dừng.
 - Skill này chạy rời, không thuộc flow `run`, không cần task file và không đổi plan hay AC.
 
 ## Các bước
@@ -32,7 +32,7 @@ Bước 0: đọc `../conventions/SKILL.md` (quy tắc ghi chép, "Không tuyên
      - Finding về tài liệu: ghi "không áp dụng" cho test tái hiện và nêu lệnh kiểm thay thế.
      - Không sửa, xoá, skip test cũ để cho pass.
 4. **Agent chính kiểm** (không tin report): theo mục "Agent chính kiểm sau mỗi sub-task" trong `../tdd-task/SKILL.md`; tự chạy lại test và TOÀN BỘ test dự án, lint, typecheck, build (bước 7 của `run`); đọc test theo `writing-good-tests.md`. Thiếu thì gửi lại `tdd`.
-5. **Ghi `errors/`** bằng `../record-error/SKILL.md` cho từng mục đã sửa. Rồi cập nhật backlog: trạng thái `đã sửa`, thêm dòng lịch sử (ngày, file đã sửa, tên test hoặc "không đổi hành vi + test bảo vệ", path file `errors/`); cập nhật bảng "Tổng hợp" của `backlog.md`, hoặc nếu đã tách thư mục thì cập nhật file `B-<n>.md`, chuyển file sang `backlog/archive/` và bỏ dòng khỏi `INDEX.md`. Kiểm ngưỡng tách thư mục sau khi cập nhật (xem `../conventions/SKILL.md`). Chỉ đổi `đã sửa` khi đã có bằng chứng test và build xanh.
+5. **Ghi `errors/`** bằng `../record-error/SKILL.md` cho từng mục đã sửa. Rồi cập nhật backlog: trạng thái `đã sửa` (chỉ khi sửa HẾT; sửa được một phần thì `sửa một phần` và ghi phần còn lại ở lịch sử, không ghi chữ thêm vào ô trạng thái), thêm dòng lịch sử (ngày, file đã sửa, tên test hoặc "không đổi hành vi + test bảo vệ", path file `errors/`); cập nhật bảng "Tổng hợp" của `backlog.md`, hoặc nếu đã tách thư mục thì cập nhật file `B-<n>.md`, chuyển file sang `backlog/archive/` và bỏ dòng khỏi `INDEX.md`. Kiểm ngưỡng tách thư mục sau khi cập nhật (xem `../conventions/SKILL.md`). Chỉ đổi `đã sửa` khi đã có bằng chứng test và build xanh.
 6. **Báo user trong phiên**: mục nào đã sửa (kèm output test/build), mục nào đã bỏ vì không còn áp dụng, mục nào chưa sửa và vì sao, và nhắc: bản sửa chưa qua `code-reviewer` hay `verify-ac`; nếu mục chạm hành vi mà bạn cần chắc thì chạy lại `/devloopflow:verify-ac` cho task liên quan.
 
 ## DỪNG (báo user, không tự quyết)
