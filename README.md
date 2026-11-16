@@ -79,6 +79,8 @@ codex plugin add devloopflow@devloopflow-dev
 ```
 Lệnh đầu làm mới bản marketplace lấy từ Git, lệnh hai cài lại plugin từ bản mới. Mở phiên Codex mới sau khi cập nhật. Codex chưa có lệnh `plugin update` riêng; muốn gỡ sạch rồi cài lại thì chạy `codex plugin remove devloopflow@devloopflow-dev` trước.
 
+Sau khi cập nhật, chạy `/devloopflow:doctor` để xác nhận đang ở đúng phiên bản và môi trường chạy được (kể cả việc giao thử subagent). Plugin cài từ marketplace nhận bản mới theo số version, nên một thay đổi chưa nâng version sẽ chưa tới máy bạn.
+
 ## Cách dùng
 
 Ví dụ lệnh bên dưới viết theo Claude Code (`/devloopflow:<skill>`). Trên Codex gọi skill theo cách Codex gọi skill của plugin.
@@ -114,7 +116,7 @@ Thay đổi NHỎ, rõ (không quá 2 file nguồn, không đổi API công khai
 | 6. TDD | `tdd` làm từng sub-task: viết test đỏ trước, rồi mới code | Chỉ can thiệp khi plugin dừng và hỏi |
 | 7. Kiểm tra | Chạy lint, typecheck, test, build | Không cần làm gì |
 | 8. Review | `code-reviewer` đọc độc lập; lỗi Critical/High/Medium bị sửa lại bằng TDD (Critical sửa trước và báo bạn ngay), tối đa 5 vòng; Low/Very Low ghi thẳng vào backlog kèm phạm vi ảnh hưởng khi sửa | Quyết khi plugin dừng ở vòng sửa 3 hoặc hết 5 vòng |
-| 9. Kiểm AC | `ac-verifier` chạy app thật, đối chiếu từng AC với plan, spec và tài liệu dự án | Khi báo FAIL: xem phần "Khi kiểm AC báo FAIL" bên dưới |
+| 9. Kiểm AC | `ac-verifier` chạy app thật, đối chiếu từng AC với plan, spec và tài liệu dự án; ghi bằng chứng thô vào `evidence/`, còn `report-<n>.md` và `fails.md` do agent chính ghi từ output của nó (Claude Code không cho subagent ghi file báo cáo) | Khi báo FAIL: xem phần "Khi kiểm AC báo FAIL" bên dưới |
 | 10. Đóng task | Cập nhật tài liệu, ghi kinh nghiệm, đóng task, rồi in tóm tắt `git status` (chỉ đọc) để bạn tự commit; lỗi nhẹ (Low, Very Low) đã nằm sẵn trong backlog | Duyệt sửa tài liệu; xử lý lỗi nhẹ sau bằng `fix-backlog` |
 | 10b. Cập nhật tài liệu | Tự cập nhật `devloopflow.md` rồi báo lại; soát `AGENTS.md`, `CLAUDE.md`, README, `docs/` xem câu nào bị task làm lỗi thời, đề xuất sửa kèm bằng chứng | **Duyệt hoặc từ chối từng chỗ của tài liệu dự án.** Chưa duyệt thì không sửa các file đó. `devloopflow.md` đã được sửa, bạn bảo hoàn lại nếu sai |
 | 10c. Ghi kinh nghiệm | Hỏi bạn có điều gì muốn plugin nhớ không, ghi bài học của task vào `.devloopflow/MEMORY.md`, rồi chuyển task sang `completed` | Nói điều bạn muốn nhớ (hoặc "không"); xem các mục vừa ghi, bảo bỏ hoặc sửa nếu sai ý |
@@ -158,7 +160,7 @@ Bỏ trống id thì dùng task đang dở duy nhất, hoặc hỏi bạn chọn
 
 ### 5. Khi kiểm AC báo FAIL
 
-Kiểm AC chạy **một lần**. Có FAIL thì plugin dừng; **mọi AC phải PASS mới đóng được task**. Mọi FAIL được lưu trong `.devloopflow/verify/<id>/fails.md`. Bạn có hai cách:
+Kiểm AC chạy **một lần**. Có FAIL thì plugin dừng; **mọi AC phải PASS mới đóng được task**. Mọi FAIL được lưu trong `.devloopflow/verify/<id>/fails.md` (do `ac-verifier` soạn, agent chính ghi vào file). Bạn có hai cách:
 1. **Tự sửa**, rồi chạy lại riêng việc kiểm AC:
    ```
    /devloopflow:verify-ac 20260315-dang-nhap-email lại
@@ -252,6 +254,11 @@ Không bịa, không tóm tắt khi ghi file, mọi fact có nguồn; không vi�
 ## Ghi nguồn
 
 Kỷ luật TDD (`skills/tdd-task/`) và quy tắc viết test (`references/writing-good-tests.md`) chuyển thể sang tiếng Việt từ skill `test-driven-development` của [obra/superpowers](https://github.com/obra/superpowers) (giấy phép MIT, Copyright (c) 2025 Jesse Vincent).
+
+## Khi subagent báo không ghi được file
+
+- Claude Code chặn subagent ghi file báo cáo (lỗi `Subagents should return findings as text, not write report files`). Từ v0.3.10, `verify-ac` đã xử lý: `ac-verifier` trả `report-<n>.md` và `fails.md` dạng văn bản, agent chính ghi vào file. Không cần cấp thêm quyền.
+- Thấy lỗi ghi file khác thì chạy `/devloopflow:doctor` (giao thử subagent ghi file, in lỗi nguyên văn và cách khắc phục), và kiểm phiên bản plugin đã là bản mới nhất chưa.
 
 ## Phát hành (cho người bảo trì)
 
