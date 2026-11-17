@@ -10,7 +10,7 @@ Dành cho thay đổi nhỏ, rõ, ít rủi ro, để không phải qua toàn b�
 
 Cách giao subagent giống `run` (xem `../run/SKILL.md` và `../conventions/references/nen-tang.md`):
 - Codex: `spawn_agent` với `fork_turns: "none"`, `reasoning_effort: "high"`; `planner`, `code-reviewer`, `ac-verifier` → `model: "gpt-6.1-sol"`; `tdd` → `model: "gpt-6.1-terra"`.
-- Claude Code: Agent tool với `subagent_type: "general-purpose"` và LUÔN truyền `model`: `planner` → `opus`; `code-reviewer`, `ac-verifier`, `tdd` → `sonnet`.
+- Claude Code: Agent tool với `subagent_type: "general-purpose"` và LUÔN truyền `model`: `planner` → `opus` kèm `effort: "high"`; `code-reviewer`, `ac-verifier`, `tdd` → `sonnet`.
 
 Input: `$ARGUMENTS`.
 - Trùng id (dạng `YYYYMMDD-<slug>`) có trong `.devloopflow/tasks/active/` với `mode: nhỏ` → tiếp tục từ "Bước hiện tại" của task (xem `../resume/SKILL.md`).

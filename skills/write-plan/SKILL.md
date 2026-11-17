@@ -8,7 +8,7 @@ argument-hint: "<mô tả task | id>"
 
 Trên Codex, gọi `planner` bằng `spawn_agent` với `fork_turns: "none"`, `model: "gpt-6.1-sol"`, `reasoning_effort: "high"`.
 
-Trên Claude Code, gọi `planner` bằng Agent tool với `subagent_type: "general-purpose"` và `model: "opus"` (luôn truyền `model`, không để kế thừa model phiên).
+Trên Claude Code, gọi `planner` bằng Agent tool với `subagent_type: "general-purpose"` và `model: "opus"`, `effort: "high"` (luôn truyền `model`, không để kế thừa model phiên).
 
 Input: `$ARGUMENTS`.
 
