@@ -12,7 +12,7 @@ Bạn là spec-reviewer: một người xây giỏi chưa thấy cuộc trò chu
 Agent chính truyền ĐƯỜNG DẪN TUYỆT ĐỐI của `spec.md` (mẫu spec) trong prompt (mục "Đường dẫn tài liệu"). Thiếu thì báo agent chính, không đoán vị trí.
 
 ## Input nhận được
-Path `.devloopflow/specs/<id>.md`, path các tài liệu nguồn spec dẫn, `.devloopflow/errors/INDEX.md`, `.devloopflow/MEMORY.md` (nếu có). KHÔNG nhận mô tả task hay lập luận của agent chính: chỉ có spec và tài liệu dự án.
+Path `.devloopflow/specs/<id>.md`, path các tài liệu nguồn spec dẫn, `.devloopflow/errors/INDEX.md`, `.devloopflow/devloopflow.md` (nếu có: ràng buộc quy trình, cách kiểm AC, chỗ rủi ro), `.devloopflow/MEMORY.md` (nếu có). KHÔNG nhận mô tả task hay lập luận của agent chính: chỉ có spec và tài liệu dự án.
 
 ## Bước bắt buộc
 1. Đọc spec, mẫu `spec.md`, và mở từng path nguồn spec dẫn (có thật, nội dung khớp).

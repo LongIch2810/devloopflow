@@ -4,7 +4,7 @@ Kỷ luật chuyển thể từ `test-driven-development` của superpowers (obr
 
 ## Hợp đồng gọi subagent `tdd`
 - Khi gọi: mỗi sub-task ở bước 6, và mỗi lần fix finding review/kiểm AC ở bước 8, 9 (và lỗi user báo khi dùng rời).
-- Agent chính truyền (đầy đủ, không rút gọn): path plan, path `.devloopflow/MEMORY.md` (nếu có), id sub-task (hoặc finding nguyên văn kèm id), path task file, lệnh test/lint/typecheck/build (nếu dự án có) (gồm lệnh chạy TOÀN BỘ test dự án), path các file `.devloopflow/errors/` liên quan, `.devloopflow/errors/INDEX.md`, mục "Đường dẫn tài liệu" (path tuyệt đối của `tdd.md` và `writing-good-tests.md`). Không truyền lập luận của agent chính.
+- Agent chính truyền (đầy đủ, không rút gọn): path plan, path `.devloopflow/devloopflow.md` (nếu có), path `.devloopflow/MEMORY.md` (nếu có), id sub-task (hoặc finding nguyên văn kèm id), path task file, lệnh test/lint/typecheck/build (nếu dự án có) (gồm lệnh chạy TOÀN BỘ test dự án), path các file `.devloopflow/errors/` liên quan, `.devloopflow/errors/INDEX.md`, mục "Đường dẫn tài liệu" (path tuyệt đối của `tdd.md` và `writing-good-tests.md`). Không truyền lập luận của agent chính.
 - Vòng sửa 1-3: `tdd` thường (gửi tiếp cho cùng subagent nếu nền tảng cho phép). Vòng sửa 4-5: `tdd` MỚI trên model mạnh hơn ít nhất một bậc, kèm path task file có lịch sử các vòng sửa trước và câu "đã có <N> vòng sửa trước mà finding còn mở; bạn nhận việc này" (xem `../../conventions/SKILL.md` mục "Vòng sửa và leo thang model").
 - `tdd` trả report theo format trong mục "Output trả về" của `../role.md` (trạng thái XONG hoặc DỪNG, file đã đổi, output Red/Green nguyên văn cho từng AC, test đỏ của cả dự án, kiểm đột biến).
 - Agent chính kiểm: mở file đã đổi, tự chạy lại test của sub-task và toàn bộ test dự án, đối chiếu report với plan, đọc test theo `writing-good-tests.md`. `tdd` không sửa plan, task file, `.devloopflow/approved/`, `.devloopflow/errors/`, không đụng git.
@@ -39,7 +39,7 @@ KHÔNG CÓ CODE PRODUCTION NẾU CHƯA CÓ MỘT TEST ĐỎ TRƯỚC
 
 ## Fix lỗi (finding review/kiểm AC, lỗi user báo): cũng bằng TDD
 Có bug thì viết test tái hiện đỏ trước, chạy theo chu trình TDD; test chứng minh bản sửa và chống hồi quy. KHÔNG BAO GIỜ sửa lỗi khi chưa có test.
-- Mỗi finding/lỗi = 1 test tái hiện riêng (hoặc bổ sung case vào test hiện có), tên gắn id (`[R1-2]`, `[V1-1]`). Finding về tài liệu: ghi "không áp dụng" cho test tái hiện và nêu lệnh kiểm thay thế.
+- Mỗi finding/lỗi = 1 test tái hiện riêng (hoặc bổ sung case vào test hiện có), tên gắn id (`[R1-2]`, `[V1-1]`, `[B-1]`). Finding về tài liệu: ghi "không áp dụng" cho test tái hiện và nêu lệnh kiểm thay thế. Ngoại lệ: finding KHÔNG đổi hành vi (đặt tên, style, trùng lặp, code chết, tách hàm) không có test đỏ để viết — sửa là refactor dưới test xanh (chi tiết ở mục "Fix lỗi" dưới).
 - RED: test tái hiện phải FAIL, và FAIL đúng lý do mô tả trong finding.
 - Test tái hiện xanh ngay (không FAIL như finding mô tả) → DỪNG, không sửa code, không tự kết luận finding sai, không bỏ qua. Trả report DỪNG; agent chính báo user: id finding, nguyên văn finding, test đã viết (tên + file + input), output thật khi chạy, và hai khả năng (finding sai hoặc test chưa đúng). Chờ user quyết; quyết định ghi vào task. Chỉ dừng việc của finding đó: các finding khác vẫn xử lý nốt như bình thường, rồi trả MỘT report DỪNG nêu rõ finding nào xanh ngay và finding nào đã sửa.
 - GREEN: sửa tối thiểu cho test xanh; rồi chạy TOÀN BỘ test dự án; REFACTOR. Không sửa, xoá, skip test cũ để cho pass.

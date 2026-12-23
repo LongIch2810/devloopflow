@@ -1,6 +1,6 @@
 # devloopflow
 
-Plugin quy trình phát triển phần mềm cho **Claude Code** và **Codex**. Dùng từng skill rời, hoặc chạy cả chuỗi bằng một lệnh. Nội dung tiếng Việt.
+Plugin quy trình phát triển phần mềm cho **Claude Code**, **Codex** và **OpenCode**; dùng được với các dòng model **Claude**, **OpenAI** và **DeepSeek**. Dùng từng skill rời, hoặc chạy cả chuỗi bằng một lệnh. Nội dung tiếng Việt.
 
 Flow đầy đủ: khám phá → làm rõ → **spec (user duyệt spec)** → plan → **cổng duyệt (user phải nói rõ "duyệt")** → TDD theo sub-task → kiểm tra toàn bộ → code review (tối đa 5 vòng sửa) → kiểm AC có bằng chứng (chạy một lần; FAIL thì bạn sửa rồi gọi verify-ac chạy lại riêng; mọi AC phải PASS mới đóng) → **cập nhật tài liệu liên quan (bạn duyệt từng chỗ)** → **ghi kinh nghiệm vào `MEMORY.md`** → đóng task. Mọi lỗi đã sửa được ghi vào `.devloopflow/errors/` và được đọc lại ở 6 thời điểm để không lặp.
 
@@ -31,19 +31,44 @@ Flow đầy đủ: khám phá → làm rõ → **spec (user duyệt spec)** → 
 
 Gọi trên Claude Code: `/devloopflow:run <mô tả task>`, `/devloopflow:write-plan ...`, `/devloopflow:review-code ...`. Tiếp tục task dở: `/devloopflow:run <id trong .devloopflow/tasks/active/>`.
 
+Trên Codex: gọi skill theo cách Codex gọi skill của plugin (xem cách cài bên dưới). Trên OpenCode: gọi skill bằng tên ID, ví dụ `@run <mô tả task>`, `@init`, `@small-task <mô tả>` (hoặc yêu cầu OpenCode dùng skill `run`/`init`/...); OpenCode không có lệnh `/devloopflow:<skill>`.
+
 ## Subagent
 
-`explorer`, `spec-reviewer`, `planner`, `tdd`, `code-reviewer`, `ac-verifier`. Prompt của từng vai trò nằm ở `skills/<skill>/role.md` (nguồn duy nhất, dùng được trên mọi nền tảng). Cả Claude Code và Codex giao việc bằng cách nạp nội dung `role.md` vào prompt của subagent; plugin không có thư mục `agents/`.
+`explorer`, `spec-reviewer`, `planner`, `tdd`, `code-reviewer`, `ac-verifier`. Prompt của từng vai trò nằm ở `skills/<skill>/role.md` (nguồn duy nhất, dùng được trên mọi nền tảng). Cả Claude Code, Codex và OpenCode giao việc bằng cách nạp nội dung `role.md` vào prompt của subagent; plugin không có thư mục `agents/` cho Claude Code/Codex. Trên OpenCode, khai báo thêm các subagent `dlf-*` (mỗi vai trò một agent, mang model theo mức và quyền) trong `opencode.jsonc` theo `skills/conventions/references/opencode.md`; chưa khai báo thì dùng subagent có sẵn `general`/`explore`.
 
-Plugin chỉ hỗ trợ Claude Code và Codex. Cách giao subagent và chọn model: `skills/conventions/references/nen-tang.md` (chung), `claude-code.md`, `codex.md`. Codex hiện bật multi-agent theo mặc định; nếu không có `spawn_agent`, kiểm tra `~/.codex/config.toml` và bật `multi_agent = true`.
+Plugin hỗ trợ Claude Code, Codex và OpenCode; dùng được với model Claude, OpenAI và DeepSeek. Cách giao subagent và chọn model: `skills/conventions/references/nen-tang.md` (chung, bảng mức model), `claude-code.md`, `codex.md`, `opencode.md`, `deepseek.md`. Codex hiện bật multi-agent theo mặc định (không cần `multi_agent = true`); nếu phiên không có `spawn_agent`, cập nhật Codex CLI rồi mở phiên mới. OpenCode dùng công cụ `subagent`. DeepSeek không có CLI riêng: dùng DeepSeek như model provider qua Claude Code, Codex hoặc OpenCode (xem `deepseek.md`).
+
+Tên model trong tài liệu là **tên mức/dòng model** (không chép cứng model ID có số phiên bản); khi gọi, chọn model ID thật của đúng dòng đó trong danh sách model của phiên:
+
+| Mức | Claude Code | Codex | DeepSeek |
+|---|---|---|---|
+| mạnh | `opus` | `sol` | `flash` (effort `max`) |
+| vừa | `sonnet` | `terra` | `flash` (effort `high`) |
+| nhỏ | `haiku` | `luna` | `flash` (effort `low`) |
+
+Với DeepSeek: dùng dòng `flash` (bản mới nhất) cho cả ba mức, phân biệt bằng effort `low`/`high`/`max`; `pro` là dòng cũ hơn, yếu hơn ở coding/agent và đắt hơn nên không dùng mặc định (xem `skills/conventions/references/deepseek.md`).
 
 ## Điều khiển trình duyệt (MCP Playwright)
 
-Plugin kèm sẵn MCP server `@playwright/mcp`: Claude Code khai báo trong manifest plugin, Codex lấy cấu hình từ `.mcp.json`. Cài plugin xong, cả hai đều có công cụ điều khiển trình duyệt, và `ac-verifier` dùng chúng để kiểm AC giao diện (mở app, thao tác, chụp screenshot, đọc console/network) rồi lưu bằng chứng vào `.devloopflow/verify/<id>/evidence/`. Yêu cầu: máy có Node.js (`npx`); lần đầu Playwright có thể cần tải trình duyệt (`npx playwright install chromium`). Thư mục `.playwright-mcp/` Playwright MCP tạo ở gốc dự án nên được thêm vào `.gitignore` của dự án. Không muốn dùng thì tắt server `playwright` trong phần MCP của nền tảng.
+Plugin kèm sẵn MCP server `@playwright/mcp`: Claude Code khai báo trong manifest plugin, Codex lấy cấu hình từ `.mcp.json`. Với OpenCode, khai báo trong `opencode.jsonc` (config toàn cục `~/.config/opencode/opencode.jsonc` hoặc của dự án):
+```jsonc
+{
+  "mcp": {
+    "servers": {
+      "playwright": {
+        "type": "local",
+        "command": ["npx", "-y", "@playwright/mcp@latest"]
+      }
+    }
+  }
+}
+```
+Cài xong, cả ba nền tảng đều có công cụ điều khiển trình duyệt, và `ac-verifier` dùng chúng để kiểm AC giao diện (mở app, thao tác, chụp screenshot, đọc console/network) rồi lưu bằng chứng vào `.devloopflow/verify/<id>/evidence/`. Yêu cầu: máy có Node.js (`npx`); lần đầu Playwright có thể cần tải trình duyệt (`npx playwright install chromium`). Thư mục `.playwright-mcp/` Playwright MCP tạo ở gốc dự án nên được thêm vào `.gitignore` của dự án. Không muốn dùng thì tắt server `playwright` trong phần MCP của nền tảng. Plugin khai báo `@playwright/mcp@latest` (luôn lấy bản mới nhất); muốn cố định phiên bản thì thay trong manifest/config của nền tảng.
 
 ## Cấu hình theo dự án
 
-Sau khi cài, chạy `/devloopflow:init` trong dự án: skill khảo sát dự án thật (stack, cấu trúc, module, dữ liệu/API, lệnh, test, quy ước) rồi tạo `.devloopflow/devloopflow.md` (context + cấu hình), và tạo `AGENTS.md`, `CLAUDE.md` nếu dự án chưa có (file đã có thì không đụng). Mẫu: `skills/conventions/templates/devloopflow.md`. Plugin không lưu trạng thái; mọi thứ plugin sinh ra nằm trong thư mục `.devloopflow/` của từng dự án (`init` tạo sẵn đủ bộ khung, xem `skills/init/SKILL.md`): `specs/` (spec thiết kế, nháp và đã duyệt), `plans/` (draft, active, completed), `devloopflow.md` (context dự án do `init` tạo), `approved/` (bản plan đã duyệt), `tasks/` (active, completed), `errors/`, `verify/` (`report-<n>.md` và `fails.md` được commit; thư mục `evidence/` bên trong bị `.gitignore` chặn). `review/` là thư mục riêng của `review-code`, hiện có `backlog.md` ghi các lỗi nhẹ (Low, Very Low) bạn chọn xử lý sau (được commit). `.devloopflow/.gitignore` (do `init` tạo) chặn `verify/*/evidence/` không cho đưa lên git. Ngoài thư mục đó plugin chỉ tạo `AGENTS.md`/`CLAUDE.md` nếu dự án chưa có.
+Sau khi cài, chạy `/devloopflow:init` trong dự án (OpenCode: `@init`): skill khảo sát dự án thật (stack, cấu trúc, module, dữ liệu/API, lệnh, test, quy ước) rồi tạo `.devloopflow/devloopflow.md` (cấu hình quy trình: lệnh đầy đủ, cách kiểm AC, cách viết test, chỗ rủi ro, bản đồ tài liệu nguồn), và tạo `AGENTS.md`, `CLAUDE.md` nếu dự án chưa có (file đã có thì không đụng). Mẫu: `skills/conventions/templates/devloopflow.md`. Plugin không lưu trạng thái; mọi thứ plugin sinh ra nằm trong thư mục `.devloopflow/` của từng dự án (`init` tạo sẵn đủ bộ khung, xem `skills/init/SKILL.md`): `specs/` (spec thiết kế, nháp và đã duyệt), `plans/` (draft, active, completed), `devloopflow.md` (cấu hình quy trình do `init` tạo), `approved/` (bản plan đã duyệt), `tasks/` (active, completed), `errors/`, `verify/` (`report-<n>.md` và `fails.md` được commit; thư mục `evidence/` bên trong bị `.gitignore` chặn). `review/` là thư mục riêng của `review-code`, hiện có `backlog.md` ghi các lỗi nhẹ (Low, Very Low) bạn chọn xử lý sau (được commit). `.devloopflow/.gitignore` (do `init` tạo) chặn `verify/*/evidence/` không cho đưa lên git. Ngoài thư mục đó plugin chỉ tạo `AGENTS.md`/`CLAUDE.md` nếu dự án chưa có.
 
 ## Cài đặt
 
@@ -62,6 +87,59 @@ codex plugin list
 ```
 Thử từ thư mục local: `codex plugin marketplace add /duong/dan/toi/devloopflow`, rồi chạy hai lệnh cuối ở trên. Mở phiên Codex mới sau khi cài. Marketplace của repo nằm ở `.agents/plugins/marketplace.json`; manifest plugin nằm ở `.codex-plugin/plugin.json`.
 
+OpenCode (skill đọc từ đường dẫn cấu hình, không cài qua marketplace):
+1. Có bản repo devloopflow trên máy (clone hoặc tải về).
+2. Thêm vào `opencode.jsonc` (toàn cục `~/.config/opencode/opencode.jsonc` hoặc của dự án) đường dẫn tuyệt đối tới thư mục `skills` của repo, các subagent `dlf-*` (mỗi vai trò một agent, model chọn theo mức) và MCP Playwright. Ví dụ tối thiểu:
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "skills": ["/duong/dan/toi/devloopflow/skills"],
+  "agents": {
+    "dlf-explorer": {
+      "mode": "subagent",
+      "model": "<provider>/<model mức nhỏ>",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "deny" }
+      ]
+    },
+    "dlf-spec-reviewer": {
+      "mode": "subagent",
+      "model": "<provider>/<model mức vừa>",
+      "permissions": [{ "action": "edit", "resource": "*", "effect": "deny" }]
+    },
+    "dlf-planner": {
+      "mode": "subagent",
+      "model": "<provider>/<model mức mạnh>",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": ".devloopflow/plans/draft/*", "effect": "allow" }
+      ]
+    },
+    "dlf-tdd": { "mode": "subagent", "model": "<provider>/<model mức vừa>" },
+    "dlf-code-reviewer": {
+      "mode": "subagent",
+      "model": "<provider>/<model mức vừa>",
+      "permissions": [{ "action": "edit", "resource": "*", "effect": "deny" }]
+    },
+    "dlf-ac-verifier": {
+      "mode": "subagent",
+      "model": "<provider>/<model mức vừa>",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": ".devloopflow/verify/*", "effect": "allow" }
+      ]
+    }
+  },
+  "mcp": {
+    "servers": {
+      "playwright": { "type": "local", "command": ["npx", "-y", "@playwright/mcp@latest"] }
+    }
+  }
+}
+```
+   Thay `<provider>/<model ...>` bằng model thật của provider đang dùng (Claude/OpenAI/DeepSeek) theo mức trong bảng trên; thêm `dlf-tdd-strong` (mức mạnh) khi cần leo thang model vòng sửa 4-5, `dlf-code-reviewer-strong` khi review diff lớn/rủi ro. Chi tiết (quyền, `sessionID`, agent bằng file `.opencode/agents/`, cách nạp skill): `skills/conventions/references/opencode.md`. Có thể thay cách trỏ `skills` bằng copy các thư mục con của `skills/` (gồm cả `conventions/`) vào `.opencode/skills/` hoặc `~/.config/opencode/skills/`. Kiểm tra lại: `opencode debug agents`, `opencode debug config`.
+
 ## Cập nhật lên bản mới
 
 Claude Code:
@@ -79,11 +157,13 @@ codex plugin add devloopflow@devloopflow-dev
 ```
 Lệnh đầu làm mới bản marketplace lấy từ Git, lệnh hai cài lại plugin từ bản mới. Mở phiên Codex mới sau khi cập nhật. Codex chưa có lệnh `plugin update` riêng; muốn gỡ sạch rồi cài lại thì chạy `codex plugin remove devloopflow@devloopflow-dev` trước.
 
+OpenCode: cập nhật bản repo nguồn (`git pull`), rồi nạp lại config/khởi động lại phiên; nếu đã copy skill vào `.opencode/skills/` thì copy lại bản mới (nhớ copy cả `conventions/`).
+
 Sau khi cập nhật, chạy `/devloopflow:doctor` để xác nhận đang ở đúng phiên bản và môi trường chạy được (kể cả việc giao thử subagent). Plugin cài từ marketplace nhận bản mới theo số version, nên một thay đổi chưa nâng version sẽ chưa tới máy bạn.
 
 ## Cách dùng
 
-Ví dụ lệnh bên dưới viết theo Claude Code (`/devloopflow:<skill>`). Trên Codex gọi skill theo cách Codex gọi skill của plugin.
+Ví dụ lệnh bên dưới viết theo Claude Code (`/devloopflow:<skill>`). Trên Codex gọi skill theo cách Codex gọi skill của plugin. Trên OpenCode gọi skill bằng tên ID, ví dụ `@init`, `@run <mô tả task>`, `@small-task <mô tả>`, `@status` (hoặc yêu cầu dùng skill `<tên>`).
 
 ### 1. Một lần cho mỗi dự án: `init`
 
@@ -216,7 +296,7 @@ Dùng rời thì không có plan hay task file, nên bạn truyền mô tả và
 Mọi thứ nằm trong `.devloopflow/`:
 ```
 .devloopflow/
-├── devloopflow.md        # context dự án (do init tạo, bạn có thể sửa)
+├── devloopflow.md        # cấu hình quy trình: lệnh, cách kiểm AC, cách viết test, chỗ rủi ro, bản đồ tài liệu nguồn (do init tạo, bạn có thể sửa)
 ├── specs/<id>.md         # spec đã duyệt
 ├── plans/                # draft → active → completed
 ├── approved/<id>.md      # bản plan đã duyệt, dùng để review và kiểm AC
@@ -233,18 +313,18 @@ Thư mục `evidence/` chứa log và ảnh chụp thô nên không bao giờ l�
 
 - **Plugin không đụng git.** Không tự commit, tạo nhánh hay push; bạn tự làm.
 - **Không bịa.** Quy tắc nghiệp vụ nào không có nguồn thì plugin ghi "CHƯA CÓ NGUỒN" và hỏi bạn, thay vì đoán.
-- **Plugin nhớ và học dần.** Sau mỗi task, `reflect` ghi vào `.devloopflow/MEMORY.md` điều hay quên, điều đã học, ý của bạn (trích nguyên văn) và cách làm lần sau; `planner`, `tdd`, `code-reviewer` đọc lại ở các task sau. Mục nào cũng có bằng chứng; task thuận lợi thì không ghi gì cho đủ. Bạn muốn dặn thêm bất kỳ lúc nào thì dùng `/devloopflow:remember <điều cần nhớ>`. `MEMORY.md` có cấu trúc cố định (bảng Chỉ mục để agent quét, khối Chi tiết khi cần). Bạn sửa hoặc xoá mục sai trực tiếp trong file được.
+- **Plugin nhớ và học dần.** Sau mỗi task, `reflect` ghi vào `.devloopflow/MEMORY.md` điều hay quên, điều đã học, ý của bạn (trích nguyên văn) và cách làm lần sau; `planner`, `tdd`, `code-reviewer` đọc lại ở các task sau. Mục nào cũng có bằng chứng; task thuận lợi thì không ghi gì cho đủ. Bạn muốn dặn thêm bất kỳ lúc nào thì dùng `/devloopflow:remember <điều cần nhớ>`. `MEMORY.md` là bản đồ (mỗi bài học một dòng trỏ tới `memory/M-<n>.md`, gom theo vùng); chi tiết nằm trong `.devloopflow/memory/`. Bạn sửa hoặc xoá mục sai trực tiếp trong file được.
 - **Plugin chỉ sửa tài liệu dự án qua `sync-docs`, và chỉ chỗ bạn đã duyệt.** Riêng `.devloopflow/devloopflow.md` là file của plugin nên được tự cập nhật, kèm báo lại.
 - **Plan là phần bạn phải đọc kỹ.** Không còn bước audit plan bằng subagent, nên bạn là người kiểm chính ở bước 4.
 - **Docs dự án thắng skill.** Tài liệu dự án mâu thuẫn với quy tắc của plugin thì theo tài liệu dự án.
-- **Codex cần có công cụ subagent** (`spawn_agent`); nếu công cụ này không có, kiểm tra `~/.codex/config.toml` và bật `multi_agent = true`, nếu không các vai trò review và kiểm AC mất tính độc lập.
+- **Codex cần có công cụ subagent** (`spawn_agent`; Codex hiện bật multi-agent theo mặc định, không cần `multi_agent = true`); nếu công cụ này không có, cập nhật Codex CLI rồi mở phiên mới, nếu không các vai trò review và kiểm AC mất tính độc lập. OpenCode dùng công cụ `subagent` (built-in `general`/`explore` hoặc các agent `dlf-*` đã cấu hình; xem `skills/conventions/references/opencode.md`).
 
 ## Cấu trúc
 
 ```
 devloopflow/
-├── .claude-plugin/   .codex-plugin/   .agents/plugins/
-└── skills/<skill>/SKILL.md [+ role.md] [+ references/] [+ templates/]
+├── .claude-plugin/   .codex-plugin/   .agents/plugins/    # manifest Claude Code và Codex
+└── skills/<skill>/SKILL.md [+ role.md] [+ references/] [+ templates/]   # dùng chung cho cả 3 nền tảng
 ```
 
 ## Quy tắc cốt lõi
@@ -259,8 +339,9 @@ Kỷ luật TDD (`skills/tdd-task/`) và quy tắc viết test (`references/writ
 
 - Claude Code chặn subagent ghi file báo cáo (lỗi `Subagents should return findings as text, not write report files`). Từ v0.3.10, `verify-ac` đã xử lý: `ac-verifier` trả `report-<n>.md` và `fails.md` dạng văn bản, agent chính ghi vào file. Không cần cấp thêm quyền.
 - Thấy lỗi ghi file khác thì chạy `/devloopflow:doctor` (giao thử subagent ghi file, in lỗi nguyên văn và cách khắc phục), và kiểm phiên bản plugin đã là bản mới nhất chưa.
+- OpenCode: kiểm `permissions` của agent cho phép `edit` trong `.devloopflow/verify/` (với `dlf-ac-verifier`) hoặc `.devloopflow/verify/.doctor/` (bước thử của `doctor`), và `subagent` được phép gọi các agent `dlf-*`; xem `skills/conventions/references/opencode.md`.
 
 ## Phát hành (cho người bảo trì)
 
-- `python scripts/check-docs.py`: kiểm version ba file giống nhau, frontmatter của mọi `SKILL.md`, mọi đường dẫn tương đối trong tài liệu có file thật, mô tả plugin khớp danh sách skill. Lỗi thì thoát mã 1.
+- `python scripts/check-docs.py`: kiểm version ba file giống nhau, frontmatter của mọi `SKILL.md`, mọi đường dẫn tương đối trong tài liệu có file thật, mô tả plugin khớp danh sách skill, mô tả plugin khớp nhau giữa các manifest (`.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.codex-plugin/plugin.json`), bảng Skill trong README khớp thư mục `skills/`, mọi tham chiếu `/devloopflow:<skill>` là skill có thật. Lỗi thì thoát mã 1.
 - `scripts/release.sh <x.y.z> "<mô tả ngắn>" [--notes-file <file>] [--dry-run]`: chạy kiểm tài liệu, nâng version ở ba file, commit, push, tag, tạo GitHub Release. `--dry-run` chỉ kiểm và in ghi chú release.

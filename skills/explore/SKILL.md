@@ -6,9 +6,11 @@ argument-hint: "<mô tả task>"
 
 # explore
 
-Trên Codex, gọi `explorer` bằng `spawn_agent` với `fork_turns: "none"`, `model: "gpt-6-luna"`, `reasoning_effort: "high"`.
+Trên Codex, gọi `explorer` bằng `spawn_agent` với `fork_turns: "none"`, model dòng nhỏ (`luna`), `reasoning_effort: "high"`. Chọn model ID thật của đúng dòng đó trong danh sách model của phiên: `../conventions/references/codex.md`.
 
 Trên Claude Code, gọi `explorer` bằng Agent tool với `subagent_type: "general-purpose"` và `model: "haiku"` (luôn truyền `model`, không để kế thừa model phiên).
+
+Trên OpenCode, gọi `explorer` bằng công cụ `subagent` với `agent: "dlf-explorer"` (chưa cấu hình: `explore` hoặc `general`), `prompt` = nội dung `role.md` + đầu vào; model chọn trong cấu hình agent theo mức nhỏ (`../conventions/references/opencode.md`). Dùng DeepSeek: dùng dòng `flash` (bản mới nhất), effort theo mức (nhỏ `low`, vừa `high`, mạnh `max`) theo `../conventions/references/deepseek.md`.
 
 Input: `$ARGUMENTS` (mô tả task nguyên văn của user).
 
@@ -21,7 +23,7 @@ Kết quả là danh sách đã kiểm chứng (tài liệu, vị trí code, quy
 Đây là bước 1; `run` tạo `.devloopflow/tasks/active/<id>.md` sau khi skill này xong.
 
 ## Các bước
-1. Gọi subagent `explorer` (haiku, chỉ đọc). Truyền: mô tả task NGUYÊN VĂN của user, cấu trúc thư mục gốc của dự án và của các thư mục tài liệu và mã nguồn chính (agent chính tự dò bằng cách liệt kê thư mục, không giả định tên thư mục), path các file hướng dẫn dự án nếu có (`CLAUDE.md`, `AGENTS.md`, `README`...) và `.devloopflow/devloopflow.md` (bản đồ tài liệu nguồn, lệnh, chỗ rủi ro; nếu có). Không truyền lập luận của agent chính. Explorer trả: từ khóa đã tìm, tài liệu liên quan (path:dòng + trích nguyên văn), vị trí code liên quan (path:dòng + ký hiệu), quy tắc bắt buộc của dự án, mục "CHƯA TÌM THẤY".
+1. Gọi subagent `explorer` (haiku, chỉ đọc). Truyền: mô tả task NGUYÊN VĂN của user, cấu trúc thư mục gốc của dự án và của các thư mục tài liệu và mã nguồn chính (agent chính tự dò bằng cách liệt kê thư mục, không giả định tên thư mục), path các file hướng dẫn dự án nếu có (`CLAUDE.md`, `AGENTS.md`, `README`...) và path tuyệt đối tới `.devloopflow/devloopflow.md` (nếu có: bản đồ tài liệu nguồn, lệnh, chỗ rủi ro). Không truyền lập luận của agent chính. Explorer trả: từ khóa đã tìm, tài liệu liên quan (path:dòng + trích nguyên văn), vị trí code liên quan (path:dòng + ký hiệu), quy tắc bắt buộc của dự án, mục "CHƯA TÌM THẤY".
    - Vai trò, prompt và cách giao: `role.md` (cạnh file này) và `../conventions/references/nen-tang.md`. Không cần đường dẫn tài liệu cho vai trò này.
 2. Agent chính ĐỌC LẠI kết quả của explorer, không tin mù: mở từng path, xác nhận file tồn tại và đoạn trích khớp nguyên văn; path không có thật hoặc trích sai thì loại bỏ và ghi lại. Đọc đầy đủ các tài liệu chính (CLAUDE.md/AGENTS.md/`.devloopflow/devloopflow.md`/README, kiến trúc, quy tắc code, PRD/spec, plan cũ, code module liên quan, lệnh test/lint/chạy app). Tự dò thêm nếu từ khóa của explorer chưa phủ hết (ví dụ tài liệu quan hệ gián tiếp).
 3. Mỗi fact ghi kèm path nguồn.

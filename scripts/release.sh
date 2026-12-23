@@ -66,7 +66,9 @@ NOTES="$NOTES
 
 Claude Code: \`/plugin marketplace update devloopflow-dev\`, \`/plugin update devloopflow@devloopflow-dev\`, \`/reload-plugins\`
 
-Codex: \`codex plugin marketplace upgrade devloopflow-dev\`, \`codex plugin add devloopflow@devloopflow-dev\`"
+Codex: \`codex plugin marketplace upgrade devloopflow-dev\`, \`codex plugin add devloopflow@devloopflow-dev\`
+
+OpenCode: cập nhật bản repo nguồn bằng \`git pull\` rồi nạp lại config/khởi động lại phiên (skill copy vào \`.opencode/skills/\` thì copy lại bản mới)"
 
 echo "== Sẽ làm: $CUR -> $VERSION (tag v$VERSION, tiêu đề: $TITLE)"
 git status --short

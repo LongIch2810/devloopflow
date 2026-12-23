@@ -14,7 +14,8 @@ completed_at:
 # Task <id>
 
 ## Trạng thái
-- Bước hiện tại (số bước trong flow):
+- Bước hiện tại (số bước trong flow; mode đầy đủ dùng số bước của skill run, mode nhỏ dùng số bước của skill small-task):
+- Cập nhật lần cuối: <YYYY-MM-DD>
 - Đã xong:
 - Đang làm:
 - Sắp làm:
@@ -32,7 +33,7 @@ completed_at:
     - Test tái hiện (tên test + file):
     - File đã sửa:
     - File .devloopflow/errors/ đã ghi/cập nhật:
-  - Vòng sửa <k>/5 (sau vòng <n>) — model của `tdd`: <tên model> — leo thang (vòng sửa 4-5): có/không — dấu hiệu thiết kế sai (từ report): có/không — report sửa của `tdd` (nguyên văn): ...
+  - Vòng sửa <k>/<giới hạn: 5 với `mode: đầy đủ`, 1 với `mode: nhỏ`> (sau vòng <n>) — model của `tdd`: <tên model> — leo thang (vòng sửa 4-5): có/không — dấu hiệu thiết kế sai (từ report): có/không — report sửa của `tdd` (nguyên văn): ...
 
 ## Lịch sử kiểm AC (chỉ thêm, không xoá)
 - Sổ FAIL (để làm việc sau): `.devloopflow/verify/<id>/fails.md`

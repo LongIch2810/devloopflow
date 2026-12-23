@@ -6,9 +6,11 @@ argument-hint: "<mô tả task> | <id>"
 
 # write-spec
 
-Trên Codex, gọi `spec-reviewer` bằng `spawn_agent` với `fork_turns: "none"`, `model: "gpt-6.1-sol"`, `reasoning_effort: "high"`.
+Trên Codex, gọi `spec-reviewer` bằng `spawn_agent` với `fork_turns: "none"`, model dòng mạnh (`sol`), `reasoning_effort: "high"`. Chọn model ID thật của đúng dòng đó trong danh sách model của phiên: `../conventions/references/codex.md`.
 
 Trên Claude Code, gọi `spec-reviewer` bằng Agent tool với `subagent_type: "general-purpose"` và `model: "sonnet"` (luôn truyền `model`, không để kế thừa model phiên).
+
+Trên OpenCode, gọi `spec-reviewer` bằng công cụ `subagent` với `agent: "dlf-spec-reviewer"` (chưa cấu hình: `general`), `prompt` = nội dung `role.md` + đầu vào; model chọn trong cấu hình agent theo mức (`../conventions/references/opencode.md`). Dùng DeepSeek: dùng dòng `flash` (bản mới nhất), effort theo mức (nhỏ `low`, vừa `high`, mạnh `max`) theo `../conventions/references/deepseek.md`.
 
 Đọc `../conventions/SKILL.md` trước (quy tắc ghi chép, thư mục). Spec trả lời "làm cái gì và vì sao"; plan (skill `write-plan`) trả lời "làm từng bước thế nào". Spec do agent chính viết (cần hỏi user qua lại), không giao subagent viết; chỉ giao subagent `spec-reviewer` đọc thử.
 
@@ -23,7 +25,7 @@ Số bước nhắc trong file này là số bước của flow `../run/SKILL.md
 2. Hỏi user theo kiểu superpowers: câu mở trước ("tình huống nào khiến bạn cần cái này?"), mỗi lượt một vấn đề, nói rõ chỗ nào là đoán của mình. Không hỏi điều tài liệu dự án đã trả lời.
 3. Viết `.devloopflow/specs/<id>.md` (tạo thư mục `.devloopflow/specs/` nếu chưa có, ví dụ dự án đã chạy `init` từ trước; thêm `.gitkeep` nếu thư mục rỗng) theo `templates/spec.md`. Chỗ nào user chưa quyết thì ghi vào "Câu hỏi mở", không tự quyết thay user. Việc nhỏ cơ học tự chọn được thì ghi vào "Quyết định của agent" để user xem.
 4. Tự kiểm bằng checklist cuối `templates/spec.md` (như "người xây" chưa thấy cuộc trò chuyện: chỉ đọc spec + docs dự án có hiểu cần làm gì không).
-5. Kiểm bằng "người xây" context sạch (chuyển thể từ builder check của superpowers): giao subagent `spec-reviewer` (model vừa, chỉ đọc; hợp đồng: `role.md` cạnh file này) MỘT lần. Chỉ truyền: path spec, path các tài liệu nguồn spec dẫn, `.devloopflow/errors/INDEX.md`, path `.devloopflow/MEMORY.md` (nếu có), đường dẫn tuyệt đối của `templates/spec.md`. KHÔNG truyền mô tả task hay lập luận của agent chính. Cách giao theo `../conventions/references/nen-tang.md`. Phân loại câu hỏi nó trả:
+5. Kiểm bằng "người xây" context sạch (chuyển thể từ builder check của superpowers): giao subagent `spec-reviewer` (model vừa, chỉ đọc; hợp đồng: `role.md` cạnh file này) MỘT lần. Chỉ truyền: path spec, path các tài liệu nguồn spec dẫn, `.devloopflow/errors/INDEX.md`, path `.devloopflow/devloopflow.md` (nếu có), path `.devloopflow/MEMORY.md` (nếu có), đường dẫn tuyệt đối của `templates/spec.md`. KHÔNG truyền mô tả task hay lập luận của agent chính. Cách giao theo `../conventions/references/nen-tang.md`. Phân loại câu hỏi nó trả:
    - **Đã trả lời sẵn:** bổ sung câu trả lời vào spec.
    - **Nhỏ:** tự chọn, ghi vào "Quyết định của agent" của spec.
    - **Của user:** gom lại, hỏi user MỘT lượt (đánh số, kèm đề xuất + lý do), rồi cập nhật spec theo trả lời. Đây là lượt hỏi duy nhất của bước kiểm; không gọi lại `spec-reviewer`.

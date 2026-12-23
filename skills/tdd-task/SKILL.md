@@ -6,9 +6,11 @@ argument-hint: "<id sub-task | mô tả + AC>"
 
 # tdd-task
 
-Trên Codex, gọi `tdd` bằng `spawn_agent` với `fork_turns: "none"`, `model: "gpt-6.1-terra"`, `reasoning_effort: "high"`; vòng sửa 4–5 dùng `model: "gpt-6.1-sol"`.
+Trên Codex, gọi `tdd` bằng `spawn_agent` với `fork_turns: "none"`, model dòng vừa (`terra`), `reasoning_effort: "high"`; vòng sửa 4–5 dùng dòng mạnh (`sol`). Chọn model ID thật của đúng dòng đó trong danh sách model của phiên: `../conventions/references/codex.md`.
 
 Trên Claude Code, gọi `tdd` bằng Agent tool với `subagent_type: "general-purpose"` và `model: "sonnet"`; vòng sửa 4–5 dùng `model: "opus"`. Luôn truyền `model`, không để kế thừa model phiên.
+
+Trên OpenCode, gọi `tdd` bằng công cụ `subagent` với `agent: "dlf-tdd"` (chưa cấu hình: `general`), `prompt` = nội dung `role.md` + đầu vào; vòng sửa 4–5 dùng agent mức mạnh (`dlf-tdd-strong`). Model chọn trong cấu hình agent: `../conventions/references/opencode.md`. Dùng DeepSeek: dùng dòng `flash` (bản mới nhất), effort theo mức (nhỏ `low`, vừa `high`, mạnh `max`) theo `../conventions/references/deepseek.md`.
 
 Input: `$ARGUMENTS`.
 
@@ -35,7 +37,7 @@ Viết code trước test thì xoá code đó và làm lại từ test. Không g
   3. **GREEN**: code tối thiểu cho test pass, không thêm gì ngoài test.
   4. **Xác minh GREEN** (bắt buộc): test pass, TOÀN BỘ test dự án pass, output sạch. Test đỏ nào cũng phải báo tên, kể cả không do mình gây ra.
   5. **REFACTOR**: chỉ khi đã xanh; không thêm hành vi; chạy lại test.
-- Sửa lỗi (finding review/kiểm AC, lỗi user báo): mỗi lỗi/finding một test tái hiện riêng (tên gắn id, ví dụ `[R1-2]`, `[V1-1]`); RED: chạy thấy FAIL đúng lý do lỗi mô tả; GREEN: sửa tối thiểu; chạy lại test tái hiện rồi TOÀN BỘ test; REFACTOR. Test tái hiện xanh ngay thì DỪNG, không sửa code, không tự kết luận finding sai (báo user).
+- Sửa lỗi (finding review/kiểm AC, lỗi user báo): mỗi lỗi/finding một test tái hiện riêng (tên gắn id, ví dụ `[R1-2]`, `[V1-1]`, `[B-1]`); RED: chạy thấy FAIL đúng lý do lỗi mô tả; GREEN: sửa tối thiểu; chạy lại test tái hiện rồi TOÀN BỘ test; REFACTOR. Test tái hiện xanh ngay thì DỪNG, không sửa code, không tự kết luận finding sai (báo user). Ngoại lệ: finding KHÔNG đổi hành vi (đặt tên, style, trùng lặp, code chết) thì không có test đỏ để viết, sửa là refactor dưới test xanh (theo `references/tdd.md` mục "Fix lỗi"); finding về tài liệu ghi "không áp dụng" cho test tái hiện và nêu lệnh kiểm thay thế.
 - Cuối sub-task: kiểm đột biến (với mỗi đột biến thực tế của code production phải có ít nhất 1 test fail) và checklist trong `role.md`.
 
 TRƯỚC khi viết test của mỗi sub-task (subagent `tdd` làm):

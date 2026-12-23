@@ -10,6 +10,7 @@
 - Path spec đã duyệt (`.devloopflow/specs/<id>.md`) nếu có: plan phải khớp spec, mỗi mục tiêu của spec ánh xạ ≥ 1 AC, không vượt "Phi mục tiêu", không trái "Ràng buộc". Spec không đủ rõ để làm AC thì hỏi lại ở "Câu hỏi cho user", không tự sửa spec.
 - Danh sách fact đã khám phá kèm path nguồn.
 - Danh sách lỗi liên quan: path + quy tắc phòng tránh nguyên văn.
+- Path `.devloopflow/devloopflow.md` (nếu có): lệnh kiểm AC thật, cách viết test, chỗ rủi ro, quy tắc review riêng; plan phải tôn trọng các quy tắc đó.
 - Path `.devloopflow/MEMORY.md` (nếu có) và các mục `M-<n>` liên quan task (theo `[tag]`).
 - Toàn bộ câu hỏi và câu trả lời nguyên văn của user.
 - Lệnh test/lint/chạy app đã tìm được.

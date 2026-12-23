@@ -6,13 +6,15 @@ argument-hint: "[id task]  (bỏ trống: dùng task đang dở duy nhất, ho�
 
 # resume
 
-Khi tiếp tục trên Codex, mọi lời gọi subagent dùng đúng model theo `../run/SKILL.md`: `spawn_agent` với `fork_turns: "none"`, `reasoning_effort: "high"`; `explorer` → `gpt-6-luna`, `planner`/`spec-reviewer`/`code-reviewer`/`ac-verifier` → `gpt-6.1-sol`, `tdd` → `gpt-6.1-terra` (vòng sửa 4–5: `gpt-6.1-sol`).
+Khi tiếp tục trên Codex, mọi lời gọi subagent dùng đúng model theo `../run/SKILL.md`: `spawn_agent` với `fork_turns: "none"`, `reasoning_effort: "high"`; model theo mức: `explorer` → dòng nhỏ (`luna`); `planner`, `spec-reviewer`, `code-reviewer`, `ac-verifier` → dòng mạnh (`sol`); `tdd` → dòng vừa (`terra`) (vòng sửa 4–5: `sol`). Chọn model ID thật của đúng dòng đó trong danh sách model của phiên: `../conventions/references/codex.md`.
 
 Khi tiếp tục trên Claude Code, mọi lời gọi subagent dùng Agent tool với `subagent_type: "general-purpose"` và LUÔN truyền `model` theo `../run/SKILL.md`: `explorer` → `haiku`; `planner` → `opus` kèm `effort: "high"`; `spec-reviewer`/`code-reviewer`/`ac-verifier`/`tdd` → `sonnet` (vòng sửa 4–5 của `tdd`: `opus`).
 
+Khi tiếp tục trên OpenCode, mọi lời gọi subagent dùng công cụ `subagent` với `agent` theo vai trò (`dlf-explorer`, `dlf-spec-reviewer`, `dlf-planner`, `dlf-tdd`, `dlf-code-reviewer`, `dlf-ac-verifier`; chưa cấu hình thì `general`), `prompt` = nội dung file role.md của vai trò (đường dẫn tuyệt đối, bỏ frontmatter) + đầu vào; vòng sửa 4–5 dùng agent mức mạnh (`dlf-tdd-strong`). Model chọn trong cấu hình agent: `../conventions/references/opencode.md`. Dùng DeepSeek: dùng dòng `flash` (bản mới nhất), effort theo mức (nhỏ `low`, vừa `high`, mạnh `max`) theo `../conventions/references/deepseek.md`.
+
 Input: `$ARGUMENTS`: `<id task>` (dạng `YYYYMMDD-<slug>`) hoặc bỏ trống.
 
-`status` chỉ xem đang ở đâu; `resume` xem rồi làm tiếp luôn. Task có `mode: nhỏ` thì làm tiếp theo `../small-task/SKILL.md` (không theo `run`), không tự chuyển sang đầy đủ. Skill này không có logic riêng của flow: nó dùng `../status/SKILL.md` để biết trạng thái và `../run/SKILL.md` để làm tiếp.
+`status` chỉ xem đang ở đâu; `resume` xem rồi làm tiếp luôn. Task có `mode: nhỏ` thì làm tiếp theo `../small-task/SKILL.md` (không theo `run`), không tự chuyển sang đầy đủ; "Bước hiện tại" của task `mode: nhỏ` theo số bước của `small-task` (1–9), không theo số bước của `run`: xem bảng riêng bên dưới. Skill này không có logic riêng của flow: nó dùng `../status/SKILL.md` để biết trạng thái và `../run/SKILL.md` (hoặc `../small-task/SKILL.md` với task `mode: nhỏ`) để làm tiếp.
 
 Bước 0: đọc `../conventions/SKILL.md` và `.devloopflow/devloopflow.md` (nếu có), như `run`.
 
@@ -40,7 +42,23 @@ Bước 0: đọc `../conventions/SKILL.md` và `.devloopflow/devloopflow.md` (n
 | Bước 9, không còn FAIL `mở`, mọi AC PASS | Sang bước 10 (theo `run`) |
 | Bước 10 | Soát điều kiện đóng task rồi đóng (theo `run` bước 10); lỗi nhẹ đã nằm trong backlog, nhắc user `/devloopflow:fix-backlog`; kèm tóm tắt chưa commit của 10d |
 
-5. Từ đây mọi việc theo `../run/SKILL.md`: cập nhật "Bước hiện tại" mỗi lần sang bước mới, giữ cổng duyệt, điều kiện dừng và nguyên tắc bất biến của `run`.
+### Task `mode: nhỏ` (số bước theo `../small-task/SKILL.md`)
+
+| Tình trạng | Resume làm gì |
+|---|---|
+| `completed` | Dừng, không làm gì |
+| `blocked` | Như bảng trên: lý do đã được giải quyết trong file thì đặt `status: in_progress` và đi tiếp; chưa giải quyết thì hỏi user MỘT lượt rồi dừng chờ quyết |
+| Bước 2 (khám phá ngắn) | Làm tiếp khám phá ngắn theo `small-task` bước 2 |
+| Bước 3 (làm rõ) | Hỏi lại các câu còn chưa được trả lời, theo `small-task` bước 3 |
+| Bước 4 (viết plan) | Gọi `planner` tiếp (hoặc đọc plan nháp đã có) theo `small-task` bước 4 |
+| Bước 5, plan ở `plans/draft/` | Trình lại plan, nhắc user đọc, dừng chờ "duyệt" (`small-task` bước 5) |
+| Bước 6 (TDD và kiểm tra toàn bộ) | Đọc plan active và task file, làm tiếp sub-task duy nhất còn chưa tick + kiểm tra toàn bộ theo `small-task` bước 6 |
+| Bước 7 (review 1 vòng sửa) | Tiếp review theo số vòng trong "Lịch sử review": còn finding Critical/High/Medium mở thì quay vòng sửa kế tiếp (tối đa 1 vòng sửa); sau vòng sửa vẫn còn thì dừng, trình user (theo `small-task` bước 7) |
+| Bước 8 (kiểm AC), còn FAIL `mở` | Trình lại từng FAIL còn `mở` (đọc `fails.md`). Hỏi user: nhờ `/devloopflow:fix-verify <id>` (sửa rồi tự kiểm lại một lần; khuyên dùng), hay tự sửa rồi chạy `verify-ac <id>` lại. Dừng chờ |
+| Bước 8 (kiểm AC), không còn FAIL `mở`, mọi AC PASS | Sang bước 9 (`small-task`): đóng task |
+| Bước 9 (đóng task) | Soát điều kiện đóng task rồi đóng theo `small-task` bước 9; lỗi nhẹ đã nằm trong backlog, nhắc user `/devloopflow:fix-backlog`; kèm tóm tắt chưa commit của 10d |
+
+5. Từ đây mọi việc theo `../run/SKILL.md` (task `mode: nhỏ`: theo `../small-task/SKILL.md`): cập nhật "Bước hiện tại" và "Cập nhật lần cuối" mỗi lần sang bước mới, giữ cổng duyệt, điều kiện dừng và nguyên tắc bất biến của `run`/`small-task`.
 
 ## Cổng duyệt không bao giờ được coi là đã qua
 Spec và plan chỉ được coi là đã duyệt khi file đã ở trạng thái duyệt (spec `status: approved`, plan đã ở `plans/active/` và `approved/`) hoặc user nói rõ "duyệt" trong phiên này. Phiên cũ từng trình mà chưa thấy bằng chứng duyệt trong file thì trình lại và chờ. Im lặng, khen, hay việc user chạy `resume` không phải là duyệt.

@@ -6,9 +6,11 @@ argument-hint: "[update] (mặc định: tạo mới; có .devloopflow/devloopfl
 
 # /devloopflow:init
 
-Trên Codex, mỗi subagent `explorer` dùng `spawn_agent` với `fork_turns: "none"`, `model: "gpt-6-luna"`, `reasoning_effort: "high"`.
+Trên Codex, mỗi subagent `explorer` dùng `spawn_agent` với `fork_turns: "none"`, model dòng nhỏ (`luna`), `reasoning_effort: "high"` (model ID thật của đúng dòng đó trong danh sách model của phiên: `../conventions/references/codex.md`).
 
 Trên Claude Code, mỗi subagent `explorer` dùng Agent tool với `subagent_type: "general-purpose"` và `model: "haiku"` (luôn truyền `model`, không để kế thừa model phiên).
+
+Trên OpenCode, mỗi subagent `explorer` dùng công cụ `subagent` với `agent: "dlf-explorer"` (chưa cấu hình: `explore` hoặc `general`), `prompt` = nội dung `../explore/role.md` (bỏ frontmatter) + câu hỏi khảo sát; model chọn trong cấu hình agent theo mức nhỏ (`../conventions/references/opencode.md`). Dùng DeepSeek: dùng dòng `flash` (bản mới nhất), effort theo mức (nhỏ `low`, vừa `high`, mạnh `max`) theo `../conventions/references/deepseek.md`.
 
 Input: `$ARGUMENTS`.
 
@@ -23,7 +25,7 @@ Bước 0: đọc `../conventions/SKILL.md` (quy tắc ghi chép: không bịa, 
 Thiếu thứ nào tạo thứ đó; có rồi thì GIỮ NGUYÊN, không ghi đè, không xoá. Thư mục rỗng đặt file `.gitkeep` để git theo dõi được. Chạy lại init (cập nhật) chỉ bổ sung thứ còn thiếu.
 ```
 .devloopflow/
-├── devloopflow.md          # context + cấu hình dự án (bước 6; mẫu ../conventions/templates/devloopflow.md)
+├── devloopflow.md          # cấu hình quy trình (lệnh, cách kiểm AC, cách viết test, chỗ rủi ro, bản đồ tài liệu nguồn; bước 6; mẫu ../conventions/templates/devloopflow.md)
 ├── .gitignore              # chặn verify/*/evidence/ (mẫu ../conventions/templates/devloopflow-gitignore)
 ├── MEMORY.md               # BẢN ĐỒ kinh nghiệm do reflect và remember ghi (mẫu ../conventions/templates/MEMORY.md; chỉ tiêu đề, hướng dẫn và "Điểm vào dự án")
 ├── memory/                 # mỗi bài học một file M-<n>.md, LOG.md, archive/ (.gitkeep; mẫu ../conventions/templates/memory-item.md, memory-log.md)
@@ -44,7 +46,7 @@ Thiếu thứ nào tạo thứ đó; có rồi thì GIỮ NGUYÊN, không ghi đ
 
 ## Các bước
 1. **Kiểm file đã có**: `.devloopflow/devloopflow.md`, `AGENTS.md`, `CLAUDE.md`, `README*`, `CONTRIBUTING*`. `.devloopflow/devloopflow.md` có rồi thì chế độ cập nhật: đọc hết, giữ mục user viết hoặc đã xác nhận, chỉ sửa mục lệch với dự án, ghi vào "Lịch sử cập nhật". Nếu có `.devloopflow.md` ở gốc dự án (file cũ của bản plugin trước): chuyển nội dung sang `.devloopflow/devloopflow.md`, rồi báo user tự xoá file cũ (skill không tự xoá).
-2. **Khảo sát thật** theo `references/khao-sat.md`: đọc manifest, entry point, router/controller, model/schema, config, test, CI, docker, tài liệu. Dự án nhỏ thì tự làm. Dự án lớn hoặc monorepo thì giao nhiều subagent `explorer` chạy song song, mỗi agent một mảng (stack và build / cấu trúc và module / dữ liệu và API / test và CI / tài liệu và quy ước); input mỗi agent là câu hỏi khảo sát của mảng đó, cách giao: `../conventions/references/nen-tang.md`.
+2. **Khảo sát thật** theo `references/khao-sat.md`: đọc manifest, entry point, router/controller, model/schema, config, test, CI, docker, tài liệu. Dự án nhỏ thì tự làm. Dự án lớn hoặc monorepo thì giao nhiều subagent `explorer` chạy song song, mỗi agent một mảng (stack và build / cấu trúc và module / dữ liệu và API / test và CI / tài liệu và quy ước); input mỗi agent là câu hỏi khảo sát của mảng đó, cách giao: `../conventions/references/nen-tang.md` (OpenCode: xem `../conventions/references/opencode.md`).
 3. **Đọc lại kiểm chứng**: kết quả subagent chỉ là gợi ý. Agent chính mở từng path, xác nhận file tồn tại và nội dung khớp; loại thứ không kiểm chứng được. Kiến trúc và vai trò module chỉ ghi khi đã đọc code hoặc tài liệu chứng minh.
 4. **Lệnh**: lấy nguyên văn từ manifest, Makefile, README, CI. Chạy thử CHỈ lệnh an toàn (xem phiên bản, `--help`, danh sách test, typecheck, lint). Không chạy lệnh ghi DB, deploy, xoá dữ liệu, gọi dịch vụ ngoài có phí. Lệnh chưa chạy thì ghi "chưa chạy thử"; lệnh đã chạy thì chép output thật.
 5. **Hỏi user MỘT LƯỢT** cho mọi mục `CHƯA CÓ NGUỒN` (mục đích dự án nếu không có README, cách chạy app/kiểm AC, môi trường, quy ước ngầm chưa viết ra). Câu trả lời ghi kèm "(user trả lời, <ngày>)". Không điền cho đủ.

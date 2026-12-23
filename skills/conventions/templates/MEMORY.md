@@ -14,7 +14,7 @@
 
 ## Điểm vào dự án
 <!-- Chỉ trỏ tới nơi đã có, không chép nội dung. Giữ đúng các dòng sau; thêm dòng cho tài liệu chính của dự án khi biết. -->
-- Context và lệnh (test, lint, build, chạy app): `.devloopflow/devloopflow.md`
+- Cấu hình quy trình (lệnh test, lint, build, chạy app; cách kiểm AC, cách viết test, chỗ rủi ro): `.devloopflow/devloopflow.md`
 - Lỗi đã sửa và quy tắc phòng tránh: `.devloopflow/errors/INDEX.md`
 - Lỗi nhẹ chờ xử lý: `.devloopflow/review/backlog.md` (đã chuyển sang thư mục thì `backlog/INDEX.md`)
 - Spec, plan, task đang làm: `.devloopflow/specs/`, `.devloopflow/plans/active/`, `.devloopflow/tasks/active/`

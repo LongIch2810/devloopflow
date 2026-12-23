@@ -21,7 +21,7 @@ Nhóm `review` suy ra từ lịch sử trong task file nên kém chắc chắn h
 
 ## Cách làm
 1. Chọn nhóm theo `$ARGUMENTS`. Có `<id task>` thì chỉ đọc `verify/<id>/fails.md` và task `<id>` trong `tasks/active/` (và mục backlog có "Task nguồn" là id đó).
-2. Đọc từng sổ trong nhóm, đếm đúng theo cột "Tính là tồn đọng khi". Không đoán trạng thái từ chữ ngoài cột trạng thái. Với backlog: Cách đếm (BẮT BUỘC, mọi skill đếm backlog): chỉ đếm theo Ô TRẠNG THÁI của từng DÒNG DỮ LIỆU trong bảng "Tổng hợp" (dòng bắt đầu bằng `| B-<n> |`, bỏ dòng tiêu đề và dòng `|---|`): lấy ô cuối, cắt khoảng trắng, so khớp NGUYÊN ô với giá trị trạng thái. TUYỆT ĐỐI không đếm số dòng hay số lần xuất hiện của cụm "chờ xử lý" trong file: cụm đó còn nằm ở tiêu đề, chú thích, khối "Chi tiết" và "Lịch sử trạng thái" nên sẽ đếm dư. Tự kiểm: số dòng bảng = chờ xử lý + sửa một phần + đã sửa + bỏ; không khớp thì có ô trạng thái sai giá trị, liệt kê id của dòng đó thay vì đoán, và số báo cho user phải bằng đúng số mục liệt kê; không bao giờ đếm bằng cách tìm cụm chữ trong cả file.
+2. Đọc từng sổ trong nhóm, đếm đúng theo cột "Tính là tồn đọng khi". Không đoán trạng thái từ chữ ngoài cột trạng thái. Với backlog: Cách đếm (BẮT BUỘC, mọi skill đếm backlog): chỉ đếm theo ô của cột có tiêu đề `Trạng thái` trong từng DÒNG DỮ LIỆU của bảng "Tổng hợp" (`backlog.md`) hoặc bảng của `backlog/INDEX.md` (dòng bắt đầu bằng `| B-<n> |`, bỏ dòng tiêu đề và dòng `|---|`): xác định vị trí cột `Trạng thái` từ dòng tiêu đề, lấy đúng ô đó, cắt khoảng trắng, so khớp NGUYÊN ô với giá trị trạng thái — KHÔNG giả định trạng thái là ô cuối (bảng `backlog/INDEX.md` có thêm cột `Chi tiết` sau cột `Trạng thái`). Với `backlog.md`: tự kiểm số dòng dữ liệu = chờ xử lý + sửa một phần + đã sửa + bỏ; không khớp thì có ô trạng thái sai giá trị, liệt kê id của dòng đó thay vì đoán. Với `backlog/INDEX.md`: bảng chỉ có `chờ xử lý` hoặc `sửa một phần` (mục `đã sửa`/`bỏ` đã chuyển sang `archive/`), nên tồn đọng = tổng số dòng dữ liệu; ô nào không phải hai giá trị đó là sai, liệt kê id. TUYỆT ĐỐI không đếm số dòng hay số lần xuất hiện của cụm "chờ xử lý" trong file: cụm đó còn nằm ở tiêu đề, chú thích, khối "Chi tiết" và "Lịch sử trạng thái" nên sẽ đếm dư. Số báo cho user phải bằng đúng số mục liệt kê; không bao giờ đếm bằng cách tìm cụm chữ trong cả file.
 3. In kết quả theo mẫu dưới.
 
 ## Mẫu kết quả
@@ -35,7 +35,7 @@ verify (<b>)
 - <id task> / V<lần>-<k> [<loại>] AC-<n> — <tóm tắt> (phát hiện ở lần <n>)
 
 review (<c>)
-- <id task> / R<vòng>-<k> [Critical|High|Medium] <file>:<dòng> — <tóm tắt> (suy ra từ Lịch sử review, vòng sửa <k>/5)
+- <id task> / R<vòng>-<k> [Critical|High|Medium] <file>:<dòng> — <tóm tắt> (suy ra từ Lịch sử review, vòng sửa <k>/<giới hạn: 5 đầy đủ, 1 nhỏ>)
 
 Làm tiếp: <lệnh cụ thể cho nhóm có nhiều nhất, hoặc "Không có lỗi tồn đọng">
 ```

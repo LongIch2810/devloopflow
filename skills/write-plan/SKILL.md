@@ -6,9 +6,11 @@ argument-hint: "<mô tả task | id>"
 
 # write-plan
 
-Trên Codex, gọi `planner` bằng `spawn_agent` với `fork_turns: "none"`, `model: "gpt-6.1-sol"`, `reasoning_effort: "high"`.
+Trên Codex, gọi `planner` bằng `spawn_agent` với `fork_turns: "none"`, model dòng mạnh (`sol`), `reasoning_effort: "high"`. Chọn model ID thật của đúng dòng đó trong danh sách model của phiên: `../conventions/references/codex.md`.
 
 Trên Claude Code, gọi `planner` bằng Agent tool với `subagent_type: "general-purpose"` và `model: "opus"`, `effort: "high"` (luôn truyền `model`, không để kế thừa model phiên).
+
+Trên OpenCode, gọi `planner` bằng công cụ `subagent` với `agent: "dlf-planner"` (chưa cấu hình: `general`), `prompt` = nội dung `role.md` + đầu vào; model chọn trong cấu hình agent theo mức mạnh (`../conventions/references/opencode.md`). Dùng DeepSeek: dùng dòng `flash` (bản mới nhất), effort theo mức (nhỏ `low`, vừa `high`, mạnh `max`) theo `../conventions/references/deepseek.md`.
 
 Input: `$ARGUMENTS`.
 
@@ -30,7 +32,7 @@ Tiêu chuẩn: một agent khác chưa thấy cuộc trò chuyện, chỉ đọc
 
 ## 3. Viết plan (subagent planner)
 - Agent chính gọi `planner` theo `references/planner.md` (hợp đồng gọi: đầu vào phải truyền, đầu ra phải trả, vòng hỏi-đáp). Vai trò và cách giao: `role.md`, `../conventions/references/nen-tang.md`.
-- Đường dẫn tài liệu phải truyền (tuyệt đối): `references/writing-plan.md`, `templates/plan.md` (cạnh file này). Có spec đã duyệt: truyền thêm path `.devloopflow/specs/<id>.md`. Có `.devloopflow/MEMORY.md`: truyền thêm path và các mục `M-<n>` liên quan.
+- Đường dẫn tài liệu phải truyền (tuyệt đối): `references/writing-plan.md`, `templates/plan.md` (cạnh file này). Có spec đã duyệt: truyền thêm path `.devloopflow/specs/<id>.md`. Có `.devloopflow/devloopflow.md`: truyền thêm path (lệnh kiểm AC thật, cách viết test, chỗ rủi ro, quy tắc review riêng). Có `.devloopflow/MEMORY.md`: truyền thêm path và các mục `M-<n>` liên quan.
 - Planner viết `.devloopflow/plans/draft/<id>.md` theo `templates/plan.md` + `references/writing-plan.md`, rồi tự chạy "Kiểm tra sẵn sàng".
 - Planner trả về: path plan, kết quả checklist, "Câu hỏi cho user" (mọi chỗ "CHƯA CÓ NGUỒN"/mơ hồ), giả định cần xác nhận.
 - Còn câu hỏi → agent chính hỏi user (quay lại bước 2), gọi planner lại kèm câu trả lời nguyên văn. Lặp đến khi planner không còn câu hỏi và checklist đạt hết.

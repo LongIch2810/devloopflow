@@ -6,6 +6,9 @@ Kiểm:
 2. Mỗi skills/<tên>/SKILL.md có frontmatter, `name` đúng bằng tên thư mục, có `description`.
 3. Mọi đường dẫn tương đối trong dấu backtick (`../x/y.md`, `references/..`, `templates/..`, `role.md`) trỏ tới file có thật.
 4. Mô tả plugin liệt kê đúng các skill đang có.
+5. Mô tả plugin khớp nhau giữa .claude-plugin/plugin.json, .claude-plugin/marketplace.json và .codex-plugin/plugin.json.
+6. Bảng Skill trong README.md liệt kê đúng các skill đang có.
+7. Mọi tham chiếu /devloopflow:<skill> trong README và skills/ là skill có thật.
 
 Chạy: python scripts/check-docs.py   (thoát mã 1 nếu có lỗi)
 """
@@ -105,6 +108,40 @@ try:
             warnings.append("Skill `%s` chưa có trong mô tả plugin (.claude-plugin/plugin.json)" % n)
 except Exception as e:  # noqa: BLE001
     warnings.append("Không kiểm được mô tả plugin: %s" % e)
+
+# 5. mô tả plugin khớp nhau giữa các manifest (claude plugin, claude marketplace, codex plugin)
+try:
+    claude_desc = json.loads(rd(os.path.join(ROOT, ".claude-plugin/plugin.json"))).get("description")
+    codex_desc = json.loads(rd(os.path.join(ROOT, ".codex-plugin/plugin.json"))).get("description")
+    mk_desc = (json.loads(rd(os.path.join(ROOT, ".claude-plugin/marketplace.json"))).get("plugins") or [{}])[0].get("description")
+    if len({claude_desc, codex_desc, mk_desc}) > 1:
+        err("Mô tả plugin lệch nhau giữa .claude-plugin/plugin.json, .claude-plugin/marketplace.json và .codex-plugin/plugin.json")
+except Exception as e:  # noqa: BLE001
+    err("Không kiểm được mô tả plugin giữa các manifest: %s" % e)
+
+# 6. bảng Skill trong README khớp thư mục skills/
+readme_path = os.path.join(ROOT, "README.md")
+if os.path.isfile(readme_path):
+    table = set(re.findall(r"^\|\s*`([a-z][a-z0-9-]*)`\s*\|", rd(readme_path), re.M))
+    for n in sorted(set(skill_names) - table):
+        err("README.md thiếu skill `%s` trong bảng Skill" % n)
+    for n in sorted(table - set(skill_names)):
+        err("README.md nhắc skill `%s` nhưng không có thư mục skills/%s" % (n, n))
+
+# 7. tham chiếu /devloopflow:<skill> phải là skill có thật
+cmd_re = re.compile(r"/devloopflow:([a-z][a-z0-9-]*)")
+md_files = []
+if os.path.isfile(readme_path):
+    md_files.append(readme_path)
+for dirpath, _dirs, files in os.walk(SKILLS):
+    for fn in sorted(files):
+        if fn.endswith(".md"):
+            md_files.append(os.path.join(dirpath, fn))
+for path in md_files:
+    for name in cmd_re.findall(rd(path)):
+        if name not in set(skill_names):
+            err("%s nhắc /devloopflow:%s nhưng skill không tồn tại" %
+                (os.path.relpath(path, ROOT).replace(os.sep, "/"), name))
 
 for w in warnings:
     print("CẢNH BÁO:", w)
