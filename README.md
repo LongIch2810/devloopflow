@@ -1,6 +1,6 @@
 # devloopflow
 
-Plugin quy trình phát triển phần mềm cho **Claude Code**, **Codex** và **OpenCode**; dùng được với các dòng model **Claude**, **OpenAI** và **DeepSeek**. Dùng từng skill rời, hoặc chạy cả chuỗi bằng một lệnh. Nội dung tiếng Việt.
+Plugin quy trình phát triển phần mềm cho **Claude Code**, **Codex**, **OpenCode** và **Antigravity**; dùng được với các dòng model **Claude**, **OpenAI**, **DeepSeek** và **Gemini** (Antigravity). Dùng từng skill rời, hoặc chạy cả chuỗi bằng một lệnh. Nội dung tiếng Việt.
 
 Flow đầy đủ: khám phá → làm rõ → **spec (user duyệt spec)** → plan → **cổng duyệt (user phải nói rõ "duyệt")** → TDD theo sub-task → kiểm tra toàn bộ → code review (tối đa 5 vòng sửa) → kiểm AC có bằng chứng (chạy một lần; FAIL thì bạn sửa rồi gọi verify-ac chạy lại riêng; mọi AC phải PASS mới đóng) → **cập nhật tài liệu liên quan (bạn duyệt từng chỗ)** → **ghi kinh nghiệm vào `MEMORY.md`** → đóng task. Mọi lỗi đã sửa được ghi vào `.devloopflow/errors/` và được đọc lại ở 6 thời điểm để không lặp.
 
@@ -31,27 +31,27 @@ Flow đầy đủ: khám phá → làm rõ → **spec (user duyệt spec)** → 
 
 Gọi trên Claude Code: `/devloopflow:run <mô tả task>`, `/devloopflow:write-plan ...`, `/devloopflow:review-code ...`. Tiếp tục task dở: `/devloopflow:run <id trong .devloopflow/tasks/active/>`.
 
-Trên Codex: gọi skill theo cách Codex gọi skill của plugin (xem cách cài bên dưới). Trên OpenCode: gọi skill bằng tên ID, ví dụ `@run <mô tả task>`, `@init`, `@small-task <mô tả>` (hoặc yêu cầu OpenCode dùng skill `run`/`init`/...); OpenCode không có lệnh `/devloopflow:<skill>`.
+Trên Codex: gọi skill theo cách Codex gọi skill của plugin (xem cách cài bên dưới). Trên OpenCode: gọi skill bằng tên ID, ví dụ `@run <mô tả task>`, `@init`, `@small-task <mô tả>` (hoặc yêu cầu OpenCode dùng skill `run`/`init`/...); OpenCode không có lệnh `/devloopflow:<skill>`. Trên Antigravity: gọi trực tiếp bằng `/<tên-skill>`, ví dụ `/init`, `/run <mô tả task>`, `/small-task <mô tả>`, `/doctor` (hoặc mô tả tự nhiên để kích hoạt skill).
 
 ## Subagent
 
 `explorer`, `spec-reviewer`, `planner`, `tdd`, `code-reviewer`, `ac-verifier`. Prompt của từng vai trò nằm ở `skills/<skill>/role.md` (nguồn duy nhất, dùng được trên mọi nền tảng). Cả Claude Code, Codex và OpenCode giao việc bằng cách nạp nội dung `role.md` vào prompt của subagent; plugin không có thư mục `agents/` cho Claude Code/Codex. Trên OpenCode, khai báo thêm các subagent `dlf-*` (mỗi vai trò một agent, mang model theo mức và quyền) trong `opencode.jsonc` theo `skills/conventions/references/opencode.md`; chưa khai báo thì dùng subagent có sẵn `general`/`explore`.
 
-Plugin hỗ trợ Claude Code, Codex và OpenCode; dùng được với model Claude, OpenAI và DeepSeek. Cách giao subagent và chọn model: `skills/conventions/references/nen-tang.md` (chung, bảng mức model), `claude-code.md`, `codex.md`, `opencode.md`, `deepseek.md`. Codex hiện bật multi-agent theo mặc định (không cần `multi_agent = true`); nếu phiên không có `spawn_agent`, cập nhật Codex CLI rồi mở phiên mới. OpenCode dùng công cụ `subagent`. DeepSeek không có CLI riêng: dùng DeepSeek như model provider qua Claude Code, Codex hoặc OpenCode (xem `deepseek.md`).
+Plugin hỗ trợ Claude Code, Codex, OpenCode và Antigravity; dùng được với model Claude, OpenAI, DeepSeek và Gemini (Antigravity). Cách giao subagent và chọn model: `skills/conventions/references/nen-tang.md` (chung, bảng mức model), `claude-code.md`, `codex.md`, `opencode.md`, `deepseek.md`, và `rules/AGENTS.md` (quy tắc luôn bật cho Antigravity: ánh xạ `invoke_subagent` / `define_subagent` / `send_message`, các dòng Gemini mới của Antigravity và `doctor`). Codex hiện bật multi-agent theo mặc định (không cần `multi_agent = true`); nếu phiên không có `spawn_agent`, cập nhật Codex CLI rồi mở phiên mới. OpenCode dùng công cụ `subagent`. DeepSeek không có CLI riêng: dùng DeepSeek như model provider qua Claude Code, Codex hoặc OpenCode (xem `deepseek.md`).
 
 Tên model trong tài liệu là **tên mức/dòng model** (không chép cứng model ID có số phiên bản); khi gọi, chọn model ID thật của đúng dòng đó trong danh sách model của phiên:
 
-| Mức | Claude Code | Codex | DeepSeek |
-|---|---|---|---|
-| mạnh | `opus` | `sol` | `flash` (effort `max`) |
-| vừa | `sonnet` | `terra` | `flash` (effort `high`) |
-| nhỏ | `haiku` | `luna` | `flash` (effort `low`) |
+| Mức | Claude Code | Codex | DeepSeek | Antigravity (Gemini) |
+|---|---|---|---|---|
+| mạnh | `opus` | `sol` | `flash` (effort `max`) | `Gemini Neon` (`High`, dự phòng `Carbon` / `pro`; gói Free/Plus: `Helium` `High`/`XHigh`) |
+| vừa | `sonnet` | `terra` | `flash` (effort `high`) | `Gemini Helium` (`High`, dự phòng `Carbon` `Medium` / `Hydrogen` `High` / `flash`) |
+| nhỏ | `haiku` | `luna` | `flash` (effort `low`) | `Gemini Hydrogen` (`Low`, dự phòng `Helium` `Low` / `flash_lite`) |
 
-Với DeepSeek: dùng dòng `flash` (bản mới nhất) cho cả ba mức, phân biệt bằng effort `low`/`high`/`max`; `pro` là dòng cũ hơn, yếu hơn ở coding/agent và đắt hơn nên không dùng mặc định (xem `skills/conventions/references/deepseek.md`).
+Với DeepSeek: dùng dòng `flash` (bản mới nhất) cho cả ba mức, phân biệt bằng effort `low`/`high`/`max`; `pro` là dòng cũ hơn, yếu hơn ở coding/agent và đắt hơn nên không dùng mặc định (xem `skills/conventions/references/deepseek.md`). Với Antigravity: agent chính có thể chạy bằng `Orchestrator` (`Orchestrator (Neon)` / `Orchestrator (Carbon)`) hoặc `Gemini Neon`, còn các subagent đơn vai trò chọn trực tiếp model đơn đúng mức trong danh sách model thật của phiên (chi tiết: `rules/AGENTS.md` và `.antigravity-plugin/README.md`).
 
 ## Điều khiển trình duyệt (MCP Playwright)
 
-Plugin kèm sẵn MCP server `@playwright/mcp`: Claude Code khai báo trong manifest plugin, Codex lấy cấu hình từ `.mcp.json`. Với OpenCode, khai báo trong `opencode.jsonc` (config toàn cục `~/.config/opencode/opencode.jsonc` hoặc của dự án):
+Plugin kèm sẵn MCP server `@playwright/mcp`: Claude Code khai báo trong manifest plugin, Codex lấy cấu hình từ `.mcp.json`, Antigravity lấy cấu hình từ `mcp_config.json` (namespace `devloopflow_playwright`, có thể dùng kèm subagent `browser` tích hợp khi Playwright MCP chưa bật). Với OpenCode, khai báo trong `opencode.jsonc` (config toàn cục `~/.config/opencode/opencode.jsonc` hoặc của dự án):
 ```jsonc
 {
   "mcp": {
@@ -140,6 +140,16 @@ OpenCode (skill đọc từ đường dẫn cấu hình, không cài qua marketp
 ```
    Thay `<provider>/<model ...>` bằng model thật của provider đang dùng (Claude/OpenAI/DeepSeek) theo mức trong bảng trên; thêm `dlf-tdd-strong` (mức mạnh) khi cần leo thang model vòng sửa 4-5, `dlf-code-reviewer-strong` khi review diff lớn/rủi ro. Chi tiết (quyền, `sessionID`, agent bằng file `.opencode/agents/`, cách nạp skill): `skills/conventions/references/opencode.md`. Có thể thay cách trỏ `skills` bằng copy các thư mục con của `skills/` (gồm cả `conventions/`) vào `.opencode/skills/` hoặc `~/.config/opencode/skills/`. Kiểm tra lại: `opencode debug agents`, `opencode debug config`.
 
+Antigravity (App, CLI `agy`, IDE và IDE Extensions — manifest nằm ở `.antigravity-plugin/plugin.json`, quy tắc nền tảng luôn bật ở `rules/AGENTS.md`, MCP Playwright ở `mcp_config.json`, chi tiết ở `.antigravity-plugin/README.md`):
+- **Antigravity CLI:**
+  ```sh
+  agy plugin install https://github.com/LongIch2810/devloopflow
+  agy plugin list
+  ```
+  Thử từ thư mục local: `agy plugin install /duong/dan/toi/devloopflow`.
+- **Toàn cục (Antigravity App / IDE — dùng cho mọi dự án):** clone hoặc copy repo vào `~/.gemini/config/plugins/devloopflow/` (Windows: `%USERPROFILE%\.gemini\config\plugins\devloopflow\`).
+- **Theo từng dự án (Workspace):** copy vào `<du-an>/.agents/plugins/devloopflow/` hoặc khai báo trong `<du-an>/.agents/plugins.json`.
+
 ## Cập nhật lên bản mới
 
 Claude Code:
@@ -159,11 +169,13 @@ Lệnh đầu làm mới bản marketplace lấy từ Git, lệnh hai cài lại
 
 OpenCode: cập nhật bản repo nguồn (`git pull`), rồi nạp lại config/khởi động lại phiên; nếu đã copy skill vào `.opencode/skills/` thì copy lại bản mới (nhớ copy cả `conventions/`).
 
+Antigravity: nếu cài qua CLI thì chạy lại `agy plugin install https://github.com/LongIch2810/devloopflow` (hoặc `git pull` bản clone rồi `agy plugin install /duong/dan/toi/devloopflow`); nếu clone trực tiếp vào `~/.gemini/config/plugins/devloopflow/` thì chạy `git pull` trong thư mục đó.
+
 Sau khi cập nhật, chạy `/devloopflow:doctor` để xác nhận đang ở đúng phiên bản và môi trường chạy được (kể cả việc giao thử subagent). Plugin cài từ marketplace nhận bản mới theo số version, nên một thay đổi chưa nâng version sẽ chưa tới máy bạn.
 
 ## Cách dùng
 
-Ví dụ lệnh bên dưới viết theo Claude Code (`/devloopflow:<skill>`). Trên Codex gọi skill theo cách Codex gọi skill của plugin. Trên OpenCode gọi skill bằng tên ID, ví dụ `@init`, `@run <mô tả task>`, `@small-task <mô tả>`, `@status` (hoặc yêu cầu dùng skill `<tên>`).
+Ví dụ lệnh bên dưới viết theo Claude Code (`/devloopflow:<skill>`). Trên Codex gọi skill theo cách Codex gọi skill của plugin. Trên OpenCode gọi skill bằng tên ID, ví dụ `@init`, `@run <mô tả task>`, `@small-task <mô tả>`, `@status` (hoặc yêu cầu dùng skill `<tên>`). Trên Antigravity gọi trực tiếp bằng `/<skill>`, ví dụ `/init`, `/run <mô tả task>`, `/small-task <mô tả>`, `/status`, `/doctor`.
 
 ### 1. Một lần cho mỗi dự án: `init`
 
@@ -324,7 +336,8 @@ Thư mục `evidence/` chứa log và ảnh chụp thô nên không bao giờ l�
 ```
 devloopflow/
 ├── .claude-plugin/   .codex-plugin/   .agents/plugins/    # manifest Claude Code và Codex
-└── skills/<skill>/SKILL.md [+ role.md] [+ references/] [+ templates/]   # dùng chung cho cả 3 nền tảng
+├── .antigravity-plugin/  mcp_config.json  rules/AGENTS.md  assets/logo.svg   # plugin Antigravity
+└── skills/<skill>/SKILL.md [+ role.md] [+ references/] [+ templates/]   # dùng chung cho mọi nền tảng
 ```
 
 ## Quy tắc cốt lõi

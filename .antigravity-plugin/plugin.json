@@ -1,0 +1,31 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "devloopflow",
+  "displayName": "DevLoopFlow",
+  "version": "0.5.0",
+  "description": "Quy trình phát triển phần mềm có cổng duyệt spec/plan, TDD theo sub-task, code review, kiểm AC có bằng chứng và sổ lỗi .devloopflow/errors/ bằng subagent.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Khởi tạo devloopflow cho dự án này bằng skill init",
+    "Chạy quy trình devloopflow đầy đủ (run) cho một tính năng mới",
+    "Kiểm tra môi trường devloopflow hiện tại bằng skill doctor"
+  ],
+  "author": {
+    "name": "Ich Trac Huy Long",
+    "url": "https://github.com/LongIch2810"
+  },
+  "homepage": "https://github.com/LongIch2810/devloopflow",
+  "repository": "https://github.com/LongIch2810/devloopflow",
+  "license": "MIT",
+  "keywords": [
+    "workflow",
+    "tdd",
+    "planning",
+    "code-review",
+    "acceptance-testing",
+    "subagents",
+    "skills",
+    "antigravity",
+    "gemini"
+  ]
+}

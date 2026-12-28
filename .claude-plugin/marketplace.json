@@ -8,7 +8,7 @@
     {
       "name": "devloopflow",
       "description": "Quy trình phát triển phần mềm có cổng duyệt plan cho Claude Code, Codex và OpenCode, dùng được với model Claude, OpenAI và DeepSeek: các skill rời (init, doctor, small-task, status, resume, open-issues, sync-docs, reflect, remember, explore, write-spec, write-plan, tdd-task, review-code, verify-ac, fix-verify, fix-backlog, record-error) và lệnh run chạy cả chuỗi; spec-reviewer, planner, TDD, reviewer, kiểm AC là subagent; lỗi đã sửa ghi vào .devloopflow/errors/ để không lặp",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "source": "./",
       "author": {
         "name": "Ich Trac Huy Long"
