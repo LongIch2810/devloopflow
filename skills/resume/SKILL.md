@@ -6,7 +6,7 @@ argument-hint: "[id task]  (bỏ trống: dùng task đang dở duy nhất, ho�
 
 # resume
 
-Khi tiếp tục trên Codex, mọi lời gọi subagent dùng đúng model theo `../run/SKILL.md`: `spawn_agent` với `fork_turns: "none"`, `reasoning_effort: "high"`; model theo mức: `explorer` → dòng nhỏ (`luna`); `planner`, `spec-reviewer`, `code-reviewer`, `ac-verifier` → dòng mạnh (`sol`); `tdd` → dòng vừa (`terra`) (vòng sửa 4–5: `sol`). Chọn model ID thật của đúng dòng đó trong danh sách model của phiên: `../conventions/references/codex.md`.
+Khi tiếp tục trên Codex, chọn model và effort theo `../run/SKILL.md` và `../conventions/references/codex.md`. Chỉ dùng lại Astra nếu phê duyệt trước đó bao gồm đúng bước đang tiếp tục.
 
 Khi tiếp tục trên Claude Code, mọi lời gọi subagent dùng Agent tool với `subagent_type: "general-purpose"` và LUÔN truyền `model` theo `../run/SKILL.md`: `explorer` → `haiku`; `planner` → `opus` kèm `effort: "high"`; `spec-reviewer`/`code-reviewer`/`ac-verifier`/`tdd` → `sonnet` (vòng sửa 4–5 của `tdd`: `opus`).
 

@@ -9,7 +9,7 @@ argument-hint: "<mô tả task nhỏ> | <id task nhỏ đang dở trong .devloop
 Dành cho thay đổi nhỏ, rõ, ít rủi ro, để không phải qua toàn bộ nghi thức của `/devloopflow:run`. Các chốt chặn lõi KHÔNG đổi: không code khi plan chưa được user duyệt, TDD đỏ trước, `tdd` viết code (agent chính không tự viết code production), review và kiểm AC bằng subagent context sạch, mọi AC PASS có bằng chứng, không đụng git.
 
 Cách giao subagent giống `run` (xem `../run/SKILL.md` và `../conventions/references/nen-tang.md`):
-- Codex: `spawn_agent` với `fork_turns: "none"`, `reasoning_effort: "high"`; model theo mức: `planner`, `code-reviewer`, `ac-verifier` → dòng mạnh (`sol`); `tdd` → dòng vừa (`terra`). Chọn model ID thật của đúng dòng đó trong danh sách model của phiên: `../conventions/references/codex.md`.
+- Codex: áp dụng bảng định tuyến và kiểm tra trước khi gọi trong `../conventions/references/codex.md` cho mọi subagent.
 - Claude Code: Agent tool với `subagent_type: "general-purpose"` và LUÔN truyền `model`: `planner` → `opus` kèm `effort: "high"`; `code-reviewer`, `ac-verifier`, `tdd` → `sonnet`.
 - OpenCode: công cụ `subagent` với `agent: "dlf-planner"` / `"dlf-code-reviewer"` / `"dlf-ac-verifier"` / `"dlf-tdd"` (chưa cấu hình thì `general`), `prompt` = nội dung file role.md của vai trò (đường dẫn tuyệt đối, bỏ frontmatter) + đầu vào; model chọn trong cấu hình agent theo mức: `../conventions/references/opencode.md`.
 - DeepSeek (qua Claude Code, Codex hoặc OpenCode): dùng dòng `flash` (bản mới nhất), effort theo mức (nhỏ `low`, vừa `high`, mạnh `max`) theo `../conventions/references/deepseek.md`.

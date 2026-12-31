@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "devloopflow",
   "displayName": "DevLoopFlow",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Quy trình phát triển phần mềm có cổng duyệt spec/plan, TDD theo sub-task, code review, kiểm AC có bằng chứng và sổ lỗi .devloopflow/errors/ bằng subagent.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

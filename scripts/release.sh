@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Release devloopflow: kiểm tài liệu, nâng version ở 3 file, commit, push, tag, GitHub Release.
+# Release devloopflow: kiểm tài liệu, nâng version ở các manifest, commit, push, tag, GitHub Release.
 #
 # Dùng:  scripts/release.sh <version> "<mô tả ngắn>" [--notes-file <file>] [--dry-run]
 # Ví dụ: scripts/release.sh 0.3.9 "memory làm bản đồ"
@@ -78,7 +78,7 @@ fi
 
 echo "== Nâng version"
 sed -i "s/\"version\": \"$CUR\"/\"version\": \"$VERSION\"/" \
-  .claude-plugin/plugin.json .claude-plugin/marketplace.json .codex-plugin/plugin.json
+  .claude-plugin/plugin.json .claude-plugin/marketplace.json .codex-plugin/plugin.json .antigravity-plugin/plugin.json
 "$PY" -I scripts/check-docs.py
 
 echo "== Commit, push, tag"

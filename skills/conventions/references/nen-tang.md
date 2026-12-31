@@ -28,13 +28,15 @@ Dùng model yếu nhất đủ sức làm vai trò đó, để tiết kiệm chi
 
 Chi tiết cách ghi từng tên: `claude-code.md`, `codex.md`, `opencode.md` (OpenCode chọn model trong cấu hình agent, dạng `<provider>/<model>` hoặc `<provider>/<model>#<variant>`), `deepseek.md`. Với DeepSeek: dùng dòng `flash` (bản mới nhất) cho cả ba mức, phân biệt mức bằng effort `low`/`high`/`max`; dòng `pro` cũ hơn, yếu hơn ở coding/agent và đắt hơn nên không dùng mặc định.
 
+Trên Codex dùng trực tiếp bảng vai trò và effort trong `codex.md` khi chọn model cho một bước. Bảng chung ở đây mô tả các tầng giữa nhiều nền tảng.
+
 - **LUÔN ghi rõ model khi giao subagent** (trên Codex ghi cả `reasoning_effort`; trên OpenCode chọn đúng agent đã cấu hình model theo mức). Bỏ trống thì subagent kế thừa model của phiên, thường là model đắt nhất, làm mất tác dụng của việc chọn model theo vai trò, nên phải ghi rõ.
 - **Việc cơ học** (tìm kiếm, khám phá, spec rõ ràng, 1-2 file): mức nhỏ hoặc vừa. `explorer` mặc định nhỏ.
 - **Việc cần phối hợp nhiều file, gỡ lỗi, đánh giá**: mức vừa (`tdd`, `spec-reviewer`, `ac-verifier`).
 - **Việc thiết kế và kiến trúc**: mức mạnh (`planner`).
 - **Code review**: chọn theo kích thước, độ phức tạp và rủi ro của diff. Diff nhỏ, cơ học: vừa. Diff lớn hoặc rủi ro cao (bảo mật, đổi dữ liệu hoặc API, đồng thời): mạnh.
-- **Vòng sửa 4-5** (xem `../SKILL.md` mục "Vòng sửa và leo thang model"): model cao hơn ít nhất một bậc so với người sửa đang bị kẹt.
-- **Số lượt tốn kém hơn giá token.** Model nhỏ nhất thường mất gấp 2-3 lần số lượt với việc nhiều bước nên tổng chi phí lại cao hơn. Lấy mức **vừa làm mức sàn** cho reviewer và cho `tdd` (plan của plugin mô tả bằng lời và AC, không có sẵn code đầy đủ để chép).
+- **Vòng sửa 4-5** (xem `../SKILL.md` mục "Vòng sửa và leo thang model"): giao phiên sạch và tăng model hoặc effort theo quy tắc nền tảng. Trên Codex áp dụng giới hạn Astra trong `codex.md`.
+- **Tính chi phí của cả task.** Mức nhỏ phù hợp khi đầu việc và cách kiểm đã rõ. Giữ mức **vừa làm mức sàn** cho reviewer và `tdd`. Khi model nhẹ làm tăng lượt sửa, so lại chi phí và kết quả nghiệm thu theo `chi-phi-token.md` (cạnh file này).
 - Dòng `model:` và `effort:` trong frontmatter của `role.md` chỉ ghi mức tham khảo; không có gì tự áp dụng chúng (plugin không có thư mục `agents/` cho Claude Code/Codex; với OpenCode, vai trò vẫn nạp bằng `role.md` vào prompt còn agent `dlf-*` chỉ mang model/quyền), nên mỗi lần giao vẫn phải chọn đúng model/agent.
 
 ## Nền tảng không bật subagent

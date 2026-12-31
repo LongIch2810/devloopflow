@@ -2,7 +2,7 @@
 """Kiểm tài liệu của plugin devloopflow trước khi release.
 
 Kiểm:
-1. Version giống nhau ở .claude-plugin/plugin.json, .claude-plugin/marketplace.json, .codex-plugin/plugin.json.
+1. Version giống nhau ở manifest Claude Code, Codex, Antigravity và marketplace Claude Code.
 2. Mỗi skills/<tên>/SKILL.md có frontmatter, `name` đúng bằng tên thư mục, có `description`.
 3. Mọi đường dẫn tương đối trong dấu backtick (`../x/y.md`, `references/..`, `templates/..`, `role.md`) trỏ tới file có thật.
 4. Mô tả plugin liệt kê đúng các skill đang có.
@@ -37,7 +37,7 @@ def err(msg):
 
 # 1. version
 versions = {}
-for rel in (".claude-plugin/plugin.json", ".codex-plugin/plugin.json"):
+for rel in (".claude-plugin/plugin.json", ".codex-plugin/plugin.json", ".antigravity-plugin/plugin.json"):
     try:
         versions[rel] = json.loads(rd(os.path.join(ROOT, rel)))["version"]
     except Exception as e:  # noqa: BLE001

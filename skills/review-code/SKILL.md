@@ -6,7 +6,7 @@ argument-hint: "<id task | phạm vi review>"
 
 # review-code
 
-Trên Codex, gọi `code-reviewer` bằng `spawn_agent` với `fork_turns: "none"`, model dòng mạnh (`sol`), `reasoning_effort: "high"`. Khi gọi `tdd` sửa finding, dùng model dòng vừa (`terra`) (vòng sửa 4–5: `sol`) với cùng `fork_turns` và `reasoning_effort`. Chọn model ID thật của đúng dòng đó trong danh sách model của phiên: `../conventions/references/codex.md`.
+Trên Codex, áp dụng bảng định tuyến và kiểm tra trước khi gọi trong `../conventions/references/codex.md` cho `code-reviewer` và `tdd`, kể cả vòng sửa 4–5.
 
 Trên Claude Code, gọi `code-reviewer` bằng Agent tool với `subagent_type: "general-purpose"` và `model: "sonnet"`; gọi `tdd` sửa finding với `model: "sonnet"` (vòng sửa 4–5: `model: "opus"`). Luôn truyền `model`, không để kế thừa model phiên.
 

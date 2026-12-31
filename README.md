@@ -87,6 +87,8 @@ codex plugin list
 ```
 Thử từ thư mục local: `codex plugin marketplace add /duong/dan/toi/devloopflow`, rồi chạy hai lệnh cuối ở trên. Mở phiên Codex mới sau khi cài. Marketplace của repo nằm ở `.agents/plugins/marketplace.json`; manifest plugin nằm ở `.codex-plugin/plugin.json`.
 
+DevLoopFlow áp dụng [quy tắc tiết kiệm token và kiểm chứng chất lượng](skills/conventions/references/chi-phi-token.md) trên mọi nền tảng. Trên Codex, [bảng model và effort](skills/conventions/references/codex.md) dùng Luna cho khám phá cơ học, Terra cho kiểm giao diện hoặc bản sửa hẹp có test rõ, Sol cho coding thường lệ và review, Astra cho bước phức tạp đã duyệt. [Nguồn và kiểm chứng trên test hồi quy](skills/conventions/references/kiem-chung-model-codex.md) giải thích cách chọn và khi nào tăng effort. `.codex/config.toml` của checkout này đặt Terra/Medium làm dự phòng cho lời gọi thiếu model.
+
 OpenCode (skill đọc từ đường dẫn cấu hình, không cài qua marketplace):
 1. Có bản repo devloopflow trên máy (clone hoặc tải về).
 2. Thêm vào `opencode.jsonc` (toàn cục `~/.config/opencode/opencode.jsonc` hoặc của dự án) đường dẫn tuyệt đối tới thư mục `skills` của repo, các subagent `dlf-*` (mỗi vai trò một agent, model chọn theo mức) và MCP Playwright. Ví dụ tối thiểu:
@@ -356,5 +358,5 @@ Kỷ luật TDD (`skills/tdd-task/`) và quy tắc viết test (`references/writ
 
 ## Phát hành (cho người bảo trì)
 
-- `python scripts/check-docs.py`: kiểm version ba file giống nhau, frontmatter của mọi `SKILL.md`, mọi đường dẫn tương đối trong tài liệu có file thật, mô tả plugin khớp danh sách skill, mô tả plugin khớp nhau giữa các manifest (`.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.codex-plugin/plugin.json`), bảng Skill trong README khớp thư mục `skills/`, mọi tham chiếu `/devloopflow:<skill>` là skill có thật. Lỗi thì thoát mã 1.
+- `python scripts/check-docs.py`: kiểm version đồng nhất giữa các manifest và marketplace Claude Code, frontmatter của mọi `SKILL.md`, mọi đường dẫn tương đối trong tài liệu có file thật, mô tả plugin khớp danh sách skill, mô tả plugin khớp nhau giữa các manifest (`.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.codex-plugin/plugin.json`), bảng Skill trong README khớp thư mục `skills/`, mọi tham chiếu `/devloopflow:<skill>` là skill có thật. Lỗi thì thoát mã 1.
 - `scripts/release.sh <x.y.z> "<mô tả ngắn>" [--notes-file <file>] [--dry-run]`: chạy kiểm tài liệu, nâng version ở ba file, commit, push, tag, tạo GitHub Release. `--dry-run` chỉ kiểm và in ghi chú release.

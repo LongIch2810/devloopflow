@@ -6,7 +6,7 @@ argument-hint: "<mô tả task> | <id task đang dở trong .devloopflow/tasks/a
 
 # /devloopflow:run <task>
 
-Trên Codex, mỗi lần gọi subagent dùng `spawn_agent` với `fork_turns: "none"` và `reasoning_effort: "high"`, model theo mức: `explorer` → dòng nhỏ (`luna`); `planner`, `spec-reviewer`, `code-reviewer`, `ac-verifier` → dòng mạnh (`sol`); `tdd` → dòng vừa (`terra`) (vòng sửa 4–5: `sol`). Chọn model ID thật của đúng dòng đó trong danh sách model của phiên: `../conventions/references/codex.md`.
+Trên Codex, áp dụng bảng định tuyến và kiểm tra trước khi gọi trong `../conventions/references/codex.md` cho mọi subagent, kể cả khi agent chính chạy Astra.
 
 Trên Claude Code, mỗi lần gọi subagent dùng Agent tool với `subagent_type: "general-purpose"` và LUÔN truyền `model` (không truyền thì kế thừa model phiên): `explorer` → `model: "haiku"`; `planner` → `model: "opus"` kèm `effort: "high"`; `spec-reviewer`, `code-reviewer`, `ac-verifier`, `tdd` → `model: "sonnet"` (vòng sửa 4–5 của `tdd`: `model: "opus"`).
 

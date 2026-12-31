@@ -3,6 +3,8 @@
 Quy tắc luôn bật này hướng dẫn agent **Antigravity** (App, CLI, IDE và IDE Extensions) chạy toàn bộ 20 skill của plugin `devloopflow` trong thư mục `skills/` mà không cần sửa các skill dùng chung. Mọi nguyên tắc bất biến của `devloopflow` (không bịa, không tóm tắt khi ghi file, cổng duyệt spec/plan, TDD đỏ trước, review và kiểm AC bằng subagent context sạch, không đụng git, kiểm chứng trước khi tuyên bố, đọc `.devloopflow/errors/` ở 6 thời điểm và `.devloopflow/MEMORY.md`) giữ nguyên.
 
 ## 1. Cách gọi skill trên Antigravity
+
+Áp dụng mục “Chi phí theo phiên và subagent” trong `../skills/conventions/SKILL.md` với mọi skill. Dùng bảng Gemini bên dưới để chọn model theo độ khó của từng vai trò trước khi gọi.
 - Các skill trong `skills/<tên>/SKILL.md` được gọi trực tiếp bằng `/<tên-skill>` (ví dụ `/init`, `/run`, `/small-task`, `/status`, `/resume`, `/doctor`, `/review-code`, `/verify-ac`, `/fix-verify`, `/fix-backlog`, `/remember`, `/reflect`, `/sync-docs`, `/open-issues`, `/explore`, `/write-spec`, `/write-plan`, `/tdd-task`, `/record-error`) hoặc kích hoạt tự nhiên theo mô tả.
 - Khi tài liệu skill nhắc lệnh kiểu `/devloopflow:<tên>` (cú pháp Claude Code), trên Antigravity hiểu và hướng dẫn người dùng dùng `/<tên>` (hoặc mô tả yêu cầu để kích hoạt skill `<tên>`).
 - Đường dẫn tương đối trong `SKILL.md` (`../conventions/SKILL.md`, `references/...`, `templates/...`, `role.md`) tính từ thư mục chứa `SKILL.md` đang chạy. Khi giao subagent, **luôn truyền đường dẫn tuyệt đối** tới các file tài liệu và template mà vai trò đó cần.

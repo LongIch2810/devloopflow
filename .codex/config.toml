@@ -1,0 +1,4 @@
+# Fallback khi chạy workflow trong checkout này. Skill chọn model theo vai trò.
+[agents]
+default_subagent_model = "gpt-6.1-terra"
+default_subagent_reasoning_effort = "medium"

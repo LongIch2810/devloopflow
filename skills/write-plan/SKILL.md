@@ -6,7 +6,7 @@ argument-hint: "<mô tả task | id>"
 
 # write-plan
 
-Trên Codex, gọi `planner` bằng `spawn_agent` với `fork_turns: "none"`, model dòng mạnh (`sol`), `reasoning_effort: "high"`. Chọn model ID thật của đúng dòng đó trong danh sách model của phiên: `../conventions/references/codex.md`.
+Trên Codex, áp dụng bảng định tuyến và kiểm tra trước khi gọi trong `../conventions/references/codex.md` cho `planner`.
 
 Trên Claude Code, gọi `planner` bằng Agent tool với `subagent_type: "general-purpose"` và `model: "opus"`, `effort: "high"` (luôn truyền `model`, không để kế thừa model phiên).
 

@@ -6,7 +6,7 @@ argument-hint: "<id sub-task | mô tả + AC>"
 
 # tdd-task
 
-Trên Codex, gọi `tdd` bằng `spawn_agent` với `fork_turns: "none"`, model dòng vừa (`terra`), `reasoning_effort: "high"`; vòng sửa 4–5 dùng dòng mạnh (`sol`). Chọn model ID thật của đúng dòng đó trong danh sách model của phiên: `../conventions/references/codex.md`.
+Trên Codex, áp dụng bảng định tuyến và kiểm tra trước khi gọi trong `../conventions/references/codex.md` cho `tdd`, kể cả vòng sửa 4–5.
 
 Trên Claude Code, gọi `tdd` bằng Agent tool với `subagent_type: "general-purpose"` và `model: "sonnet"`; vòng sửa 4–5 dùng `model: "opus"`. Luôn truyền `model`, không để kế thừa model phiên.
 

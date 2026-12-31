@@ -6,7 +6,7 @@ argument-hint: "[update] (mặc định: tạo mới; có .devloopflow/devloopfl
 
 # /devloopflow:init
 
-Trên Codex, mỗi subagent `explorer` dùng `spawn_agent` với `fork_turns: "none"`, model dòng nhỏ (`luna`), `reasoning_effort: "high"` (model ID thật của đúng dòng đó trong danh sách model của phiên: `../conventions/references/codex.md`).
+Trên Codex, áp dụng bảng định tuyến và kiểm tra trước khi gọi trong `../conventions/references/codex.md` cho từng `explorer`.
 
 Trên Claude Code, mỗi subagent `explorer` dùng Agent tool với `subagent_type: "general-purpose"` và `model: "haiku"` (luôn truyền `model`, không để kế thừa model phiên).
 
